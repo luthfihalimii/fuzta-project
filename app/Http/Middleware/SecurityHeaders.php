@@ -22,8 +22,11 @@ class SecurityHeaders
 
         // Vite dev server beda origin; produksi tetap script-src 'self'.
         $isLocal = app()->environment('local');
+        $viteDev = $isLocal
+            ? ' http://localhost:* http://127.0.0.1:*'
+            : '';
         $scriptSrc = $isLocal
-            ? "'self' 'unsafe-inline' http://localhost:* http://127.0.0.1:*"
+            ? "'self' 'unsafe-inline'{$viteDev}"
             : "'self'";
         $connectSrc = $isLocal
             ? "'self' http: https: ws: wss:"
@@ -35,8 +38,8 @@ class SecurityHeaders
             "frame-ancestors 'none'",
             "object-src 'none'",
             "img-src 'self' data: https:",
-            "font-src 'self' data: https:",
-            "style-src 'self' 'unsafe-inline' https:",
+            "font-src 'self' data: https:{$viteDev}",
+            "style-src 'self' 'unsafe-inline' https:{$viteDev}",
             "script-src {$scriptSrc}",
             "connect-src {$connectSrc}",
             "form-action 'self'",

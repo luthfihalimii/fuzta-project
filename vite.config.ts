@@ -46,6 +46,8 @@ export default defineConfig({
         },
     },
     server: {
+        // IPv6 (::1) tidak didukung CSP host-source di Chrome; pakai IPv4.
+        host: '127.0.0.1',
         watch: {
             ignored: [
                 '**/.agents/**',
