@@ -3,6 +3,7 @@ import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import Badge from '@/components/Badge.vue';
 import Button from '@/components/Button.vue';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import Input from '@/components/Input.vue';
 import { formatRupiah } from '@/lib/money';
@@ -86,20 +87,26 @@ function submit(): void {
     form.post('/admin/branches', options);
 }
 
+const deactivating = ref<BranchRow | null>(null);
+
+function confirmDeactivate(reason: string): void {
+    const branch = deactivating.value;
+    deactivating.value = null;
+
+    if (!branch || reason === '') {
+        return;
+    }
+
+    router.patch(
+        `/admin/branches/${branch.id}`,
+        { is_active: false, reason },
+        { preserveScroll: true },
+    );
+}
+
 function toggleActive(branch: BranchRow): void {
     if (branch.is_active) {
-        const reason = window.prompt(`Alasan menonaktifkan ${branch.name}?`);
-
-        if (reason === null) {
-            return;
-        }
-
-        router.patch(
-            `/admin/branches/${branch.id}`,
-            { is_active: false, reason },
-            { preserveScroll: true },
-        );
-
+        deactivating.value = branch;
         return;
     }
 
@@ -339,6 +346,18 @@ function toggleActive(branch: BranchRow): void {
                     </table>
                 </div>
             </section>
+
+            <ConfirmDialog
+                :open="deactivating !== null"
+                title="Nonaktifkan cabang"
+                :message="`Cabang ${deactivating?.name ?? ''} tidak akan muncul untuk pemesanan sampai diaktifkan kembali.`"
+                confirm-label="Nonaktifkan"
+                reason-label="Alasan"
+                :reason-required="true"
+                danger
+                @confirm="confirmDeactivate"
+                @cancel="deactivating = null"
+            />
         </div>
     </StaffLayout>
 </template>

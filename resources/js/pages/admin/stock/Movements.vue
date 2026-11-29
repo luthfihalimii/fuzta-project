@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
+import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import Badge from '@/components/Badge.vue';
 import Button from '@/components/Button.vue';
@@ -110,32 +110,6 @@ function signed(value: number): string {
                         Catat stok awal, penerimaan, dan koreksi. Ledger tidak
                         dapat diubah atau dihapus.
                     </p>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <Link
-                        href="/admin/stock/ingredients"
-                        class="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
-                    >
-                        Bahan
-                    </Link>
-                    <Link
-                        href="/admin/stock/counts"
-                        class="inline-flex min-h-12 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-white transition hover:bg-brand/90"
-                    >
-                        Opname
-                    </Link>
-                    <Link
-                        href="/admin/stock/units"
-                        class="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
-                    >
-                        Satuan
-                    </Link>
-                    <Link
-                        href="/admin/stock/transfers"
-                        class="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
-                    >
-                        Transfer
-                    </Link>
                 </div>
             </div>
 

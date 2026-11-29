@@ -99,12 +99,14 @@ function toggleBranch(
 
             <div
                 v-if="page.props.flash.success"
+                role="status"
                 class="rounded-xl border border-success/20 bg-success/10 px-4 py-3 text-sm text-success"
             >
                 {{ page.props.flash.success }}
             </div>
             <div
                 v-if="page.props.flash.error"
+                role="alert"
                 class="rounded-xl border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger"
             >
                 {{ page.props.flash.error }}
@@ -134,127 +136,136 @@ function toggleBranch(
                     </EmptyState>
                 </div>
 
-                <div v-else class="overflow-x-auto">
-                    <table class="w-full min-w-[820px] text-left text-sm">
-                        <thead
-                            class="bg-canvas text-xs tracking-wide text-muted uppercase"
-                        >
-                            <tr>
-                                <th class="px-5 py-3">Produk</th>
-                                <th class="px-5 py-3">Kategori</th>
-                                <th class="px-5 py-3">Harga dasar</th>
-                                <th class="px-5 py-3">Varian</th>
-                                <th class="px-5 py-3">Cabang</th>
-                                <th class="px-5 py-3">Status</th>
-                                <th class="px-5 py-3 text-right">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-line">
-                            <tr
-                                v-for="product in props.products"
-                                :key="product.id"
+                <template v-else>
+                    <p class="px-5 pb-2 text-xs text-muted sm:hidden">
+                        Geser tabel untuk melihat kolom lainnya.
+                    </p>
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-[820px] text-left text-sm">
+                            <thead
+                                class="bg-canvas text-xs tracking-wide text-muted uppercase"
                             >
-                                <td class="px-5 py-4">
-                                    <div class="flex items-center gap-3">
-                                        <span
-                                            v-if="product.image_url"
-                                            class="h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-line"
+                                <tr>
+                                    <th class="px-5 py-3">Produk</th>
+                                    <th class="px-5 py-3">Kategori</th>
+                                    <th class="px-5 py-3">Harga dasar</th>
+                                    <th class="px-5 py-3">Varian</th>
+                                    <th class="px-5 py-3">Cabang</th>
+                                    <th class="px-5 py-3">Status</th>
+                                    <th class="px-5 py-3 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-line">
+                                <tr
+                                    v-for="product in props.products"
+                                    :key="product.id"
+                                >
+                                    <td class="px-5 py-4">
+                                        <div class="flex items-center gap-3">
+                                            <span
+                                                v-if="product.image_url"
+                                                class="h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-line"
+                                            >
+                                                <img
+                                                    :src="product.image_url"
+                                                    :alt="product.name"
+                                                    loading="lazy"
+                                                    class="h-full w-full object-cover"
+                                                />
+                                            </span>
+                                            <span
+                                                v-else
+                                                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-canvas text-sm font-semibold text-muted"
+                                            >
+                                                {{
+                                                    product.name
+                                                        .charAt(0)
+                                                        .toUpperCase()
+                                                }}
+                                            </span>
+                                            <span
+                                                class="font-medium text-ink"
+                                                >{{ product.name }}</span
+                                            >
+                                        </div>
+                                    </td>
+                                    <td class="px-5 py-4 text-muted">
+                                        {{ product.category_name ?? '—' }}
+                                    </td>
+                                    <td class="px-5 py-4">
+                                        <Money :value="product.base_price" />
+                                    </td>
+                                    <td class="px-5 py-4 text-muted">
+                                        {{ product.variants_count }}
+                                    </td>
+                                    <td class="px-5 py-4">
+                                        <div
+                                            v-if="props.branches.length === 0"
+                                            class="text-muted"
                                         >
-                                            <img
-                                                :src="product.image_url"
-                                                :alt="product.name"
-                                                loading="lazy"
-                                                class="h-full w-full object-cover"
-                                            />
-                                        </span>
-                                        <span
+                                            Belum ada cabang
+                                        </div>
+                                        <div
                                             v-else
-                                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-canvas text-sm font-semibold text-muted"
+                                            class="flex flex-wrap gap-3"
+                                        >
+                                            <label
+                                                v-for="branch in props.branches"
+                                                :key="branch.id"
+                                                class="inline-flex min-h-12 min-w-12 items-center gap-2 px-2 text-xs font-medium text-muted"
+                                                :title="branch.name"
+                                            >
+                                                <input
+                                                    type="checkbox"
+                                                    :checked="
+                                                        isAvailable(
+                                                            product,
+                                                            branch.id,
+                                                        )
+                                                    "
+                                                    class="size-5 rounded border-field-line text-brand"
+                                                    @change="
+                                                        toggleBranch(
+                                                            product,
+                                                            branch.id,
+                                                            $event,
+                                                        )
+                                                    "
+                                                />
+                                                {{ branch.code }}
+                                            </label>
+                                        </div>
+                                    </td>
+                                    <td class="px-5 py-4">
+                                        <Badge
+                                            :tone="
+                                                product.is_active
+                                                    ? 'success'
+                                                    : 'danger'
+                                            "
                                         >
                                             {{
-                                                product.name
-                                                    .charAt(0)
-                                                    .toUpperCase()
+                                                product.is_active
+                                                    ? 'Aktif'
+                                                    : 'Nonaktif'
                                             }}
-                                        </span>
-                                        <span class="font-medium text-ink">{{
-                                            product.name
-                                        }}</span>
-                                    </div>
-                                </td>
-                                <td class="px-5 py-4 text-muted">
-                                    {{ product.category_name ?? '—' }}
-                                </td>
-                                <td class="px-5 py-4">
-                                    <Money :value="product.base_price" />
-                                </td>
-                                <td class="px-5 py-4 text-muted">
-                                    {{ product.variants_count }}
-                                </td>
-                                <td class="px-5 py-4">
-                                    <div
-                                        v-if="props.branches.length === 0"
-                                        class="text-muted"
-                                    >
-                                        Belum ada cabang
-                                    </div>
-                                    <div v-else class="flex flex-wrap gap-3">
-                                        <label
-                                            v-for="branch in props.branches"
-                                            :key="branch.id"
-                                            class="inline-flex min-h-12 items-center gap-1.5 text-xs font-medium text-muted"
-                                            :title="branch.name"
-                                        >
-                                            <input
-                                                type="checkbox"
-                                                :checked="
-                                                    isAvailable(
-                                                        product,
-                                                        branch.id,
-                                                    )
-                                                "
-                                                class="h-4 w-4 rounded border-line text-brand focus:ring-brand"
-                                                @change="
-                                                    toggleBranch(
-                                                        product,
-                                                        branch.id,
-                                                        $event,
-                                                    )
-                                                "
-                                            />
-                                            {{ branch.code }}
-                                        </label>
-                                    </div>
-                                </td>
-                                <td class="px-5 py-4">
-                                    <Badge
-                                        :tone="
-                                            product.is_active
-                                                ? 'success'
-                                                : 'danger'
-                                        "
-                                    >
-                                        {{
-                                            product.is_active
-                                                ? 'Aktif'
-                                                : 'Nonaktif'
-                                        }}
-                                    </Badge>
-                                </td>
-                                <td class="px-5 py-4">
-                                    <div class="flex justify-end">
-                                        <Link
-                                            :href="`/admin/catalog/products/${product.id}/edit`"
-                                            class="inline-flex min-h-12 items-center justify-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
-                                        >
-                                            Ubah
-                                        </Link>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+                                        </Badge>
+                                    </td>
+                                    <td class="px-5 py-4">
+                                        <div class="flex justify-end">
+                                            <Link
+                                                :href="`/admin/catalog/products/${product.id}/edit`"
+                                                class="inline-flex min-h-12 items-center justify-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
+                                            >
+                                                Ubah
+                                            </Link>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </template>
             </section>
         </div>
     </StaffLayout>

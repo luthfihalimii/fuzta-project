@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
+import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import Badge from '@/components/Badge.vue';
 import Button from '@/components/Button.vue';
@@ -198,26 +198,6 @@ function confirmDelete(): void {
                         Atur bahan yang terpakai untuk setiap produk, varian,
                         dan modifier.
                     </p>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <Link
-                        href="/admin/stock/ingredients"
-                        class="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
-                    >
-                        Bahan
-                    </Link>
-                    <Link
-                        href="/admin/stock/units"
-                        class="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
-                    >
-                        Satuan
-                    </Link>
-                    <Link
-                        href="/admin/stock/transfers"
-                        class="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
-                    >
-                        Transfer
-                    </Link>
                 </div>
             </div>
 

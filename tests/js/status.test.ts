@@ -22,8 +22,9 @@ describe('status labels', () => {
     });
 
     it('labels channels and payment methods', () => {
-        expect(channelLabel('dine_in')).toBe('Dine-in');
-        expect(channelLabel('takeaway')).toBe('Takeaway');
+        expect(channelLabel('dine_in')).toBe('Makan di tempat');
+        expect(channelLabel('takeaway')).toBe('Bawa pulang');
+        expect(channelLabel('delivery')).toBe('Dikirim');
         expect(paymentMethodLabel('cash')).toBe('Tunai');
         expect(paymentMethodLabel('qris_static')).toBe('QRIS statis');
         expect(paymentMethodLabel(null)).toBe('—');

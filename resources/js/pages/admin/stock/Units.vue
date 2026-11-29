@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
+import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import Badge from '@/components/Badge.vue';
 import Button from '@/components/Button.vue';
@@ -145,6 +145,17 @@ function deleteConversion(conversion: ConversionRow): void {
         },
     );
 }
+
+const deletingConversion = ref<ConversionRow | null>(null);
+
+function confirmDeleteConversion(): void {
+    const conversion = deletingConversion.value;
+    deletingConversion.value = null;
+
+    if (conversion) {
+        deleteConversion(conversion);
+    }
+}
 </script>
 
 <template>
@@ -160,26 +171,6 @@ function deleteConversion(conversion: ConversionRow): void {
                     <p class="mt-1 text-sm text-muted">
                         Kelola satuan bahan dan aturan konversi antar satuan.
                     </p>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <Link
-                        href="/admin/stock/ingredients"
-                        class="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
-                    >
-                        Bahan
-                    </Link>
-                    <Link
-                        href="/admin/stock/recipes"
-                        class="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
-                    >
-                        Resep
-                    </Link>
-                    <Link
-                        href="/admin/stock/transfers"
-                        class="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
-                    >
-                        Transfer
-                    </Link>
                 </div>
             </div>
 
@@ -456,7 +447,7 @@ function deleteConversion(conversion: ConversionRow): void {
                                         :disabled="
                                             deleteConversionForm.processing
                                         "
-                                        @click="deleteConversion(conversion)"
+                                        @click="deletingConversion = conversion"
                                     >
                                         Hapus
                                     </button>
@@ -467,6 +458,17 @@ function deleteConversion(conversion: ConversionRow): void {
                 </div>
             </section>
         </div>
+
+        <ConfirmDialog
+            :open="deletingConversion !== null"
+            title="Hapus konversi"
+            message="Konversi akan dihapus. Bahan dan resep tidak berubah."
+            confirm-label="Hapus konversi"
+            cancel-label="Batal"
+            danger
+            @confirm="confirmDeleteConversion"
+            @cancel="deletingConversion = null"
+        />
 
         <ConfirmDialog
             :open="deletingUnit !== null"

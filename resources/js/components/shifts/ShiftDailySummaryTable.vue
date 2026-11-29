@@ -27,7 +27,7 @@ defineProps<{ rows: Row[] }>();
         <table class="w-full min-w-[1050px] text-left text-sm">
             <thead class="bg-canvas text-xs tracking-wide text-muted uppercase">
                 <tr>
-                    <th class="px-4 py-3">Tanggal</th>
+                    <th class="sticky left-0 bg-canvas px-4 py-3">Tanggal</th>
                     <th class="px-4 py-3">Cabang</th>
                     <th class="px-4 py-3">Kasir</th>
                     <th class="px-4 py-3">Tutup</th>
@@ -48,7 +48,9 @@ defineProps<{ rows: Row[] }>();
                     v-for="row in rows"
                     :key="`${row.date}-${row.branch_code}-${row.cashier_name}`"
                 >
-                    <td class="px-4 py-3 text-muted">{{ row.date }}</td>
+                    <td class="sticky left-0 bg-white px-4 py-3 text-muted">
+                        {{ row.date }}
+                    </td>
                     <td class="px-4 py-3 text-ink">
                         {{ row.branch_code }} · {{ row.branch_name }}
                     </td>

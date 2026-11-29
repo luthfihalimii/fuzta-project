@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
+import { useDialog } from '@/composables/useDialog';
 import { useForm } from '@inertiajs/vue3';
 import Button from '@/components/Button.vue';
 import Money from '@/components/Money.vue';
@@ -64,6 +65,19 @@ function submit(): void {
         onSuccess: () => emit('close'),
     });
 }
+
+function close(): void {
+    if (!form.processing) {
+        emit('close');
+    }
+}
+
+const panel = ref<HTMLElement | null>(null);
+useDialog(
+    computed(() => props.open && props.shift !== null),
+    panel,
+    close,
+);
 </script>
 
 <template>
@@ -74,9 +88,10 @@ function submit(): void {
             role="dialog"
             aria-modal="true"
             aria-label="Tutup shift"
-            @click.self="emit('close')"
+            @click.self="close"
         >
             <div
+                ref="panel"
                 class="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-xl"
             >
                 <h2 class="text-lg font-semibold text-ink">Tutup shift</h2>

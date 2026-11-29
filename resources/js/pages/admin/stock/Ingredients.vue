@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
+import { Head, useForm, usePage } from '@inertiajs/vue3';
 import Badge from '@/components/Badge.vue';
 import Button from '@/components/Button.vue';
 import EmptyState from '@/components/EmptyState.vue';
@@ -72,32 +72,6 @@ function submit(): void {
                     <p class="mt-1 text-sm text-muted">
                         Kelola bahan, satuan dasar, dan ambang stok menipis.
                     </p>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <Link
-                        href="/admin/stock/movements"
-                        class="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
-                    >
-                        Pergerakan
-                    </Link>
-                    <Link
-                        href="/admin/stock/counts"
-                        class="inline-flex min-h-12 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-white transition hover:bg-brand/90"
-                    >
-                        Opname
-                    </Link>
-                    <Link
-                        href="/admin/stock/units"
-                        class="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
-                    >
-                        Satuan
-                    </Link>
-                    <Link
-                        href="/admin/stock/transfers"
-                        class="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
-                    >
-                        Transfer
-                    </Link>
                 </div>
             </div>
 

@@ -10,6 +10,7 @@ import ShiftSummary from '@/components/shifts/ShiftSummary.vue';
 import ShiftStatusBadge from '@/components/shifts/ShiftStatusBadge.vue';
 import StaffLayout from '@/layouts/StaffLayout.vue';
 import { formatDateTime } from '@/lib/datetime';
+import { paymentStatusLabel } from '@/lib/status';
 import type { ShiftSummaryData } from '@/lib/shift';
 
 const props = defineProps<{
@@ -149,7 +150,7 @@ const closeOpen = ref(false);
                             </p>
                             <p class="text-muted">
                                 {{ formatDateTime(order.created_at) }} ·
-                                {{ order.payment_status }}
+                                {{ paymentStatusLabel(order.payment_status) }}
                             </p>
                         </div>
                         <div class="flex items-center gap-3">
@@ -159,7 +160,9 @@ const closeOpen = ref(false);
                                         ? 'success'
                                         : 'warning'
                                 "
-                                >{{ order.payment_status }}</Badge
+                                >{{
+                                    paymentStatusLabel(order.payment_status)
+                                }}</Badge
                             >
                             <Money :value="order.total" />
                         </div>

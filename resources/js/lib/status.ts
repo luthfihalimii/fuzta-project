@@ -52,9 +52,9 @@ export function paymentStatusTone(status: string): Tone {
 export function channelLabel(channel: string): string {
     return (
         {
-            dine_in: 'Dine-in',
-            takeaway: 'Takeaway',
-            delivery: 'Delivery',
+            dine_in: 'Makan di tempat',
+            takeaway: 'Bawa pulang',
+            delivery: 'Dikirim',
         }[channel] ?? channel
     );
 }

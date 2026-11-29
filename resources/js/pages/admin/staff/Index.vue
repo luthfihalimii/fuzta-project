@@ -3,6 +3,7 @@ import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import Badge from '@/components/Badge.vue';
 import Button from '@/components/Button.vue';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import Input from '@/components/Input.vue';
 import Select from '@/components/Select.vue';
@@ -104,20 +105,26 @@ function submit(): void {
     form.post('/admin/staff', options);
 }
 
+const deactivating = ref<StaffRow | null>(null);
+
+function confirmDeactivate(reason: string): void {
+    const row = deactivating.value;
+    deactivating.value = null;
+
+    if (!row || reason === '') {
+        return;
+    }
+
+    router.patch(
+        `/admin/staff/${row.id}`,
+        { is_active: false, reason },
+        { preserveScroll: true },
+    );
+}
+
 function toggleActive(row: StaffRow): void {
     if (row.is_active) {
-        const reason = window.prompt(`Alasan menonaktifkan ${row.name}?`);
-
-        if (reason === null) {
-            return;
-        }
-
-        router.patch(
-            `/admin/staff/${row.id}`,
-            { is_active: false, reason },
-            { preserveScroll: true },
-        );
-
+        deactivating.value = row;
         return;
     }
 
@@ -324,6 +331,18 @@ function toggleActive(row: StaffRow): void {
                     </table>
                 </div>
             </section>
+
+            <ConfirmDialog
+                :open="deactivating !== null"
+                title="Nonaktifkan staf"
+                :message="`Akun ${deactivating?.name ?? ''} tidak bisa dipakai lagi sampai diaktifkan kembali.`"
+                confirm-label="Nonaktifkan"
+                reason-label="Alasan"
+                :reason-required="true"
+                danger
+                @confirm="confirmDeactivate"
+                @cancel="deactivating = null"
+            />
         </div>
     </StaffLayout>
 </template>

@@ -6,7 +6,7 @@ withDefaults(defineProps<{ tone?: Tone }>(), {
 });
 
 const tones: Record<Tone, string> = {
-    neutral: 'border-line bg-canvas text-muted',
+    neutral: 'border-neutral/30 bg-canvas text-neutral',
     success: 'border-success/20 bg-success/10 text-success',
     danger: 'border-danger/20 bg-danger/10 text-danger',
     warning: 'border-warning/20 bg-warning/10 text-warning',

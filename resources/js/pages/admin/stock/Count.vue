@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
+import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import Badge from '@/components/Badge.vue';
 import Button from '@/components/Button.vue';
@@ -106,32 +106,6 @@ function submit(): void {
                         ledger.
                     </p>
                 </div>
-                <div class="flex flex-wrap gap-2">
-                    <Link
-                        href="/admin/stock/ingredients"
-                        class="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
-                    >
-                        Bahan
-                    </Link>
-                    <Link
-                        href="/admin/stock/movements"
-                        class="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
-                    >
-                        Pergerakan
-                    </Link>
-                    <Link
-                        href="/admin/stock/units"
-                        class="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
-                    >
-                        Satuan
-                    </Link>
-                    <Link
-                        href="/admin/stock/transfers"
-                        class="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
-                    >
-                        Transfer
-                    </Link>
-                </div>
             </div>
 
             <div
@@ -181,7 +155,10 @@ function submit(): void {
             </div>
 
             <template v-else>
-                <section class="rounded-2xl border border-line bg-white p-5">
+                <section
+                    class="rounded-2xl border border-line bg-white p-5"
+                    @keydown.enter="submit"
+                >
                     <div
                         class="flex flex-wrap items-start justify-between gap-3"
                     >

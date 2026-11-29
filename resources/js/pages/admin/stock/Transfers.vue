@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
+import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { computed, reactive, ref } from 'vue';
 import Badge from '@/components/Badge.vue';
 import Button from '@/components/Button.vue';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import Input from '@/components/Input.vue';
 import Select from '@/components/Select.vue';
@@ -101,7 +102,7 @@ const statusMeta: Record<
     }
 > = {
     draft: { label: 'Draft', tone: 'neutral' },
-    dispatched: { label: 'In-transit', tone: 'info' },
+    dispatched: { label: 'Dalam perjalanan', tone: 'info' },
     received: { label: 'Diterima', tone: 'success' },
     cancelled: { label: 'Dibatalkan', tone: 'danger' },
 };
@@ -212,6 +213,36 @@ function submitCancel(transfer: TransferRow): void {
         { preserveScroll: true },
     );
 }
+
+const pendingAction = ref<{
+    kind: 'dispatch' | 'receive';
+    transfer: TransferRow;
+} | null>(null);
+
+const pendingMessage = computed(() => {
+    if (!pendingAction.value) {
+        return '';
+    }
+
+    return pendingAction.value.kind === 'dispatch'
+        ? 'Stok cabang asal akan dikurangi dan dicatat dalam perjalanan.'
+        : 'Stok cabang tujuan akan bertambah sesuai jumlah yang diterima.';
+});
+
+function confirmPending(): void {
+    const pending = pendingAction.value;
+    pendingAction.value = null;
+
+    if (!pending) {
+        return;
+    }
+
+    if (pending.kind === 'dispatch') {
+        submitDispatch(pending.transfer);
+    } else {
+        submitReceive(pending.transfer);
+    }
+}
 </script>
 
 <template>
@@ -228,20 +259,6 @@ function submitCancel(transfer: TransferRow): void {
                         Pindahkan stok antar cabang. Stok tujuan bertambah saat
                         transfer diterima.
                     </p>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <Link
-                        href="/admin/stock/ingredients"
-                        class="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
-                    >
-                        Bahan
-                    </Link>
-                    <Link
-                        href="/admin/stock/movements"
-                        class="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
-                    >
-                        Pergerakan stok
-                    </Link>
                 </div>
             </div>
 
@@ -599,7 +616,12 @@ function submitCancel(transfer: TransferRow): void {
                                     :disabled="
                                         dispatchFormFor(transfer).processing
                                     "
-                                    @click="submitDispatch(transfer)"
+                                    @click="
+                                        pendingAction = {
+                                            kind: 'dispatch',
+                                            transfer,
+                                        }
+                                    "
                                 >
                                     {{
                                         dispatchFormFor(transfer).processing
@@ -716,7 +738,12 @@ function submitCancel(transfer: TransferRow): void {
                                     :disabled="
                                         receiveFormFor(transfer).processing
                                     "
-                                    @click="submitReceive(transfer)"
+                                    @click="
+                                        pendingAction = {
+                                            kind: 'receive',
+                                            transfer,
+                                        }
+                                    "
                                 >
                                     {{
                                         receiveFormFor(transfer).processing
@@ -729,6 +756,21 @@ function submitCancel(transfer: TransferRow): void {
                     </article>
                 </div>
             </section>
+
+            <ConfirmDialog
+                :open="pendingAction !== null"
+                :title="
+                    pendingAction?.kind === 'receive'
+                        ? 'Terima transfer'
+                        : 'Kirim transfer'
+                "
+                :message="pendingMessage"
+                :confirm-label="
+                    pendingAction?.kind === 'receive' ? 'Terima' : 'Kirim'
+                "
+                @confirm="confirmPending"
+                @cancel="pendingAction = null"
+            />
         </div>
     </StaffLayout>
 </template>

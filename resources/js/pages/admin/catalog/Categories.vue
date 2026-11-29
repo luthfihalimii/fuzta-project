@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm, usePage } from '@inertiajs/vue3';
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import Badge from '@/components/Badge.vue';
 import Button from '@/components/Button.vue';
@@ -79,9 +79,23 @@ function submit(): void {
                         Kelompokkan menu agar kasir mudah menemukan produk.
                     </p>
                 </div>
-                <Badge tone="info"
-                    >{{ props.categories.length }} kategori</Badge
-                >
+                <div class="flex flex-wrap items-center gap-2">
+                    <Link
+                        href="/admin/catalog/products"
+                        class="inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
+                    >
+                        Produk
+                    </Link>
+                    <Link
+                        href="/admin/catalog/modifier-groups"
+                        class="inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
+                    >
+                        Modifier
+                    </Link>
+                    <Badge tone="info"
+                        >{{ props.categories.length }} kategori</Badge
+                    >
+                </div>
             </div>
 
             <div

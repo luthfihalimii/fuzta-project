@@ -10,6 +10,8 @@
     --color-ink: #1f2421;
     --color-muted: #5f6b65;
     --color-line: #d8ded9;
+    --color-field-line: #767f79;
+    --color-neutral: #5c6670;
     --color-canvas: #f4f6f4;
     --color-danger: #b3261e;
     --color-warning: #9a5b00;
@@ -39,7 +41,7 @@
     }
 
     :focus-visible {
-        outline: 2px solid var(--color-brand);
+        outline: 2px solid currentColor;
         outline-offset: 2px;
     }
 

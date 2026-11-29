@@ -301,12 +301,14 @@ onUnmounted(() => {
 
             <div
                 v-if="page.props.flash.success"
+                role="status"
                 class="rounded-xl border border-success/20 bg-success/10 px-4 py-3 text-sm text-success"
             >
                 {{ page.props.flash.success }}
             </div>
             <div
                 v-if="page.props.flash.error"
+                role="alert"
                 class="rounded-xl border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger"
             >
                 {{ page.props.flash.error }}

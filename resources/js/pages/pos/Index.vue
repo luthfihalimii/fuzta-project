@@ -584,12 +584,14 @@ const isOpen = computed(
 
             <div
                 v-if="page.props.flash.success"
+                role="status"
                 class="rounded-xl border border-success/20 bg-success/10 px-4 py-3 text-sm text-success"
             >
                 {{ page.props.flash.success }}
             </div>
             <div
                 v-if="page.props.flash.error"
+                role="alert"
                 class="rounded-xl border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger"
             >
                 {{ page.props.flash.error }}
@@ -604,12 +606,14 @@ const isOpen = computed(
             </div>
             <div
                 v-if="successMessage"
+                role="status"
                 class="rounded-xl border border-success/20 bg-success/10 px-4 py-3 text-sm text-success"
             >
                 {{ successMessage }}
             </div>
             <div
                 v-if="orderError"
+                role="alert"
                 class="rounded-xl border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger"
             >
                 {{ orderError }}
@@ -639,13 +643,16 @@ const isOpen = computed(
 
             <div
                 v-if="props.stale_unpaid_count > 0"
+                role="status"
                 class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-warning/20 bg-warning/10 px-4 py-3 text-sm text-warning"
             >
                 <span
                     >{{ props.stale_unpaid_count }} pesanan belum dibayar perlu
                     diselesaikan.</span
                 >
-                <Link :href="props.ordersUrl" class="font-semibold underline"
+                <Link
+                    :href="props.ordersUrl"
+                    class="inline-flex min-h-12 items-center font-semibold underline"
                     >Lihat pesanan</Link
                 >
             </div>

@@ -14,6 +14,8 @@ void createInertiaApp({
         });
     },
     progress: {
-        color: '#056A4D',
+        color: getComputedStyle(document.documentElement)
+            .getPropertyValue('--color-brand')
+            .trim(),
     },
 });

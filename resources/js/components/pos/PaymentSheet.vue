@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import { useDialog } from '@/composables/useDialog';
 import Button from '@/components/Button.vue';
 import Money from '@/components/Money.vue';
 import { HttpError, postJson } from '@/lib/http';
@@ -73,6 +74,13 @@ function close(): void {
     }
 }
 
+const panel = ref<HTMLElement | null>(null);
+useDialog(
+    computed(() => props.open && props.order !== null),
+    panel,
+    close,
+);
+
 function selectMethod(value: string): void {
     method.value = value;
     errorMessage.value = '';
@@ -130,7 +138,10 @@ async function pay(): Promise<void> {
             aria-label="Pembayaran"
             @click.self="close"
         >
-            <div class="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
+            <div
+                ref="panel"
+                class="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl"
+            >
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <h2 class="text-lg font-semibold text-ink">
