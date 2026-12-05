@@ -1,0 +1,31 @@
+name: deploy
+
+# Deploy otomatis ke VPS setelah workflow "tests" sukses di branch main.
+# Syarat: secret VPS_SSH_KEY di repo berisi private key deploy
+# (ada di VPS: ~/.ssh/github_actions_deploy).
+# Kunci itu dibatasi forced-command di VPS, jadi hanya bisa menjalankan
+# script deploy, tidak bisa dipakai untuk perintah lain.
+
+on:
+  workflow_run:
+    workflows: ["tests"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy ke VPS
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_HOST: 43.173.33.234
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 ubuntu@$VPS_HOST
