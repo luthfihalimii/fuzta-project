@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+    /* Tekstur sangat halus supaya latar tidak terasa datar. */
+    background-image: theme('backgroundImage.grain');
+  }
+  :focus-visible { @apply outline outline-[3px] outline-offset-2 outline-amber-400; }
+  ::selection { @apply bg-amber-200 text-emerald-950; }
+  h1, h2, h3 { text-wrap: balance; }
+}
+
+/* tepi sobek seperti kertas untuk section berwarna */
+.torn-bottom {
+  clip-path: polygon(0 0, 100% 0, 100% 90%, 96% 94%, 91% 91%, 85% 95%, 79% 92%, 72% 96%, 65% 92%, 58% 95%, 50% 91%, 43% 96%, 35% 92%, 28% 95%, 20% 91%, 12% 96%, 6% 92%, 0 95%);
+}
+.torn-both {
+  clip-path: polygon(0 5%, 6% 2%, 14% 6%, 22% 1%, 31% 5%, 40% 2%, 50% 6%, 60% 1%, 70% 5%, 80% 2%, 90% 6%, 100% 2%, 100% 96%, 92% 99%, 82% 95%, 72% 99%, 60% 95%, 50% 99%, 38% 95%, 28% 99%, 16% 95%, 6% 99%, 0 95%);
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-4;
+  }
+
+  /* ---------- permukaan ---------- */
+  .card {
+    @apply rounded-card bg-white shadow-soft ring-1 ring-black/[0.06];
+  }
+
+  .card-hover {
+    @apply transition duration-300 ease-out hover:-translate-y-1 hover:shadow-lift;
+  }
+
+  /* ---------- tipografi ---------- */
+  .eyebrow {
+    @apply text-[11px] font-bold uppercase tracking-[0.18em] text-tomato;
+  }
+
+  .page-title {
+    @apply font-display text-3xl font-extrabold leading-[1.05] tracking-[-0.03em] text-emerald-950 sm:text-4xl;
+  }
+
+  .section-title {
+    @apply font-display text-4xl font-extrabold leading-[1.02] tracking-[-0.035em] text-emerald-950 sm:text-5xl;
+  }
+
+  .display-hero {
+    @apply font-display text-[2.75rem] font-extrabold leading-[0.95] tracking-[-0.045em] sm:text-6xl lg:text-7xl;
+  }
+
+  .lede {
+    @apply text-sm leading-relaxed text-neutral-600;
+  }
+
+  /* ---------- tombol ---------- */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-emerald-700 px-6 py-3 text-sm font-bold text-white shadow-soft transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-800 hover:shadow-lift active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0;
+  }
+
+  .btn-amber {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-amber-400 px-6 py-3 text-sm font-bold text-emerald-950 shadow-soft transition duration-200 hover:-translate-y-0.5 hover:brightness-105 hover:shadow-lift active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-neutral-600 transition duration-200 hover:bg-emerald-50 hover:text-emerald-800 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  /* ---------- form ---------- */
+  .field {
+    @apply w-full rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm transition placeholder:text-neutral-400 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-100;
+  }
+
+  .field-invalid {
+    @apply border-red-400 focus:border-red-500 focus:ring-red-100;
+  }
+
+  /* ---------- chip ---------- */
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition duration-200;
+  }
+
+  .chip-idle {
+    @apply bg-white text-neutral-600 ring-1 ring-neutral-200 hover:-translate-y-0.5 hover:text-emerald-800 hover:shadow-soft;
+  }
+
+  .chip-active {
+    @apply bg-emerald-800 text-white shadow-soft;
+  }
+
+  /* ---------- skeleton ---------- */
+  .skeleton {
+    @apply animate-pulse rounded-card bg-neutral-200/60;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .card-hover { @apply hover:translate-y-0; }
+  .btn-primary, .btn-amber { @apply hover:translate-y-0; }
+  .animate-float { animation: none; }
+}
