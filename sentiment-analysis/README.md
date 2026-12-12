@@ -1,4 +1,4 @@
-# Pizza Fuzta: Sentiment Analysis (tanpa Transformer)
+# Pizza Fuzta: Sentiment Analysis
 
 Analisis sentimen ulasan pelanggan Pizza Fuzta (negative / neutral / positive), Capstone Asah 2026, tim A26-CS173.
 Model final berupa ensemble voting dari model Machine Learning dan Deep Learning klasik. Hasilnya ada di `deployment/sentiment_service/MODEL_CARD.md`.
