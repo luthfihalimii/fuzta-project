@@ -1,0 +1,15 @@
+# Pemilik kode: reviewer otomatis untuk area sensitif.
+# Baris terakhir yang cocok yang berlaku.
+
+# Infrastruktur, CI/CD, dan dependensi: wajib review pemilik repo.
+.github/            @luthfihalimii
+composer.json       @luthfihalimii
+composer.lock       @luthfihalimii
+package.json        @luthfihalimii
+bun.lock            @luthfihalimii
+
+# Skema database: perubahan migration wajib review pemilik repo.
+database/migrations/ @luthfihalimii
+
+# Frontend customer.
+frontend/           @syhabaz
