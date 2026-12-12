@@ -1,0 +1,25 @@
+# ---- data & kredensial: JANGAN PERNAH di-commit ----
+data/
+*.csv.bak
+Pizza_Fuzta.csv
+Fuzta.csv
+.env
+*.env
+secrets*
+*token*.txt
+*.pem
+*.key
+
+# ---- lingkungan & cache ----
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+
+# ---- artefak model berformat biner ----
+# Dikirim lewat Google Drive / GitHub Release beserta SHA256SUMS (versi model dibekukan per run).
+# Hapus dua baris di bawah HANYA bila tim memutuskan menyimpan model langsung di Git (sekitar 20-30 MB).
+deployment/sentiment_service/artifacts/models/*.pt
+deployment/sentiment_service/artifacts/models/*.joblib
