@@ -11,5 +11,6 @@ bun.lock            @luthfihalimii
 # Skema database: perubahan migration wajib review pemilik repo.
 database/migrations/ @luthfihalimii
 
-# Frontend customer.
+# Antarmuka pengguna (Inertia/Vue) dan frontend customer.
+resources/js/       @syhabaz
 frontend/           @syhabaz
