@@ -1,0 +1,35 @@
+name: Permintaan fitur
+description: Usulkan fitur atau peningkatan baru
+title: "[Fitur] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: masalah
+    attributes:
+      label: Masalah atau kebutuhan
+      description: Masalah apa yang ingin diselesaikan fitur ini?
+    validations:
+      required: true
+  - type: textarea
+    id: solusi
+    attributes:
+      label: Solusi yang diusulkan
+      description: Bagaimana fitur ini seharusnya bekerja?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Full-Stack (FS)
+        - AI Engineering (AE)
+        - Data Science (DS)
+        - Umum
+    validations:
+      required: true
+  - type: textarea
+    id: alternatif
+    attributes:
+      label: Alternatif yang dipertimbangkan
+      description: Cara lain yang sempat terpikir, bila ada.

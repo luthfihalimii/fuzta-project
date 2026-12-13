@@ -1,0 +1,36 @@
+name: Laporan bug
+description: Laporkan perilaku yang tidak sesuai harapan
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: deskripsi
+    attributes:
+      label: Deskripsi bug
+      description: Apa yang terjadi?
+    validations:
+      required: true
+  - type: textarea
+    id: langkah
+    attributes:
+      label: Langkah reproduksi
+      description: Langkah-langkah untuk memunculkan bug ini.
+      placeholder: |
+        1. Buka halaman ...
+        2. Klik ...
+        3. Lihat error ...
+    validations:
+      required: true
+  - type: textarea
+    id: harapan
+    attributes:
+      label: Perilaku yang diharapkan
+      description: Seharusnya bagaimana?
+    validations:
+      required: true
+  - type: input
+    id: lingkungan
+    attributes:
+      label: Lingkungan
+      description: Browser, perangkat, atau halaman/endpoint terkait.
+      placeholder: "Chrome di Windows, halaman /pos"
