@@ -61,7 +61,7 @@ class DispatchStockTransfer
 
                 $after = (int) $balance->quantity - $quantity;
 
-                if ($after < 0) {
+                if ($balance->availableQuantity() < $quantity) {
                     throw ValidationException::withMessages([
                         'stock' => "Stok {$ingredient->name} tidak cukup untuk transfer.",
                     ]);

@@ -121,9 +121,16 @@ class OrderConsumptionTest extends TestCase
 
         $this->assertSame(94, $this->balanceOf($branch, $ingredient));
 
-        $this->actingAs($owner)
-            ->post("/orders/{$order->id}/void", ['reason' => 'Salah input item'])
-            ->assertRedirect();
+        $url = "/orders/{$order->id}/void";
+        $payload = ['reason' => 'Salah input item'];
+        $this->actingAs($owner)->postJson($url, $payload)->assertUnprocessable()
+            ->assertJsonValidationErrors('stock_disposition');
+        $this->postJson($url, $payload + ['stock_disposition' => 'return_stock'])->assertUnprocessable()
+            ->assertJsonValidationErrors('stock_reason');
+        $this->postJson($url, $payload + [
+            'stock_disposition' => 'return_stock',
+            'stock_reason' => 'Semua bahan masih utuh.',
+        ])->assertOk();
 
         $order->refresh();
 
@@ -149,10 +156,39 @@ class OrderConsumptionTest extends TestCase
         $this->assertSame(Order::class, $reversal->reference_type);
         $this->assertSame($order->id, $reversal->reference_id);
         $this->assertSame($owner->id, $reversal->actor_id);
-        $this->assertSame("Pembalikan konsumsi pesanan {$order->order_number} (void)", $reversal->reason);
+        $this->assertSame("Pembalikan konsumsi pesanan {$order->order_number} (void): Semua bahan masih utuh.", $reversal->reason);
 
         $this->assertSame(100, $this->balanceOf($branch, $ingredient));
         $this->assertDatabaseCount('stock_movements', 2);
+    }
+
+    public function test_void_can_keep_consumed_stock_and_completed_order_requires_refund(): void
+    {
+        $branch = Branch::factory()->create();
+        $kitchen = User::factory()->kitchen()->for($branch)->create();
+        $owner = User::factory()->owner()->create();
+        $ingredient = Ingredient::factory()->create();
+        $product = Product::factory()->create();
+        $this->recipeFor($product, [$ingredient->id => 5]);
+        StockBalance::factory()->for($branch)->for($ingredient)->create(['quantity' => 20]);
+        $order = $this->paidOrder($branch, $product, 2);
+        $this->transition($order, $kitchen, 'accepted')->assertOk();
+        $this->transition($order, $kitchen, 'preparing')->assertOk();
+
+        $this->actingAs($owner)->postJson("/orders/{$order->id}/void", [
+            'reason' => 'Pesanan dibatalkan setelah dapur mulai',
+            'stock_disposition' => 'keep_consumed',
+        ])->assertOk();
+
+        $this->assertSame(10, $this->balanceOf($branch, $ingredient));
+        $this->assertDatabaseCount('stock_movements', 1);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'order.voided', 'target_id' => $order->id]);
+
+        $completed = $this->paidOrder($branch, $product, 1, OrderStatus::Completed);
+        $this->postJson("/orders/{$completed->id}/void", ['reason' => 'Koreksi transaksi'])
+            ->assertUnprocessable()->assertJsonValidationErrors('order');
+        $this->assertSame(OrderStatus::Completed, $completed->fresh()->status);
+        $this->assertSame(PaymentStatus::Paid, $completed->fresh()->payment_status);
     }
 
     public function test_void_paid_queued_order_creates_no_reversal(): void

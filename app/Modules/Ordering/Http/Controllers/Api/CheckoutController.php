@@ -11,6 +11,7 @@ use App\Modules\Ordering\Actions\CreateCustomerOrder;
 use App\Modules\Ordering\Data\CustomerOrderData;
 use App\Modules\Ordering\Support\CustomerOrderPayload;
 use App\Modules\Payments\Actions\CreateDokuPayment;
+use App\Modules\Payments\Enums\PaymentStatus;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
@@ -81,30 +82,34 @@ class CheckoutController extends Controller
         // atribut ini bila bearer valid; guest tetap checksum tanpa akun.
         // customer_id dari body tidak pernah dipercaya.
         $customerId = $request->attributes->get('customer')?->id;
+        $fulfillment = (string) $request->validated('fulfillment');
+        $isDelivery = $fulfillment === 'delivery';
+        $data = new CustomerOrderData(
+            branchId: $branchId,
+            fulfillment: $fulfillment,
+            customerName: (string) $request->validated('customer_name'),
+            customerPhone: (string) $request->validated('customer_phone'),
+            note: $request->validated('note'),
+            deliveryAddress: $isDelivery ? (string) $request->validated('delivery_address') : null,
+            deliveryAreaId: $isDelivery ? (string) $request->validated('delivery_area_id') : null,
+            courierName: $isDelivery ? (string) $request->validated('courier_name') : null,
+            courierService: $isDelivery ? (string) $request->validated('courier_service') : null,
+            items: array_values($request->validated('items')),
+            idempotencyKey: $idempotencyKey,
+            customerId: $customerId,
+        );
 
         // Replay key yang sudah ada: langsung kembalikan order lama — tanpa harga/quote
         // (Biteship down pun tidak boleh menghalangi melihat order yang sudah dibuat).
         // Key milik customer lain → 409 (guard di dalam findExistingByKey).
-        $order = $this->createCustomerOrder->findExistingByKey(
-            $branchId,
-            $idempotencyKey,
-            customerId: $customerId,
-            customerPhone: (string) $request->validated('customer_phone'),
-        );
+        $order = $this->createCustomerOrder->findExistingByKey($data);
 
         if ($order === null) {
-            $items = $request->validated('items');
-            $fulfillment = (string) $request->validated('fulfillment');
-
             // Harga dihitung ulang server; fee ongkir client (kalau dikirim) diabaikan total.
-            $priced = ($this->priceOrderItems)($branchId, $items);
-
             $deliveryFee = 0;
-            $courierName = null;
-            $courierService = null;
-
-            if ($fulfillment === 'delivery') {
-                $options = $this->quoteFor($branchId, (string) $request->validated('delivery_area_id'), $priced);
+            if ($isDelivery) {
+                $priced = ($this->priceOrderItems)($branchId, $data->items);
+                $options = $this->quoteFor($branchId, (string) $data->deliveryAreaId, $priced);
 
                 if ($options instanceof JsonResponse) {
                     return $options; // 502: Biteship tidak bisa dihubungi.
@@ -113,8 +118,8 @@ class CheckoutController extends Controller
                 $chosen = null;
 
                 foreach ($options as $option) {
-                    if ($option['courier_name'] === $request->validated('courier_name')
-                        && $option['courier_service'] === $request->validated('courier_service')) {
+                    if ($option['courier_name'] === $data->courierName
+                        && $option['courier_service'] === $data->courierService) {
                         $chosen = $option;
 
                         break;
@@ -128,30 +133,14 @@ class CheckoutController extends Controller
                 }
 
                 $deliveryFee = $chosen['fee'];
-                $courierName = $chosen['courier_name'];
-                $courierService = $chosen['courier_service'];
             }
 
-            $order = ($this->createCustomerOrder)(new CustomerOrderData(
-                branchId: $branchId,
-                fulfillment: $fulfillment,
-                customerName: (string) $request->validated('customer_name'),
-                customerPhone: (string) $request->validated('customer_phone'),
-                note: $request->validated('note'),
-                deliveryAddress: $fulfillment === 'delivery' ? (string) $request->validated('delivery_address') : null,
-                deliveryAreaId: $fulfillment === 'delivery' ? (string) $request->validated('delivery_area_id') : null,
-                deliveryFee: $deliveryFee,
-                courierName: $courierName,
-                courierService: $courierService,
-                items: $items,
-                idempotencyKey: $idempotencyKey,
-                customerId: $customerId,
-            ));
+            $order = ($this->createCustomerOrder)($data, $deliveryFee);
         }
 
         try {
             $payment = ($this->createDokuPayment)($order);
-        } catch (RuntimeException) {
+        } catch (RuntimeException|ConnectionException) {
             // DOKU down/miskonfigurasi: order tetap aman (unpaid, tanpa payment
             // row palsu). Client retry dengan Idempotency-Key yang sama.
             return response()->json([
@@ -163,10 +152,10 @@ class CheckoutController extends Controller
         $status = $order->wasRecentlyCreated ? 201 : 200;
 
         return response()->json([
-            'order' => ($this->payload)($order),
+            'order' => ($this->payload)($order->refresh()),
             'token' => $order->public_token,
-            'payment_url' => $payment?->payment_url,
-            'payment_expires_at' => $payment?->expires_at?->toIso8601String(),
+            'payment_url' => $payment?->status === PaymentStatus::Pending ? $payment->payment_url : null,
+            'payment_expires_at' => $payment?->status === PaymentStatus::Pending ? $payment->expires_at?->toIso8601String() : null,
         ], $status);
     }
 }

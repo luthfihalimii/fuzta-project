@@ -108,8 +108,56 @@ const paymentOpen = ref(false);
 const receiptOpen = ref(false);
 const paidOrder = ref<PosOrder | null>(null);
 const successMessage = ref('');
-const pendingKey = ref<string | null>(null);
 const closeShiftOpen = ref(false);
+
+function orderPayload(branchId: number) {
+    return {
+        branch_id: branchId,
+        channel: channel.value,
+        table_number:
+            channel.value === 'dine_in'
+                ? tableNumber.value.trim() || null
+                : null,
+        customer_name: customerName.value.trim() || null,
+        note: orderNote.value.trim() || null,
+        items: cart.value.map((line) => ({
+            product_id: line.product.id,
+            variant_id: line.variant?.id ?? null,
+            modifier_ids: line.modifiers.map((modifier) => modifier.id),
+            quantity: line.quantity,
+            note: line.note || null,
+        })),
+    };
+}
+
+type PendingOrder = ReturnType<typeof orderPayload> & {
+    idempotency_key: string;
+};
+
+const pendingStorageKey = `pf_pos_order_${page.props.auth.user?.id}_${props.branch?.id}`;
+
+function readPendingOrder(): PendingOrder | null {
+    try {
+        return JSON.parse(sessionStorage.getItem(pendingStorageKey) ?? 'null');
+    } catch {
+        return null;
+    }
+}
+
+const pendingOrder = ref(readPendingOrder());
+
+function setPendingOrder(order: PendingOrder | null): void {
+    pendingOrder.value = order;
+    try {
+        if (order) {
+            sessionStorage.setItem(pendingStorageKey, JSON.stringify(order));
+        } else {
+            sessionStorage.removeItem(pendingStorageKey);
+        }
+    } catch {
+        // Percobaan tetap tersimpan di halaman saat browser memblokir penyimpanan.
+    }
+}
 
 const filteredProducts = computed(() => {
     const query = search.value.trim().toLowerCase();
@@ -407,17 +455,22 @@ function startNewOrder(): void {
 }
 
 async function submitOrder(): Promise<void> {
-    if (cart.value.length === 0 || submittingOrder.value) {
+    if (submittingOrder.value || !props.branch) {
         return;
     }
 
-    if (!props.branch || !props.branch.is_active) {
+    const recovering = pendingOrder.value !== null;
+    if (!recovering && cart.value.length === 0) {
+        return;
+    }
+
+    if (!recovering && !props.branch.is_active) {
         orderError.value = 'Cabang tidak aktif. Hubungi pemilik.';
 
         return;
     }
 
-    if (!props.can_create_orders) {
+    if (!recovering && !props.can_create_orders) {
         orderError.value = 'Shift sudah melewati batas pesanan. Tutup shift.';
 
         return;
@@ -427,36 +480,33 @@ async function submitOrder(): Promise<void> {
     orderError.value = '';
     successMessage.value = '';
 
-    const key = pendingKey.value ?? newKey();
-    pendingKey.value = key;
+    const attempt = pendingOrder.value ?? {
+        ...orderPayload(props.branch.id),
+        idempotency_key: newKey(),
+    };
+    setPendingOrder(attempt);
 
     try {
-        const response = await postJson<{ order: PosOrder }>('/pos/orders', {
-            branch_id: props.branch.id,
-            channel: channel.value,
-            table_number:
-                channel.value === 'dine_in'
-                    ? tableNumber.value.trim() || null
-                    : null,
-            customer_name: customerName.value.trim() || null,
-            note: orderNote.value.trim() || null,
-            items: cart.value.map((line) => ({
-                product_id: line.product.id,
-                variant_id: line.variant?.id ?? null,
-                modifier_ids: line.modifiers.map((modifier) => modifier.id),
-                quantity: line.quantity,
-                note: line.note || null,
-            })),
-            idempotency_key: key,
-        });
+        const response = await postJson<{ order: PosOrder }>(
+            '/pos/orders',
+            attempt,
+        );
 
-        pendingKey.value = null;
+        setPendingOrder(null);
         createdOrder.value = response.order;
-        cart.value = [];
-        cartOpen.value = false;
-        tableNumber.value = '';
-        customerName.value = '';
-        orderNote.value = '';
+        if (
+            JSON.stringify(attempt) ===
+            JSON.stringify({
+                ...orderPayload(props.branch.id),
+                idempotency_key: attempt.idempotency_key,
+            })
+        ) {
+            cart.value = [];
+            cartOpen.value = false;
+            tableNumber.value = '';
+            customerName.value = '';
+            orderNote.value = '';
+        }
 
         if (response.order.payment_status === 'paid') {
             paidOrder.value = response.order;
@@ -467,10 +517,12 @@ async function submitOrder(): Promise<void> {
             successMessage.value = 'Pesanan dibuat. Selesaikan pembayaran.';
         }
     } catch (error) {
-        orderError.value =
-            error instanceof HttpError
-                ? error.firstError()
-                : 'Pesanan gagal dibuat. Coba lagi.';
+        if (error instanceof HttpError && [409, 422].includes(error.status)) {
+            setPendingOrder(null);
+        }
+        if (error instanceof HttpError) {
+            orderError.value = error.firstError();
+        }
     } finally {
         submittingOrder.value = false;
     }
@@ -617,6 +669,25 @@ const isOpen = computed(
                 class="rounded-xl border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger"
             >
                 {{ orderError }}
+            </div>
+            <div
+                v-if="pendingOrder && (!cartOpen || cart.length === 0)"
+                class="rounded-xl border border-warning/20 bg-warning/10 px-4 py-3 text-sm text-ink"
+            >
+                <p role="status">
+                    {{
+                        submittingOrder
+                            ? 'Sedang memproses pesanan.'
+                            : 'Status pesanan belum diketahui.'
+                    }}
+                </p>
+                <Button
+                    class="mt-2 enabled:cursor-pointer"
+                    :disabled="submittingOrder"
+                    @click="submitOrder"
+                >
+                    {{ submittingOrder ? 'Memulihkan…' : 'Pulihkan pesanan' }}
+                </Button>
             </div>
 
             <div
@@ -998,19 +1069,33 @@ const isOpen = computed(
                             {{ orderError }}
                         </div>
 
+                        <p
+                            v-if="pendingOrder"
+                            role="status"
+                            class="text-sm text-ink"
+                        >
+                            {{
+                                submittingOrder
+                                    ? 'Sedang memproses pesanan.'
+                                    : 'Status pesanan belum diketahui.'
+                            }}
+                        </p>
                         <Button
-                            class="w-full"
+                            class="w-full enabled:cursor-pointer"
                             :disabled="
                                 submittingOrder ||
-                                cart.length === 0 ||
-                                !props.can_create_orders
+                                (!pendingOrder &&
+                                    (cart.length === 0 ||
+                                        !props.can_create_orders))
                             "
                             @click="submitOrder"
                         >
                             {{
                                 submittingOrder
-                                    ? 'Membuat pesanan…'
-                                    : 'Buat pesanan'
+                                    ? 'Memproses…'
+                                    : pendingOrder
+                                      ? 'Pulihkan pesanan'
+                                      : 'Buat pesanan'
                             }}
                         </Button>
                     </div>

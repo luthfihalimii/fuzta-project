@@ -310,6 +310,21 @@ class CustomerCheckoutTest extends TestCase
         $this->assertSame(1, Order::first()->items()->count());
     }
 
+    public function test_checkout_retry_rejects_changed_payload_before_retrying_payment(): void
+    {
+        $branch = Branch::factory()->create();
+        $product = $this->availableProductAt($branch);
+        $payload = $this->pickupPayload($branch, $product);
+
+        $this->withHeader('Idempotency-Key', 'changed')->postJson('/api/v1/orders', $payload)->assertCreated();
+
+        $payload['items'][0]['quantity']++;
+        $this->postJson('/api/v1/orders', $payload)->assertConflict()->assertJsonMissingPath('token');
+
+        $this->assertDatabaseCount('orders', 1);
+        Http::assertSentCount(1);
+    }
+
     public function test_guest_replay_with_different_phone_is_conflict(): void
     {
         $branch = Branch::factory()->create();

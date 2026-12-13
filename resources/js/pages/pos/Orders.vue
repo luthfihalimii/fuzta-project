@@ -6,10 +6,13 @@ import Badge from '@/components/Badge.vue';
 import Button from '@/components/Button.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import Money from '@/components/Money.vue';
+import Input from '@/components/Input.vue';
 import PaymentSheet from '@/components/pos/PaymentSheet.vue';
 import ReceiptPreview from '@/components/pos/ReceiptPreview.vue';
+import RefundForm from '@/components/pos/RefundForm.vue';
 import ShiftStatusBadge from '@/components/shifts/ShiftStatusBadge.vue';
 import StaffLayout from '@/layouts/StaffLayout.vue';
+import { useDialog } from '@/composables/useDialog';
 import { formatDateTime } from '@/lib/datetime';
 import type {
     BranchOption,
@@ -33,6 +36,8 @@ const props = defineProps<{
     branches: BranchOption[];
     canChooseBranch: boolean;
     orders: OrderRow[];
+    orderNumber: string;
+    latePayments: boolean;
     today: string;
     posUrl: string;
     shift: ShiftSummaryData | null;
@@ -52,11 +57,39 @@ const receiptOpen = ref(false);
 const reasonAction = ref<'cancel' | 'void' | null>(null);
 const reasonOrder = ref<OrderRow | null>(null);
 const reason = ref('');
+const stockDisposition = ref<'' | 'keep_consumed' | 'return_stock'>('');
+const stockReason = ref('');
+const reasonPanel = ref<HTMLElement | null>(null);
+const reasonOpen = computed(
+    () => reasonAction.value !== null && reasonOrder.value !== null,
+);
+const requiresStockChoice = computed(
+    () =>
+        reasonAction.value === 'void' &&
+        reasonOrder.value?.void_requires_stock_choice,
+);
 const processing = ref(false);
 const reasonError = ref('');
 const isOwner = computed(() => page.props.auth.user?.role === 'owner');
 const retryingId = ref<number | null>(null);
 const retryFailures = ref<Record<number, string>>({});
+const orderNumber = ref(props.orderNumber);
+const refundingOrder = ref<number | null>(null);
+const refundMessage = ref('');
+
+function applyOrderFilter(latePayments = false): void {
+    router.get('/pos/orders', {
+        branch: branchSelect.value,
+        order_number: latePayments ? undefined : orderNumber.value.trim(),
+        late_payments: latePayments ? 1 : undefined,
+    });
+}
+
+function onRefundRecorded(): void {
+    refundingOrder.value = null;
+    refundMessage.value = 'Refund tercatat.';
+    router.reload({ only: ['orders'] });
+}
 
 let realtimeChannel: string | null = null;
 let unbindConnection: (() => void) | null = null;
@@ -84,6 +117,8 @@ function openReason(action: 'cancel' | 'void', order: OrderRow): void {
     reasonAction.value = action;
     reasonOrder.value = order;
     reason.value = '';
+    stockDisposition.value = '';
+    stockReason.value = '';
     reasonError.value = '';
 }
 
@@ -98,6 +133,8 @@ function closeReason(): void {
     reasonError.value = '';
 }
 
+useDialog(reasonOpen, reasonPanel, closeReason);
+
 function submitReason(): void {
     if (!reasonOrder.value || !reasonAction.value) {
         return;
@@ -109,6 +146,18 @@ function submitReason(): void {
         return;
     }
 
+    if (requiresStockChoice.value && stockDisposition.value === '') {
+        reasonError.value = 'Pilih perlakuan stok yang sudah dipakai.';
+        return;
+    }
+    if (
+        stockDisposition.value === 'return_stock' &&
+        stockReason.value.trim() === ''
+    ) {
+        reasonError.value = 'Tulis alasan bahan masih bisa dipakai.';
+        return;
+    }
+
     const order = reasonOrder.value;
     const action = reasonAction.value;
 
@@ -117,7 +166,15 @@ function submitReason(): void {
 
     router.post(
         `/orders/${order.id}/${action}`,
-        { reason: reason.value.trim() },
+        {
+            reason: reason.value.trim(),
+            ...(requiresStockChoice.value
+                ? { stock_disposition: stockDisposition.value }
+                : {}),
+            ...(stockDisposition.value === 'return_stock'
+                ? { stock_reason: stockReason.value.trim() }
+                : {}),
+        },
         {
             preserveScroll: true,
             onSuccess: () => {
@@ -127,7 +184,11 @@ function submitReason(): void {
             },
             onError: (errors) => {
                 reasonError.value =
-                    errors.reason ?? errors.order ?? 'Pesanan gagal diproses.';
+                    errors.reason ??
+                    errors.stock_disposition ??
+                    errors.stock_reason ??
+                    errors.order ??
+                    'Pesanan gagal diproses.';
             },
             onFinish: () => {
                 processing.value = false;
@@ -291,6 +352,39 @@ onUnmounted(() => {
                 </div>
             </div>
 
+            <div v-if="isOwner" class="flex flex-wrap items-end gap-3">
+                <form
+                    class="flex flex-wrap items-end gap-2"
+                    @submit.prevent="applyOrderFilter()"
+                >
+                    <Input
+                        v-model="orderNumber"
+                        label="Nomor pesanan"
+                        maxlength="80"
+                    />
+                    <Button
+                        type="submit"
+                        variant="secondary"
+                        class="cursor-pointer"
+                        >Cari pesanan</Button
+                    >
+                </form>
+                <Button
+                    variant="secondary"
+                    class="cursor-pointer"
+                    @click="applyOrderFilter(!props.latePayments)"
+                >
+                    {{
+                        props.latePayments
+                            ? 'Kembali ke pesanan hari ini'
+                            : 'Pembayaran terlambat atau ganda'
+                    }}
+                </Button>
+            </div>
+            <p v-if="refundMessage" role="status" class="text-sm text-success">
+                {{ refundMessage }}
+            </p>
+
             <div
                 v-if="!props.can_create_orders && props.shift"
                 class="rounded-xl border border-warning/20 bg-warning/10 px-4 py-3 text-sm text-warning"
@@ -422,25 +516,43 @@ onUnmounted(() => {
                             Void
                         </button>
                         <button
+                            v-if="order.refund_remaining > 0"
+                            type="button"
+                            class="min-h-12 cursor-pointer rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas focus-visible:outline-2 focus-visible:outline-brand"
+                            :aria-expanded="refundingOrder === order.id"
+                            @click="
+                                refundingOrder =
+                                    refundingOrder === order.id
+                                        ? null
+                                        : order.id
+                            "
+                        >
+                            Catat refund
+                        </button>
+                        <button
                             type="button"
                             class="min-h-12 rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
                             @click="openReceipt(order)"
                         >
                             Struk
                         </button>
-                        <template
-                            v-if="isOwner && order.delivery_status === 'failed'"
-                        >
+                        <template v-if="order.can_retry_shipment">
                             <button
                                 type="button"
-                                class="min-h-12 rounded-xl border border-brand/40 bg-white px-4 text-sm font-semibold text-brand transition hover:bg-brand/5 disabled:cursor-not-allowed disabled:opacity-60"
+                                class="min-h-12 rounded-xl border border-brand/40 bg-white px-4 text-sm font-semibold text-brand transition hover:bg-brand/5 focus-visible:outline-2 focus-visible:outline-brand enabled:cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
                                 :disabled="retryingId === order.id"
                                 @click="retryShipment(order)"
                             >
                                 {{
                                     retryingId === order.id
-                                        ? 'Mengirim…'
-                                        : 'Kirim ulang kurir'
+                                        ? 'Memproses…'
+                                        : order.delivery_status ===
+                                            'status_unknown'
+                                          ? 'Periksa status kurir'
+                                          : order.delivery_status ===
+                                              'booking_unknown'
+                                            ? 'Pulihkan booking kurir'
+                                            : 'Kirim ulang kurir'
                                 }}
                             </button>
                             <p
@@ -451,6 +563,44 @@ onUnmounted(() => {
                             </p>
                         </template>
                     </div>
+                    <p
+                        v-if="
+                            isOwner &&
+                            !order.can_retry_shipment &&
+                            [
+                                'failed',
+                                'cancelled',
+                                'rejected',
+                                'courier_not_found',
+                            ].includes(order.delivery_status ?? '')
+                        "
+                        class="text-sm text-muted"
+                    >
+                        Periksa pengiriman yang tercatat di dashboard Biteship.
+                    </p>
+                    <p
+                        v-if="order.refunded_amount > 0"
+                        class="text-sm text-muted"
+                    >
+                        Refund tercatat <Money :value="order.refunded_amount" />
+                    </p>
+                    <p
+                        v-if="order.unreconciled_late_amount > 0"
+                        class="text-sm text-ink"
+                    >
+                        Dana tambahan belum direkonsiliasi
+                        <Money :value="order.unreconciled_late_amount" />
+                    </p>
+                    <RefundForm
+                        v-if="
+                            refundingOrder === order.id &&
+                            order.refund_remaining > 0
+                        "
+                        :order-id="order.id"
+                        :remaining="order.refund_remaining"
+                        @recorded="onRefundRecorded"
+                        @cancel="refundingOrder = null"
+                    />
                 </article>
             </div>
         </div>
@@ -481,7 +631,10 @@ onUnmounted(() => {
                 "
                 @click.self="closeReason"
             >
-                <div class="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
+                <div
+                    ref="reasonPanel"
+                    class="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-xl"
+                >
                     <h2 class="text-lg font-semibold text-ink">
                         {{
                             reasonAction === 'void'
@@ -510,8 +663,46 @@ onUnmounted(() => {
                         />
                     </label>
 
+                    <fieldset v-if="requiresStockChoice" class="mt-4 space-y-2">
+                        <legend class="mb-1 text-sm font-medium text-ink">
+                            Stok yang sudah dipakai
+                        </legend>
+                        <label
+                            class="flex min-h-12 cursor-pointer items-center gap-3 text-sm text-ink"
+                        >
+                            <input
+                                v-model="stockDisposition"
+                                type="radio"
+                                name="void-stock"
+                                value="keep_consumed"
+                                :disabled="processing"
+                            />
+                            Tetap catat sebagai konsumsi
+                        </label>
+                        <label
+                            class="flex min-h-12 cursor-pointer items-center gap-3 text-sm text-ink"
+                        >
+                            <input
+                                v-model="stockDisposition"
+                                type="radio"
+                                name="void-stock"
+                                value="return_stock"
+                                :disabled="processing"
+                            />
+                            Kembalikan semua bahan yang tercatat
+                        </label>
+                        <Input
+                            v-if="stockDisposition === 'return_stock'"
+                            v-model="stockReason"
+                            label="Alasan semua bahan masih bisa dipakai"
+                            maxlength="350"
+                            :disabled="processing"
+                        />
+                    </fieldset>
+
                     <div
                         v-if="reasonError"
+                        role="alert"
                         class="mt-2 rounded-xl border border-danger/20 bg-danger/10 px-3 py-2 text-sm text-danger"
                     >
                         {{ reasonError }}

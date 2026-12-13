@@ -20,6 +20,7 @@ use App\Modules\Kitchen\Http\Controllers\KitchenController;
 use App\Modules\Ordering\Http\Controllers\OrderController;
 use App\Modules\Ordering\Http\Controllers\PosController;
 use App\Modules\Payments\Http\Controllers\PaymentController;
+use App\Modules\Payments\Http\Controllers\RefundController;
 use App\Modules\Purchasing\Http\Controllers\PurchaseController;
 use App\Modules\Purchasing\Http\Controllers\SupplierController;
 use App\Modules\Reporting\Http\Controllers\ReportController;
@@ -106,6 +107,10 @@ Route::middleware(['auth', 'role:owner'])->prefix('admin')->group(function () {
     });
 
     Route::get('/audit', [AuditLogController::class, 'index'])->name('admin.audit.index');
+
+    Route::post('/orders/{order}/refunds', [RefundController::class, 'store'])
+        ->middleware('throttle:payments')
+        ->name('admin.orders.refunds.store');
 
     // Retry pengiriman Biteship manual (hanya failed); audit order.delivery_retried.
     Route::post('/orders/{order}/delivery/retry', [RetryShipmentController::class, 'retry'])

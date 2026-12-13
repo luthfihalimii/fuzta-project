@@ -6,12 +6,14 @@ use App\Models\User;
 use App\Modules\Branches\Models\Branch;
 use App\Modules\Catalog\Actions\PriceOrderItems;
 use App\Modules\Identity\Actions\WriteAuditLog;
+use App\Modules\Inventory\Actions\ReserveOrderIngredients;
 use App\Modules\Ordering\Data\CreateOrderData;
 use App\Modules\Ordering\Enums\OrderStatus;
 use App\Modules\Ordering\Events\OrderCreated;
 use App\Modules\Ordering\Models\Order;
 use App\Modules\Ordering\Models\OrderItem;
 use App\Modules\Ordering\Models\OrderItemModifier;
+use App\Modules\Ordering\Support\OrderRequestFingerprint;
 use App\Modules\Payments\Enums\PaymentStatus;
 use App\Modules\Shifts\Actions\ResolveOpenShift;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -27,6 +29,7 @@ class CreateOrder
         private readonly GenerateOrderNumber $generateOrderNumber,
         private readonly WriteAuditLog $writeAuditLog,
         private readonly ResolveOpenShift $resolveOpenShift,
+        private readonly ReserveOrderIngredients $reserveOrderIngredients,
     ) {}
 
     public function __invoke(User $actor, CreateOrderData $data): Order
@@ -35,7 +38,8 @@ class CreateOrder
             throw new AuthorizationException('Anda tidak dapat membuat pesanan untuk cabang lain.');
         }
 
-        $existing = $this->findExisting($data);
+        $fingerprint = OrderRequestFingerprint::forPos($data);
+        $existing = $this->findExisting($actor, $data, $fingerprint);
 
         if ($existing !== null) {
             return $existing;
@@ -56,8 +60,8 @@ class CreateOrder
         }
 
         try {
-            return DB::transaction(function () use ($actor, $data, $branch): Order {
-                $existing = $this->findExisting($data, lock: true);
+            return DB::transaction(function () use ($actor, $data, $branch, $fingerprint): Order {
+                $existing = $this->findExisting($actor, $data, $fingerprint, lock: true);
 
                 if ($existing !== null) {
                     return $existing;
@@ -89,6 +93,7 @@ class CreateOrder
                     'subtotal' => $subtotal,
                     'total' => $subtotal,
                     'idempotency_key' => $data->idempotencyKey,
+                    'request_fingerprint' => $fingerprint,
                 ]);
 
                 foreach ($pricedItems as $line) {
@@ -107,6 +112,8 @@ class CreateOrder
                         $item->modifiers()->create($modifier);
                     }
                 }
+
+                ($this->reserveOrderIngredients)($order);
 
                 $order->statusEvents()->create([
                     'from_status' => null,
@@ -128,7 +135,7 @@ class CreateOrder
             });
         } catch (QueryException $exception) {
             if ($this->isIdempotencyViolation($exception)) {
-                $existing = $this->findExisting($data);
+                $existing = $this->findExisting($actor, $data, $fingerprint);
 
                 if ($existing !== null) {
                     return $existing;
@@ -139,7 +146,7 @@ class CreateOrder
         }
     }
 
-    private function findExisting(CreateOrderData $data, bool $lock = false): ?Order
+    private function findExisting(User $actor, CreateOrderData $data, string $fingerprint, bool $lock = false): ?Order
     {
         $query = Order::query()
             ->where('branch_id', $data->branchId)
@@ -149,7 +156,14 @@ class CreateOrder
             $query->lockForUpdate();
         }
 
-        return $query->first();
+        $order = $query->first();
+
+        if ($order !== null && ($order->placed_by_id !== $actor->id
+            || ($order->request_fingerprint !== null && $order->request_fingerprint !== $fingerprint))) {
+            abort(409, 'Kunci idempotensi sudah dipakai.');
+        }
+
+        return $order;
     }
 
     private function isIdempotencyViolation(QueryException $exception): bool

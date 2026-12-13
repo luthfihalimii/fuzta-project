@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Modules\Identity\Actions\WriteAuditLog;
+use App\Modules\Inventory\Models\StockReservation;
 use App\Modules\Ordering\Enums\OrderStatus;
 use App\Modules\Ordering\Events\OrderStatusChanged;
 use App\Modules\Ordering\Models\Order;
@@ -97,6 +98,11 @@ class ExpireUnpaidOrders extends Command
             $payment = $locked->payment()->lockForUpdate()->first();
 
             // Payment ada tapi tanpa expires_at → fallback created_at + due.
+            if ($locked->doku_claim_until?->isFuture()
+                || $locked->doku_requested_at?->addMinutes($locked->doku_due_minutes)->isFuture()) {
+                return 0;
+            }
+
             $pastDue = $payment !== null && $payment->expires_at !== null
                 ? $payment->expires_at->isPast()
                 : $locked->created_at->isBefore($expiredBefore);
@@ -108,6 +114,7 @@ class ExpireUnpaidOrders extends Command
             $from = $locked->status;
 
             $locked->forceFill(['status' => OrderStatus::Cancelled])->save();
+            StockReservation::releaseFor($locked);
 
             $locked->statusEvents()->create([
                 'from_status' => $from,

@@ -31,6 +31,11 @@ type SalesSummary = {
     order_count: number;
     gross_sales: number;
     average_order_value: number;
+    product_sales: number;
+    delivery_fees: number;
+    payments_received: number;
+    refunds_recorded: number;
+    voided_payments: number;
     by_payment_method: PaymentSplit[];
     by_channel: ChannelSplit[];
 };
@@ -140,7 +145,9 @@ function applyFilters(): void {
 
             <div class="grid gap-4 sm:grid-cols-3">
                 <div class="rounded-2xl border border-line bg-white p-5">
-                    <p class="text-sm text-muted">Total penjualan</p>
+                    <p class="text-sm text-muted">
+                        Total pesanan lunas (termasuk ongkir)
+                    </p>
                     <p class="mt-2 text-2xl font-bold text-ink tabular-nums">
                         {{ formatRupiah(props.sales.gross_sales) }}
                     </p>
@@ -157,6 +164,43 @@ function applyFilters(): void {
                         {{ formatRupiah(props.sales.average_order_value) }}
                     </p>
                 </div>
+            </div>
+
+            <div class="grid gap-4 md:grid-cols-2">
+                <section class="rounded-2xl border border-line bg-white p-5">
+                    <h2 class="mb-3 font-semibold text-ink">
+                        Menurut tanggal pesanan
+                    </h2>
+                    <dl class="space-y-2 text-sm">
+                        <div class="flex justify-between gap-4">
+                            <dt>Penjualan produk</dt>
+                            <dd>{{ formatRupiah(sales.product_sales) }}</dd>
+                        </div>
+                        <div class="flex justify-between gap-4">
+                            <dt>Ongkir</dt>
+                            <dd>{{ formatRupiah(sales.delivery_fees) }}</dd>
+                        </div>
+                    </dl>
+                </section>
+                <section class="rounded-2xl border border-line bg-white p-5">
+                    <h2 class="mb-3 font-semibold text-ink">
+                        Menurut tanggal transaksi (WIB)
+                    </h2>
+                    <dl class="space-y-2 text-sm">
+                        <div class="flex justify-between gap-4">
+                            <dt>Dana diterima</dt>
+                            <dd>{{ formatRupiah(sales.payments_received) }}</dd>
+                        </div>
+                        <div class="flex justify-between gap-4">
+                            <dt>Refund tercatat</dt>
+                            <dd>{{ formatRupiah(sales.refunds_recorded) }}</dd>
+                        </div>
+                        <div class="flex justify-between gap-4">
+                            <dt>Pembayaran yang di-void</dt>
+                            <dd>{{ formatRupiah(sales.voided_payments) }}</dd>
+                        </div>
+                    </dl>
+                </section>
             </div>
 
             <div v-if="props.sales.order_count === 0">

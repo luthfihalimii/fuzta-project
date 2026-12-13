@@ -1,5 +1,15 @@
 # Deployment
 
+## Pemeriksaan transaksi sebelum rilis
+
+- Jalankan workflow `tests` pada commit yang akan dirilis. Pemeriksaan mencakup build customer web, Playwright POS dengan PostgreSQL uji, dan pemulihan checkout web dengan API simulasi.
+- Jalankan checkout dan callback bertanda tangan di sandbox DOKU serta pengiriman di Biteship test. Cocokkan referensi, nominal, dan status di dashboard provider dengan aplikasi. Periksa invoice yang belum terkonfirmasi sebelum meminta pelanggan membayar lagi.
+- Uji penerimaan alert `operations:alert-failures` dengan worker dan scheduler staging. Alert mencakup invoice DOKU yang belum terkonfirmasi, pembayaran terlambat, booking pengiriman bermasalah, dan job antrean gagal.
+- Untuk pembayaran setelah order dibatalkan atau pembayaran kedua pada order yang sama, buka **Pesanan → Pembayaran terlambat atau ganda**. Cocokkan referensi invoice dan nominal di audit serta dashboard DOKU. Setelah dana dikembalikan di dashboard DOKU atau di luar laci POS, buka **Catat refund**. Masukkan nominal, referensi bukti, alasan, dan waktu refund dalam WIB. Jika waktunya kosong, aplikasi memakai waktu pencatatan. Refund mengurangi saldo dana tambahan yang sudah masuk pada waktu tersebut sebelum mengurangi pembayaran utama. Coba ulang dengan referensi yang sama jika respons pencatatan hilang.
+- Refund penuh sebelum persiapan membatalkan order dan melepas reservasi. Refund setelah persiapan tidak menambah stok. Untuk void POS sebelum pesanan selesai, pilih tetap catat konsumsi jika bahan sudah terpakai. Pilih kembalikan stok hanya jika semua bahan yang tercatat masih bisa dipakai, lalu isi alasannya. Pesanan selesai menggunakan refund dengan bukti. Jika waste atau opname membuat stok fisik kurang dari reservasi, catat kondisi fisiknya. Restock atau selesaikan pesanan yang tidak bisa dipenuhi sebelum melanjutkan persiapan.
+- Jika Biteship mengembalikan booking yang sebelumnya sudah tercatat, aplikasi mengambil status booking tersebut. Bila status belum terkonfirmasi, gunakan **Periksa status kurir**. Aksi ini mengambil status berdasarkan ID booking yang sudah tersimpan.
+- Sebelum deployment, pastikan backup bisa dipulihkan. Simpan catatan restore off-server dan hasil pilot perangkat kasir, dapur, serta printer untuk setiap cabang. Data transaksi yang sudah diterima perlu dipertahankan saat rollback.
+
 Target: a single Ubuntu 24.04 VPS running Nginx, PHP-FPM, PostgreSQL, and one Laravel release. Scale out later; do not split the app into services for the MVP.
 
 Replace `pizza.example.com` and `/var/www/pizza-fruzta` with the real domain and path. Commands assume the `deploy` user owns the release and `www-data` runs PHP.

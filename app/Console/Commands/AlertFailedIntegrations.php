@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Modules\Notifications\Actions\SendOperationalAlert;
 use App\Modules\Ordering\Enums\OrderStatus;
 use App\Modules\Ordering\Models\Order;
+use App\Modules\Payments\Enums\PaymentEventType;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +18,7 @@ class AlertFailedIntegrations extends Command
 
     public function handle(SendOperationalAlert $send): int
     {
-        $candidates = array_merge($this->failedDeliveries(), $this->failedJobs());
+        $candidates = array_merge($this->failedDeliveries(), $this->failedJobs(), $this->paymentsForReview());
 
         if ($candidates === []) {
             $this->info('Tidak ada kegagalan integrasi baru.');
@@ -44,6 +45,31 @@ class AlertFailedIntegrations extends Command
         return self::SUCCESS;
     }
 
+    /** @return list<array{key: string, line: string}> */
+    private function paymentsForReview(): array
+    {
+        $candidates = [];
+
+        Order::query()->whereNotNull('doku_request_id')->where('doku_requested_at', '<=', now()->subMinutes(2))
+            ->eachById(function (Order $order) use (&$candidates): void {
+                $key = 'operations-alert:doku:'.$order->doku_request_id;
+                if (! Cache::has($key)) {
+                    $candidates[] = ['key' => $key, 'line' => "Periksa invoice DOKU: {$order->order_number}"];
+                }
+            });
+
+        Order::query()->whereHas('payment.events', fn ($events) => $events->where('type', PaymentEventType::LatePaid))
+            ->with(['payment.events', 'payment.refunds'])
+            ->eachById(function (Order $order) use (&$candidates): void {
+                $key = 'operations-alert:late-payment:'.$order->id;
+                if (($order->payment?->unreconciledLateAmount() ?? 0) > 0 && ! Cache::has($key)) {
+                    $candidates[] = ['key' => $key, 'line' => "Rekonsiliasi pembayaran terlambat: {$order->order_number}"];
+                }
+            });
+
+        return $candidates;
+    }
+
     /**
      * @return list<array{key: string, line: string}>
      */
@@ -52,7 +78,7 @@ class AlertFailedIntegrations extends Command
         $candidates = [];
 
         Order::query()
-            ->where('delivery_status', 'failed')
+            ->whereIn('delivery_status', ['failed', 'booking_unknown', 'status_unknown'])
             ->where('status', '!=', OrderStatus::Cancelled->value)
             ->orderBy('id')
             ->get(['id', 'order_number'])

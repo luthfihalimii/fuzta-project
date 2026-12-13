@@ -4,6 +4,7 @@ namespace App\Modules\Delivery\Actions;
 
 use App\Modules\Delivery\Clients\BiteshipClient;
 use App\Modules\Ordering\Enums\OrderChannel;
+use App\Modules\Ordering\Enums\OrderStatus;
 use App\Modules\Ordering\Models\Order;
 use App\Modules\Payments\Enums\PaymentStatus;
 use Illuminate\Support\Facades\Log;
@@ -24,20 +25,65 @@ class CreateBiteshipShipment
 
     public function __construct(
         private readonly BiteshipClient $biteship,
+        private readonly HandleBiteshipWebhook $applyStatus,
     ) {}
+
+    public static function canRetry(Order $order): bool
+    {
+        return $order->channel === OrderChannel::Delivery
+            && $order->status === OrderStatus::Ready
+            && $order->payment_status === PaymentStatus::Paid
+            && ($order->biteship_order_id === null
+                ? in_array($order->delivery_status, ['failed', 'booking_unknown'], true)
+                : $order->delivery_status === 'status_unknown');
+    }
 
     public function __invoke(Order $order): void
     {
-        $order->loadMissing(['branch', 'items.product']);
+        $now = now()->startOfSecond();
+        $claimUntil = $now->copy()->addSeconds(60);
+        $claimed = Order::query()->whereKey($order->id)
+            ->where('channel', OrderChannel::Delivery)
+            ->where('status', OrderStatus::Ready)
+            ->where('payment_status', PaymentStatus::Paid)
+            ->where(fn ($query) => $query->whereNull('biteship_order_id')->orWhere('delivery_status', 'status_unknown'))
+            ->whereNotNull('delivery_area_id')->where('delivery_area_id', '!=', '')
+            ->where(fn ($query) => $query->whereNull('shipment_claim_until')->orWhere('shipment_claim_until', '<=', $now))
+            ->update(['shipment_claim_until' => $claimUntil]);
 
-        if ($order->channel !== OrderChannel::Delivery
-            || $order->payment_status !== PaymentStatus::Paid
-            || $order->biteship_order_id !== null
-            || $order->delivery_area_id === null
-            || $order->delivery_area_id === '') {
+        if ($claimed !== 1) {
             return;
         }
 
+        $claim = Order::query()->whereKey($order->id)->where('shipment_claim_until', $claimUntil);
+        try {
+            $order->refresh();
+            if ($order->biteship_order_id === null) {
+                if ($claim->update($this->book($order)) !== 1) {
+                    return;
+                }
+                $order->refresh();
+            }
+
+            if ($order->delivery_status === 'status_unknown' && $order->biteship_order_id !== null) {
+                try {
+                    $status = $this->biteship->retrieveOrderStatus($order->biteship_order_id, $order->order_number);
+                } catch (RuntimeException) {
+                    Log::warning('Status booking Biteship belum dapat dikonfirmasi.', ['order_id' => $order->id]);
+
+                    return;
+                }
+                ($this->applyStatus)($status);
+            }
+        } finally {
+            $claim->update(['shipment_claim_until' => null]);
+        }
+    }
+
+    /** @return array<string, string|null> */
+    private function book(Order $order): array
+    {
+        $order->loadMissing(['branch', 'items.product']);
         $branch = $order->branch;
 
         // Tanpa area cabang payload pasti ditolak provider — tandai failed
@@ -48,9 +94,7 @@ class CreateBiteshipShipment
                 'reason' => 'branch_delivery_area_missing',
             ]);
 
-            $order->forceFill(['delivery_status' => 'failed'])->save();
-
-            return;
+            return ['delivery_status' => 'failed'];
         }
 
         $payload = [
@@ -95,15 +139,13 @@ class CreateBiteshipShipment
                 'exception' => $e::class,
             ]);
 
-            $order->forceFill(['delivery_status' => 'failed'])->save();
-
-            return;
+            return ['delivery_status' => $e instanceof InvalidArgumentException ? 'failed' : 'booking_unknown'];
         }
 
-        $order->forceFill([
+        return [
             'biteship_order_id' => $result['id'],
             'tracking_url' => $result['tracking_url'],
-            'delivery_status' => 'requested',
-        ])->save();
+            'delivery_status' => $result['recovered'] ? 'status_unknown' : 'requested',
+        ];
     }
 }

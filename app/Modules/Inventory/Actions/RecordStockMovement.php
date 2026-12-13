@@ -93,6 +93,12 @@ class RecordStockMovement
                 ]);
             }
 
+            if ($quantity < 0
+                && ! in_array($type, [StockMovementType::Waste, StockMovementType::CountCorrection], true)
+                && $balance->availableQuantity() < -$quantity) {
+                throw ValidationException::withMessages(['quantity' => 'Sebagian stok sudah ditahan untuk pesanan.']);
+            }
+
             $balance->update(['quantity' => $after]);
 
             $movement = StockMovement::create([
