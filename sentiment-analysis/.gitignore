@@ -1,0 +1,23 @@
+# ---- data & kredensial: JANGAN PERNAH di-commit ----
+data/
+*.csv.bak
+Pizza_Fuzta.csv
+Fuzta.csv
+.env
+*.env
+secrets*
+*token*.txt
+*.pem
+*.key
+
+# ---- lingkungan & cache ----
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+
+# ---- artefak model berformat biner ----
+deployment/sentiment_service/artifacts/models/*.pt
+deployment/sentiment_service/artifacts/models/*.joblib
