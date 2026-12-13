@@ -98,7 +98,7 @@ class BiteshipClient
      * provider; jangan log body/PII.
      *
      * @param  array<string, mixed>  $payload
-     * @return array{id: string, courier_name: string, courier_service: string, tracking_url: ?string}
+     * @return array{id: string, tracking_url: ?string, recovered: bool}
      */
     public function createOrder(array $payload): array
     {
@@ -122,17 +122,17 @@ class BiteshipClient
             if ((int) $response->json('code') === 40002060
                 || (int) $response->json('error_code') === 40002060) {
                 $id = (string) ($response->json('details.order_id') ?? $response->json('id') ?? '');
+                $reference = $response->json('details.reference_id');
 
-                if ($id === '') {
-                    throw new RuntimeException('Biteship duplicate-reference response missing order id.');
+                if ($id === '' || ($reference !== null && $reference !== ($payload['reference_id'] ?? null))) {
+                    throw new RuntimeException('Biteship duplicate-reference response does not identify this booking.');
                 }
 
                 $waybill = (string) ($response->json('details.waybill_id') ?? $response->json('courier.waybill_id') ?? '');
 
                 return [
                     'id' => $id,
-                    'courier_name' => '',
-                    'courier_service' => '',
+                    'recovered' => true,
                     'tracking_url' => $waybill !== '' ? "https://track.biteship.com/{$waybill}" : null,
                 ];
             }
@@ -155,11 +155,40 @@ class BiteshipClient
 
         return [
             'id' => $id,
-            'courier_name' => (string) $response->json('courier.company', ''),
-            'courier_service' => (string) $response->json('courier.type', ''),
+            'recovered' => false,
             'tracking_url' => is_string($waybill) && $waybill !== ''
                 ? "https://track.biteship.com/{$waybill}"
                 : null,
+        ];
+    }
+
+    /** @return array{order_id: string, status: string, courier_waybill_id: ?string} */
+    public function retrieveOrderStatus(string $id, string $reference): array
+    {
+        try {
+            $response = Http::withToken((string) config('services.biteship.api_key'))
+                ->baseUrl((string) config('services.biteship.base_url'))
+                ->acceptJson()->timeout(10)->connectTimeout(3)
+                ->get('/v1/orders/'.rawurlencode($id));
+        } catch (ConnectionException) {
+            throw new RuntimeException('Status booking Biteship belum dapat diperiksa.');
+        }
+
+        $status = $response->json('status');
+        $remoteReference = $response->json('reference_id');
+
+        if (! $response->successful() || $response->json('id') !== $id
+            || ($remoteReference !== null && $remoteReference !== $reference)
+            || ! is_string($status) || preg_match('/^[a-z_]{1,32}$/D', $status) !== 1) {
+            throw new RuntimeException('Status booking Biteship belum dapat dikonfirmasi.');
+        }
+
+        $waybill = $response->json('courier.waybill_id');
+
+        return [
+            'order_id' => $id,
+            'status' => $status,
+            'courier_waybill_id' => is_string($waybill) ? $waybill : null,
         ];
     }
 }

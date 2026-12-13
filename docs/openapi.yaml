@@ -129,7 +129,7 @@ paths:
           in: header
           required: true
           schema: {type: string, maxLength: 100}
-          description: Unik per checkout; replay key yang sama mengembalikan order yang sama.
+          description: Unik per cabang dan checkout. Replay menyertakan key, pemilik, dan payload asli.
       requestBody:
         required: true
         content:
@@ -148,7 +148,7 @@ paths:
               schema: {$ref: '#/components/schemas/CreateOrderResponse'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '409':
-          description: Idempotency-Key sudah dipakai pemilik lain.
+          description: Key sudah digunakan oleh pemilik atau payload checkout yang berbeda.
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}

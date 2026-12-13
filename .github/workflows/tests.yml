@@ -66,3 +66,27 @@ jobs:
 
       - name: Run CI Checks
         run: composer ci:check
+
+      - name: Build customer web
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install Chromium for end-to-end tests
+        run: bunx playwright install --with-deps chromium
+
+      - name: Seed and verify POS order flow
+        env:
+          DB_DATABASE: pizza_fruzta_e2e
+          APP_ENV: local
+          BROADCAST_CONNECTION: 'null'
+          SESSION_SECURE_COOKIE: 'false'
+        run: |
+          PGPASSWORD="$DB_PASSWORD" createdb --host="$DB_HOST" --port="$DB_PORT" --username="$DB_USERNAME" "$DB_DATABASE"
+          php artisan migrate --seed
+          php artisan tinker --execute='$cashier = App\Models\User::where("email", "kasir.pf-01@pizzafruzta.test")->firstOrFail(); App\Modules\Shifts\Models\CashierShift::factory()->for($cashier)->create(["branch_id" => $cashier->branch_id, "scheduled_start_at" => now()->subHour(), "scheduled_end_at" => now()->addHours(2)]);'
+          bun run test:e2e e2e/order-flow.spec.ts
+
+      - name: Verify customer checkout recovery
+        run: bun run test:e2e --config playwright.customer.config.ts

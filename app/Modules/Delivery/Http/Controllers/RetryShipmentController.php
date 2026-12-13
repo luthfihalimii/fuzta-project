@@ -3,6 +3,7 @@
 namespace App\Modules\Delivery\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Delivery\Actions\CreateBiteshipShipment;
 use App\Modules\Delivery\Jobs\CreateShipmentJob;
 use App\Modules\Identity\Actions\WriteAuditLog;
 use App\Modules\Ordering\Models\Order;
@@ -24,7 +25,7 @@ class RetryShipmentController extends Controller
 
     public function retry(Request $request, Order $order): JsonResponse|RedirectResponse
     {
-        if ($order->delivery_status !== 'failed') {
+        if (! CreateBiteshipShipment::canRetry($order)) {
             throw ValidationException::withMessages([
                 'order' => 'Hanya pesanan dengan pengiriman gagal yang bisa di-retry.',
             ]);
@@ -42,9 +43,9 @@ class RetryShipmentController extends Controller
 
         // Pola OrderController::respond: Inertia dapat back+flash, API/CLI tetap JSON.
         if ($request->expectsJson() && ! $request->header('X-Inertia')) {
-            return response()->json(['message' => 'Retry pengiriman dibuat antrekan.']);
+            return response()->json(['message' => 'Pemulihan pengiriman diantrekan.']);
         }
 
-        return back()->with('success', 'Kirim ulang kurir dibuat antrekan.');
+        return back()->with('success', 'Pemulihan pengiriman diantrekan.');
     }
 }

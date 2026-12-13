@@ -268,9 +268,10 @@ Buat order customer (tamu: nama + HP) + invoice DOKU. **Header `Idempotency-Key`
 - Header `Idempotency-Key`, string non-kosong, maks 100 karakter. Kosong/terlalu panjang → `422`.
 - Kunci unik per `(branch_id, idempotency_key)` — **bukan global**: key yang sama di cabang berbeda membuat order berbeda (legal).
 - Request pertama dengan key baru → `201` + order baru.
-- Request ulang dengan key yang sama di cabang yang sama → `200` + **order yang sama** (tidak ada order ke-2; harga/ongkir tidak dihitung ulang lagi untuk order lama).
-- Bila respons pertama `502` (DOKU down), **retry dengan key yang sama** — order lama dikembalikan dan invoice dicoba lagi, tidak ada order/invoice dobel.
-- Saran frontend: pakai UUID yang di-generate sekali per checkout, simpan di sesi keranjang.
+- Replay oleh pemilik yang sama dengan key, cabang, dan isi checkout yang sama mengembalikan order awal. Harga dan ongkir untuk order tersebut tetap. Jika pemilik atau isi checkout berbeda, server mengembalikan `409` tanpa token order.
+- Order yang tercatat sebelum fingerprint diperkenalkan masih dapat dipulihkan oleh pemiliknya. Server tidak memiliki fingerprint asli untuk memverifikasi isi request lama.
+- Respons `502` dengan `token` berarti order sudah tercatat. Buka status order dan coba lagi dengan key serta payload awal. DOKU memakai Request ID yang sama jika hasil penerbitan sebelumnya belum pasti. Jika waktu invoice sudah lewat, tim operasional perlu memeriksa referensinya sebelum tindak lanjut.
+- Buat satu UUID per checkout dan simpan bersama snapshot request selama pemulihan. Jangan kirim perubahan keranjang sebagai replay.
 
 Request:
 
@@ -367,6 +368,8 @@ Respons `201` (baru) / `200` (replay key):
 
 - `token` = `public_token` order. Frontend menyimpannya (mis. di sesi keranjang) dan memakainya di `GET /orders/{token}`. Token = akses baca order — jangan tampilkan ke publik di luar layar status milik customer.
 - `payment_url` = halaman bayar DOKU (redirect customer). `payment_expires_at` = batas bayar (default 30 menit, env `DOKU_PAYMENT_DUE_MINUTES`).
+- Setelah aplikasi melihat invoice kedaluwarsa, server memeriksa referensi invoice lama ke DOKU. Hasil `SUCCESS` dengan nominal yang cocok melunasi pesanan tanpa menerbitkan invoice pengganti. Hasil `EXPIRED` membuka penerbitan referensi baru. Hasil lain atau pemeriksaan yang gagal mengembalikan `502` dengan token pesanan untuk pemulihan.
+- Server mencatat referensi setiap percobaan penerbitan dan mengenali callback lama setelah penerbitan ulang. Penerimaan dari invoice berbeda setelah pesanan lunas masuk rekonsiliasi, tanpa memperbarui status order untuk kedua kalinya.
 - Bila DOKU down saat itu → `502`:
 
 ```json

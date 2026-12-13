@@ -1,5 +1,14 @@
 # Pilot acceptance checklist
 
+## Verifikasi lokal P0 pada 13 Desember 2026
+
+- Verifikasi lanjutan pada branch yang sama lulus dengan 588 tes Laravel, 34 tes JavaScript, 6 skenario Playwright POS, dan 4 skenario customer web di desktop dan mobile. Tes mencakup pemulihan invoice kedaluwarsa, callback dari dua invoice, pengambilan status booking kurir, serta pilihan stok pada void.
+- Restore lanjutan pada PostgreSQL terisolasi mencocokkan 6 order, 4 pembayaran, 1 percobaan invoice yang sukses, 3 pergerakan stok, dan 1 refund. Simulasi provider memakai fixture. Bukti sandbox sungguhan tetap diperlukan.
+- Cabang kerja `codex/p0-transaction-reliability`, berbasis `ae058e4`. Pengujian memakai fixture dua cabang di PostgreSQL lokal terisolasi.
+- `composer ci:check` lulus dengan 584 tes Laravel dan 34 tes JavaScript. Build customer web lulus. Playwright lulus untuk enam skenario POS, dapur, dan refund dengan backend lokal, serta empat skenario checkout web di desktop dan mobile dengan API simulasi.
+- Restore dump lokal lulus. Sumber dan hasil restore sama-sama berisi empat order, dua payment, satu stock movement, jumlah reservasi tiga unit, dan refund tercatat Rp500.
+- Masih terbuka untuk keputusan rilis. Verifikasi dengan akun sandbox DOKU/Biteship, backup off-server dan penerimaan alert di staging, serta uji perangkat/printer fisik di dua cabang. Owner menyetujui rilis awal untuk web dan operasional cabang. Android menyusul pada rilis terpisah.
+
 First-release acceptance run for the two-branch ordering, kitchen, stock, and audit flows.
 
 - Run date: 2026-10-27

@@ -5,6 +5,8 @@ namespace App\Modules\Ordering\Models;
 use App\Models\User;
 use App\Modules\Branches\Models\Branch;
 use App\Modules\Customers\Models\Customer;
+use App\Modules\Inventory\Enums\StockMovementType;
+use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Ordering\Enums\OrderChannel;
 use App\Modules\Ordering\Enums\OrderStatus;
 use App\Modules\Payments\Enums\PaymentStatus;
@@ -18,6 +20,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 #[Fillable([
     'order_number',
@@ -35,6 +38,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'total',
     'accepted_at',
     'idempotency_key',
+    'request_fingerprint',
     'public_token',
     'customer_phone',
     'delivery_address',
@@ -51,6 +55,13 @@ class Order extends Model
     /** @use HasFactory<OrderFactory> */
     use HasFactory;
 
+    /** @return MorphMany<StockMovement, $this> */
+    public function stockConsumptions(): MorphMany
+    {
+        return $this->morphMany(StockMovement::class, 'reference')
+            ->where('type', StockMovementType::Consumption);
+    }
+
     /**
      * @return array<string, string>
      */
@@ -63,6 +74,9 @@ class Order extends Model
             'subtotal' => 'integer',
             'total' => 'integer',
             'delivery_fee' => 'integer',
+            'doku_requested_at' => 'immutable_datetime',
+            'doku_claim_until' => 'immutable_datetime',
+            'doku_due_minutes' => 'integer',
             'customer_id' => 'integer',
             'accepted_at' => 'datetime',
         ];

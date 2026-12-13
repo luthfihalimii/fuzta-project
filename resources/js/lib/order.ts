@@ -68,6 +68,11 @@ export type PosOrder = {
 };
 
 export type OrderRow = PosOrder & {
+    refund_remaining: number;
+    refunded_amount: number;
+    unreconciled_late_amount: number;
+    can_retry_shipment: boolean;
+    void_requires_stock_choice: boolean;
     can: {
         pay: boolean;
         cancel: boolean;

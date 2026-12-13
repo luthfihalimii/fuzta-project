@@ -72,6 +72,34 @@ class ReportTest extends TestCase
         $this->assertSame(200000, $result['gross_sales']);
     }
 
+    public function test_order_value_uses_order_date_and_cash_flows_use_transaction_dates(): void
+    {
+        $branch = Branch::factory()->create();
+        $day = CarbonImmutable::parse('2026-12-12', 'Asia/Jakarta');
+        $order = Order::factory()->paid()->for($branch)->create([
+            'subtotal' => 100000, 'delivery_fee' => 20000, 'total' => 120000,
+            'created_at' => $day->setTime(23, 58)->utc(),
+        ]);
+        $order->payment->update(['paid_at' => $day->addDay()->setTime(0, 3)->utc()]);
+        $order->payment->refunds()->create([
+            'actor_id' => User::factory()->owner()->create()->id,
+            'amount' => 30000, 'reference' => 'REPORT-001', 'reason' => 'Refund sebagian',
+            'refunded_at' => $day->addDay()->setTime(9, 0)->utc(),
+        ]);
+        $query = app(DailySalesQuery::class);
+
+        $sales = $query($day->startOfDay(), $day->endOfDay(), $branch->id);
+        $this->assertSame(100000, $sales['product_sales']);
+        $this->assertSame(20000, $sales['delivery_fees']);
+        $this->assertSame(0, $sales['payments_received']);
+        $this->assertSame(0, $sales['refunds_recorded']);
+
+        $cashFlow = $query($day->addDay()->startOfDay(), $day->addDay()->endOfDay(), $branch->id);
+        $this->assertSame(0, $cashFlow['gross_sales']);
+        $this->assertSame(120000, $cashFlow['payments_received']);
+        $this->assertSame(30000, $cashFlow['refunds_recorded']);
+    }
+
     public function test_sales_can_be_filtered_by_branch_and_split_by_payment_method(): void
     {
         $branchA = Branch::factory()->create();

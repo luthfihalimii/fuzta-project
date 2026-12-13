@@ -135,21 +135,21 @@ Access must be enforced on the server, not only by hiding UI elements.
 
 1. Public brand website and digital menu.
 2. Customer ordering website.
-3. Flutter customer app for Android; iOS readiness should be maintained if cross-platform launch is approved.
-4. Shared catalog, pricing, and product customization.
-5. Branch selection and pickup/delivery configuration.
-6. POS for in-store orders.
-7. Kitchen order queue and status updates.
-8. Order and payment status management.
-9. Branch, user, and role management.
-10. Ingredient inventory, recipe/BOM, and stock movements.
-11. Goods receiving, stock adjustments, and stock transfers.
-12. Sales and inventory reports.
-13. Audit trail and automatic backups.
-14. Responsive interfaces and basic accessibility.
+3. Shared catalog, pricing, and product customization.
+4. Branch selection and pickup/delivery configuration.
+5. POS for in-store orders.
+6. Kitchen order queue and status updates.
+7. Order and payment status management.
+8. Branch, user, and role management.
+9. Ingredient inventory, recipe/BOM, and stock movements.
+10. Goods receiving, stock adjustments, and stock transfers.
+11. Sales and inventory reports.
+12. Audit trail and automatic backups.
+13. Responsive interfaces and basic accessibility.
 
 ### 5.2 Later Phases
 
+- Flutter customer app for Android in a release after the website and branch operations. iOS is subject to separate approval.
 - Loyalty points, referral codes, and customer membership tiers.
 - Advanced CRM and segmented campaigns.
 - Delivery-driver app and live GPS tracking.
@@ -209,7 +209,7 @@ Requirements:
 
 ### 6.3 Flutter Customer App
 
-Target: Android first; architecture should remain suitable for iOS if included in the launch plan.
+The initial public release covers the customer website and branch operations. The Flutter app follows in a later release, starting with Android.
 
 Features:
 
@@ -290,7 +290,7 @@ Implemented in the current release: one photo per product, uploaded by the owner
 
 ### 7.4 Ordering
 
-- **P0** A customer can create an order from the website or app.
+- **P0** A customer can create an order from the website.
 - **P0** An order includes a unique human-readable order number.
 - **P0** Checkout validates branch, availability, product options, prices, fees, and promotion rules.
 - **P0** Repeated checkout requests are handled idempotently.
@@ -308,7 +308,9 @@ Implemented in the current release: one photo per product, uploaded by the owner
 - **P0** Webhook processing is idempotent and validates authenticity.
 - **P0** Do not store card credentials or sensitive payment authentication data.
 - **P1** Online payment/QRIS integration with a selected provider.
-- **P1** Authorized refund recording and reconciliation.
+- **P0** Owner can record a confirmed full or partial refund with amount, reason, external evidence reference, and completion time. Recording keeps the original payment and shift history and does not issue funds.
+- **P0** A full refund before preparation cancels the order and releases reserved ingredients. Stock treatment after preparation remains subject to the approved void and waste policy.
+- **P0** Only the owner can void a POS sale before completion. If ingredients have already been deducted, the owner explicitly keeps the consumption or confirms that all deducted ingredients can be returned and records a reason. Completed orders use documented full or partial refunds.
 
 Payment provider, fees, settlement schedule, and supported methods must be confirmed before implementation.
 
@@ -343,6 +345,7 @@ Implemented in the current release: realtime broadcast to the kitchen display an
 - **P0** Stock balances are derived from or reconciled against a traceable stock movement ledger.
 - **P0** Prevent negative stock by default, with any override restricted and audited.
 - **P0** Order-driven ingredient consumption follows an explicitly configured business event, with reversals for cancellations/refunds where applicable.
+- **P0** POS and web orders reserve available ingredients at order creation. Cancellation or online payment expiry releases the reservation. Preparation records consumption against the reserved recipe quantities. Waste and stock counts still record physical stock reality, including shortages that require staff follow-up.
 - **P1** Low-stock alerts.
 - **P1** Lot, expiry, and FEFO tracking if required by actual food handling procedures.
 - **P1** Waste and variance reports.
@@ -378,7 +381,7 @@ Reports must clearly distinguish sales, discounts, refunds, tax/fees, payment re
 
 ### 7.11 Notifications
 
-- **P0** Show order confirmation and current status in the app/website.
+- **P0** Show order confirmation and current status on the website.
 - **P1** Push notification for accepted, ready, cancelled, or other configured important status changes.
 - **P1** Operational alerts for low stock or failed integrations.
 - Notifications must not be the only source of truth; the user can refresh and retrieve current status from the backend.
@@ -641,7 +644,7 @@ The MVP is ready for controlled pilot use when all applicable criteria below pas
 
 ### Ordering
 
-- A customer can browse the menu and submit a valid order from web and Flutter.
+- A customer can browse the menu and submit a valid order from the website.
 - Server-calculated totals match the displayed checkout total.
 - Invalid options, unavailable products, and unauthorized discounts are rejected.
 - Repeated requests do not create duplicate orders or duplicate payment processing.
@@ -724,7 +727,7 @@ These items require confirmation from Pizza Fruzta before the relevant feature i
 
 ### Product Launch
 
-- Android only or Android + iOS on day one.
+- Android release date and whether to add iOS to the later mobile release.
 - Whether customers can order without creating an account.
 - Whether offline POS is mandatory for the initial launch.
 - Brand logo, colors, typography, and approved product photography.
@@ -740,7 +743,7 @@ A proposed solo-developer sequence; timeline depends on confirmed scope, hardwar
 | -------------------- | ------------------------------------------------------------------- | ------------------- |
 | 0. Discovery         | Interview owner/staff, map workflows, validate recipes and hardware | 1–2 weeks           |
 | 1. Foundation        | Repo, environments, auth, roles, branches, catalog, design system   | 1–2 weeks           |
-| 2. Ordering          | Website ordering, Flutter app basics, checkout, order state         | 2–3 weeks           |
+| 2. Ordering          | Website ordering, checkout, order state                              | 2–3 weeks           |
 | 3. POS/Kitchen       | Sales, shift handling, receipts, kitchen queue                      | 2–3 weeks           |
 | 4. Inventory         | Recipes, stock ledger, receipts, transfers, counts                  | 2–4 weeks           |
 | 5. Reports/Hardening | Reports, security review, backups, tests, pilot training            | 1–2 weeks           |
@@ -755,6 +758,7 @@ Indicative total: **9–16 weeks** for a focused MVP with one developer, subject
 4. Pilot in the second branch and reconcile reports.
 5. Limited customer launch.
 6. Monitor errors, stock variance, support requests, and order completion before expanding scope.
+7. Release the Flutter Android customer app separately.
 
 ---
 

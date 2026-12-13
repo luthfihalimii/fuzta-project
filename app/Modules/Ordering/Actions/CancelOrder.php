@@ -4,6 +4,7 @@ namespace App\Modules\Ordering\Actions;
 
 use App\Models\User;
 use App\Modules\Identity\Actions\WriteAuditLog;
+use App\Modules\Inventory\Models\StockReservation;
 use App\Modules\Ordering\Enums\OrderStatus;
 use App\Modules\Ordering\Events\OrderStatusChanged;
 use App\Modules\Ordering\Models\Order;
@@ -33,6 +34,7 @@ class CancelOrder
             $locked->update([
                 'status' => OrderStatus::Cancelled,
             ]);
+            StockReservation::releaseFor($locked);
 
             $locked->statusEvents()->create([
                 'from_status' => $from,

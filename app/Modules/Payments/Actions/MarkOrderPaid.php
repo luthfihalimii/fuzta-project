@@ -33,7 +33,8 @@ class MarkOrderPaid
 
             $existing = $locked->payment()->first();
 
-            if ($existing !== null && $existing->status === PaymentStatus::Pending && $existing->provider !== null) {
+            if ($locked->doku_request_id !== null
+                || ($existing !== null && $existing->status === PaymentStatus::Pending && $existing->provider !== null)) {
                 throw ValidationException::withMessages([
                     'order' => 'Pesanan menunggu pembayaran online.',
                 ]);

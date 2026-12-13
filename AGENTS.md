@@ -61,6 +61,12 @@ bun run build
 bun run test:js
 bun run lint && bun run typecheck
 bun run check                # format + lint + types; drift format lolos commit karena baris ini dulu tak dijalankan
+bun run test:e2e e2e/order-flow.spec.ts # gunakan database fixture lokal dengan seed dan shift kasir aktif
+
+# Customer web
+npm --prefix frontend ci
+npm --prefix frontend run build
+bun run test:e2e --config playwright.customer.config.ts # API disimulasikan dari browser
 
 # Gerbang otoritatif — sama persis dengan CI (format, types, vitest, build, pint, phpunit):
 composer ci:check

@@ -25,6 +25,16 @@ class StockBalance extends Model
         ];
     }
 
+    public function availableQuantity(?int $excludingOrder = null): int
+    {
+        $reserved = StockReservation::query()->where('stock_balance_id', $this->id)
+            ->whereNull('released_at')
+            ->when($excludingOrder !== null, fn ($query) => $query->where('order_id', '!=', $excludingOrder))
+            ->sum('quantity');
+
+        return $this->quantity - (int) $reserved;
+    }
+
     /**
      * @return BelongsTo<Branch, $this>
      */

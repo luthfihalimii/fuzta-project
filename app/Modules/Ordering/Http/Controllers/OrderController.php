@@ -4,12 +4,16 @@ namespace App\Modules\Ordering\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\OrderReasonRequest;
+use App\Http\Requests\VoidOrderRequest;
 use App\Modules\Branches\Support\BranchPresenter;
+use App\Modules\Delivery\Actions\CreateBiteshipShipment;
 use App\Modules\Ordering\Actions\CancelOrder;
 use App\Modules\Ordering\Actions\ResolvePosBranch;
 use App\Modules\Ordering\Actions\VoidOrder;
+use App\Modules\Ordering\Enums\OrderStatus;
 use App\Modules\Ordering\Models\Order;
 use App\Modules\Ordering\Support\OrderPayload;
+use App\Modules\Payments\Enums\PaymentEventType;
 use App\Modules\Shifts\Models\CashierShift;
 use App\Modules\Shifts\Support\ShiftPresenter;
 use Illuminate\Http\JsonResponse;
@@ -36,6 +40,8 @@ class OrderController extends Controller
         $shift = null;
         $orders = [];
         $requestedShiftId = $request->integer('shift');
+        $orderNumber = $user->isOwner() ? strtoupper(trim($request->string('order_number')->limit(80, '')->toString())) : '';
+        $latePayments = $user->isOwner() && $request->boolean('late_payments');
 
         if ($branch !== null) {
             if ($requestedShiftId > 0) {
@@ -60,7 +66,16 @@ class OrderController extends Controller
                 ->with(['branch', 'items.modifiers', 'payment'])
                 ->where('branch_id', $branch->id);
 
-            if ($requestedShiftId > 0) {
+            if ($user->isOwner()) {
+                $query->with(['payment.events', 'payment.refunds', 'payment.shift'])
+                    ->withExists('stockConsumptions');
+            }
+
+            if ($orderNumber !== '') {
+                $query->where('order_number', $orderNumber);
+            } elseif ($latePayments) {
+                $query->whereHas('payment.events', fn ($events) => $events->where('type', PaymentEventType::LatePaid));
+            } elseif ($requestedShiftId > 0) {
                 $query->where('shift_id', $shift->id);
             } else {
                 $timezone = (string) config('shifts.timezone', 'Asia/Jakarta');
@@ -84,14 +99,28 @@ class OrderController extends Controller
             $orders = $query
                 ->orderByDesc('id')
                 ->get()
-                ->map(fn (Order $order) => [
-                    ...($this->payload)($order),
-                    'can' => [
-                        'pay' => $user->can('pay', $order),
-                        'cancel' => $user->can('cancel', $order) && $order->canBeCancelled(),
-                        'void' => $user->can('void', $order),
-                    ],
-                ])
+                ->map(function (Order $order) use ($user): array {
+                    $ownerPayment = $user->isOwner() ? $order->payment : null;
+
+                    return [
+                        ...($this->payload)($order),
+                        'refund_remaining' => $ownerPayment?->refundableAmount() ?? 0,
+                        'refunded_amount' => (int) ($ownerPayment?->refunds->sum('amount') ?? 0),
+                        'unreconciled_late_amount' => $ownerPayment?->unreconciledLateAmount() ?? 0,
+                        'void_requires_stock_choice' => (bool) ($order->stock_consumptions_exists ?? false),
+                        'can_retry_shipment' => $user->isOwner() && CreateBiteshipShipment::canRetry($order),
+                        'can' => [
+                            'pay' => $user->can('pay', $order),
+                            'cancel' => $user->can('cancel', $order) && $order->canBeCancelled(),
+                            'void' => $user->can('void', $order)
+                                && $order->status !== OrderStatus::Completed
+                                && $ownerPayment?->provider === null
+                                && $ownerPayment?->shift?->closed_at === null
+                                && ! $ownerPayment?->refunds->isNotEmpty(),
+                        ],
+                    ];
+                })
+                ->filter(fn (array $order) => ! $latePayments || $orderNumber !== '' || $order['unreconciled_late_amount'] > 0)
                 ->values()
                 ->all();
         }
@@ -105,6 +134,8 @@ class OrderController extends Controller
             'branches' => $user->isOwner() ? BranchPresenter::options() : [],
             'canChooseBranch' => $user->isOwner(),
             'orders' => $orders,
+            'orderNumber' => $orderNumber,
+            'latePayments' => $latePayments,
             'today' => now((string) config('shifts.timezone', 'Asia/Jakarta'))->toDateString(),
             'posUrl' => $branch ? '/pos?branch='.$branch->id : '/pos',
             'shift' => $shift ? ShiftPresenter::summary($shift) : null,
@@ -130,13 +161,19 @@ class OrderController extends Controller
     }
 
     public function void(
-        OrderReasonRequest $request,
+        VoidOrderRequest $request,
         Order $order,
         VoidOrder $voidOrder,
     ): JsonResponse|RedirectResponse {
         $this->authorize('void', $order);
 
-        ($voidOrder)($order, $request->user(), $request->validated('reason'));
+        ($voidOrder)(
+            $order,
+            $request->user(),
+            $request->validated('reason'),
+            $request->validated('stock_disposition'),
+            $request->validated('stock_reason'),
+        );
 
         return $this->respond($request, $order->refresh(), 'Pesanan di-void.');
     }

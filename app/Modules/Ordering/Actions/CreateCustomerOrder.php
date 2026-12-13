@@ -7,6 +7,7 @@ use App\Modules\Branches\Support\OpeningHours;
 use App\Modules\Catalog\Actions\PriceOrderItems;
 use App\Modules\Customers\Support\PhoneNumber;
 use App\Modules\Identity\Actions\WriteAuditLog;
+use App\Modules\Inventory\Actions\ReserveOrderIngredients;
 use App\Modules\Ordering\Data\CustomerOrderData;
 use App\Modules\Ordering\Enums\OrderChannel;
 use App\Modules\Ordering\Enums\OrderStatus;
@@ -14,6 +15,7 @@ use App\Modules\Ordering\Events\OrderCreated;
 use App\Modules\Ordering\Models\Order;
 use App\Modules\Ordering\Models\OrderItem;
 use App\Modules\Ordering\Models\OrderItemModifier;
+use App\Modules\Ordering\Support\OrderRequestFingerprint;
 use App\Modules\Payments\Enums\PaymentStatus;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Arr;
@@ -31,11 +33,12 @@ class CreateCustomerOrder
         private readonly PriceOrderItems $priceOrderItems,
         private readonly GenerateOrderNumber $generateOrderNumber,
         private readonly WriteAuditLog $writeAuditLog,
+        private readonly ReserveOrderIngredients $reserveOrderIngredients,
     ) {}
 
-    public function __invoke(CustomerOrderData $data): Order
+    public function __invoke(CustomerOrderData $data, int $deliveryFee): Order
     {
-        $existing = $this->findExisting($data);
+        $existing = $this->findExistingByKey($data);
 
         if ($existing !== null) {
             return $existing;
@@ -62,8 +65,8 @@ class CreateCustomerOrder
         }
 
         try {
-            return DB::transaction(function () use ($data, $branch): Order {
-                $existing = $this->findExisting($data, lock: true);
+            return DB::transaction(function () use ($data, $branch, $deliveryFee): Order {
+                $existing = $this->findExistingByKey($data, lock: true);
 
                 if ($existing !== null) {
                     return $existing;
@@ -85,14 +88,15 @@ class CreateCustomerOrder
                     'status' => OrderStatus::Queued,
                     'payment_status' => PaymentStatus::Unpaid,
                     'subtotal' => $subtotal,
-                    'delivery_fee' => $data->deliveryFee,
-                    'total' => $subtotal + $data->deliveryFee,
+                    'delivery_fee' => $deliveryFee,
+                    'total' => $subtotal + $deliveryFee,
                     'delivery_address' => $data->deliveryAddress,
                     'delivery_area_id' => $data->deliveryAreaId,
                     'courier_name' => $data->courierName,
                     'courier_service' => $data->courierService,
                     'public_token' => (string) Str::uuid(),
                     'idempotency_key' => $data->idempotencyKey,
+                    'request_fingerprint' => OrderRequestFingerprint::forCustomer($data),
                 ]);
 
                 foreach ($pricedItems as $line) {
@@ -112,6 +116,8 @@ class CreateCustomerOrder
                     }
                 }
 
+                ($this->reserveOrderIngredients)($order);
+
                 $order->statusEvents()->create([
                     'from_status' => null,
                     'to_status' => OrderStatus::Queued,
@@ -128,7 +134,7 @@ class CreateCustomerOrder
             });
         } catch (QueryException $exception) {
             if ($this->isIdempotencyViolation($exception)) {
-                $existing = $this->findExisting($data);
+                $existing = $this->findExistingByKey($data);
 
                 if ($existing !== null) {
                     return $existing;
@@ -146,16 +152,11 @@ class CreateCustomerOrder
      * lain (termasuk tamu null vs customer) → 409; order lama tidak
      * boleh disentuh.
      */
-    public function findExistingByKey(
-        int $branchId,
-        string $idempotencyKey,
-        bool $lock = false,
-        ?int $customerId = null,
-        ?string $customerPhone = null,
-    ): ?Order {
+    public function findExistingByKey(CustomerOrderData $data, bool $lock = false): ?Order
+    {
         $query = Order::query()
-            ->where('branch_id', $branchId)
-            ->where('idempotency_key', $idempotencyKey);
+            ->where('branch_id', $data->branchId)
+            ->where('idempotency_key', $data->idempotencyKey);
 
         if ($lock) {
             $query->lockForUpdate();
@@ -163,29 +164,20 @@ class CreateCustomerOrder
 
         $order = $query->first();
 
-        if ($order !== null && $order->customer_id !== $customerId) {
-            abort(409, 'Kunci idempotensi sudah dipakai.');
+        if ($order === null) {
+            return null;
         }
 
-        // Tamu tidak punya customer_id: HP adalah identitas yang tersedia.
-        // Key yang sama dengan HP berbeda = permintaan lain, bukan retry.
-        if ($order !== null && $customerId === null && $customerPhone !== null
-            && PhoneNumber::normalize((string) $order->customer_phone) !== PhoneNumber::normalize($customerPhone)) {
+        if ($order->public_token === null
+            || $order->customer_id !== $data->customerId
+            || ($data->customerId === null
+                && PhoneNumber::normalize((string) $order->customer_phone) !== PhoneNumber::normalize($data->customerPhone))
+            || ($order->request_fingerprint !== null
+                && $order->request_fingerprint !== OrderRequestFingerprint::forCustomer($data))) {
             abort(409, 'Kunci idempotensi sudah dipakai.');
         }
 
         return $order;
-    }
-
-    private function findExisting(CustomerOrderData $data, bool $lock = false): ?Order
-    {
-        return $this->findExistingByKey(
-            $data->branchId,
-            $data->idempotencyKey,
-            lock: $lock,
-            customerId: $data->customerId,
-            customerPhone: $data->customerPhone,
-        );
     }
 
     private function isIdempotencyViolation(QueryException $exception): bool
