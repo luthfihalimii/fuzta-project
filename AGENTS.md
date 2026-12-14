@@ -74,6 +74,7 @@ composer ci:check
 # Graph knowledge (graphify; artefak di graphify-out/, data inti = graph.json):
 graphify query "<question>"   # tanya struktur sistem dari graph.json
 graphify update .             # perbarui graph kode setelah mengubah implementasi
+./node_modules/.bin/vp fmt graphify-out/{.graphify_labels.json,GRAPH_REPORT.md,graph.json,manifest.json}
 
 # Mobile
 cd mobile && flutter pub get
