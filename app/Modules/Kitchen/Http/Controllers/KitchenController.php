@@ -51,7 +51,9 @@ class KitchenController extends Controller
 
         $status = null;
 
-        if ($request->filled('status')) {
+        $activeOnly = $request->query('status') === 'active';
+
+        if (! $activeOnly && $request->filled('status')) {
             $rawStatus = $request->query('status');
             $status = is_string($rawStatus)
                 ? OrderStatus::tryFrom($rawStatus)
@@ -67,6 +69,7 @@ class KitchenController extends Controller
         $orders = Order::query()
             ->with(['branch', 'items.modifiers', 'payment'])
             ->visibleToKitchen($branch->id)
+            ->when($activeOnly, fn ($query) => $query->where('status', '!=', OrderStatus::Completed))
             ->when($status !== null, fn ($query) => $query->where('status', $status))
             ->when(
                 $status === OrderStatus::Completed,

@@ -17,7 +17,7 @@ test.describe('stock and purchasing admin flows', () => {
             .selectOption({ label: 'g — Gram' });
         await page.getByLabel('Ambang stok menipis').fill('10');
         await page.getByRole('button', { name: 'Tambah bahan' }).click();
-        await expect(page.getByRole('cell', { name })).toBeVisible();
+        await expect(page.getByText(name, { exact: true })).toBeVisible();
 
         await page.goto('/admin/stock/movements');
         await page.getByLabel('Jenis').selectOption('opening');
@@ -33,6 +33,51 @@ test.describe('stock and purchasing admin flows', () => {
         await page.getByLabel(`Hitung ${name}`).fill('95');
         await page.getByRole('button', { name: 'Simpan opname' }).click();
         await expect(page.getByText(/opname|berhasil/i).first()).toBeVisible();
+    });
+
+    test('adds opening stock and carries the branch and ingredient into each task', async ({
+        page,
+    }) => {
+        const name = unique('Mozzarella');
+        await page.goto('/admin/stock/ingredients');
+        await page.getByLabel('Nama bahan').fill(name);
+        await page
+            .getByLabel('Satuan dasar')
+            .selectOption({ label: 'g — Gram' });
+        await page.getByLabel('Catat stok awal').check();
+        await page
+            .getByLabel('Cabang stok awal')
+            .selectOption({ label: 'Pizza Fruzta Pusat' });
+        await page.getByLabel('Jumlah stok awal').fill('125');
+        await page.getByLabel('Alasan stok awal').fill('Stok awal uji');
+        await page.getByRole('button', { name: 'Tambah bahan' }).click();
+        const row = page.getByRole('listitem').filter({ hasText: name });
+        await expect(row.getByText('125 g', { exact: true })).toBeVisible();
+        const history = await row
+            .getByRole('link', { name: 'Riwayat' })
+            .getAttribute('href');
+        const purchase = await row
+            .getByRole('link', { name: 'Terima stok' })
+            .getAttribute('href');
+        const transfer = await row
+            .getByRole('link', { name: 'Transfer' })
+            .getAttribute('href');
+
+        await page.goto(history!);
+        await expect(
+            page.getByText('Stok awal uji', { exact: true }),
+        ).toBeVisible();
+        await page.goto(purchase!);
+        await expect(
+            page.getByLabel('Bahan').first().locator('option:checked'),
+        ).toHaveText(`${name} (g)`);
+        await page.goto(transfer!);
+        await expect(
+            page.getByLabel('Bahan').first().locator('option:checked'),
+        ).toHaveText(`${name} (g)`);
+        await expect(
+            page.getByLabel('Cabang asal').locator('option:checked'),
+        ).toHaveText('Pizza Fruzta Pusat');
     });
 
     test('receive a purchase and see it in the purchase list', async ({
@@ -98,19 +143,39 @@ test.describe('stock and purchasing admin flows', () => {
         await expect(card).toBeVisible();
 
         await card.getByRole('button', { name: 'Kirim' }).click();
-        await expect(card.getByText('In-transit')).toBeVisible();
+        await page
+            .getByRole('dialog', { name: 'Kirim transfer' })
+            .getByRole('button', { name: 'Kirim' })
+            .click();
+        await expect(
+            card.getByText('Dalam perjalanan', { exact: true }),
+        ).toBeVisible();
 
         await card.getByRole('button', { name: 'Terima' }).click();
-        await expect(card.getByText('Diterima')).toBeVisible();
+        await page
+            .getByRole('dialog', { name: 'Terima transfer' })
+            .getByRole('button', { name: 'Terima' })
+            .click();
+        await expect(card.getByText('Diterima', { exact: true })).toBeVisible();
     });
 
     test('create a recipe for a product', async ({ page }) => {
+        const product = unique('Produk Resep E2E');
+        await page.goto('/admin/catalog/products/create');
+        await page.getByLabel('Kategori').selectOption({ label: 'Pizza' });
+        await page.getByLabel('Nama produk').fill(product);
+        await page.getByLabel('Harga dasar (IDR)').fill('42000');
+        await page.getByRole('button', { name: 'Tambah produk' }).click();
+        await expect(
+            page.getByRole('link', { name: product, exact: true }),
+        ).toBeVisible();
+
         await page.goto('/admin/stock/recipes');
 
         await page.getByLabel('Jenis target').selectOption({ index: 0 });
         await page
             .getByRole('combobox', { name: 'Target', exact: true })
-            .selectOption({ index: 1 });
+            .selectOption({ label: product });
         await page.getByLabel('Bahan').first().selectOption({ index: 1 });
         await page.getByLabel('Jumlah').first().fill('25');
         await page.getByRole('button', { name: 'Simpan resep' }).click();

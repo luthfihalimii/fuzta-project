@@ -16,6 +16,7 @@ type LowStockRow = {
 
 defineProps<{
     low_stock: LowStockRow[];
+    transfers_awaiting_receipt: number;
     shift_attention: {
         overdue: number;
         unreconciled: number;
@@ -35,6 +36,97 @@ defineProps<{
                     Kelola staf, cabang, dan operasional Pizza Fruzta.
                 </p>
             </div>
+
+            <section class="rounded-2xl border border-line bg-white">
+                <div
+                    class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-4"
+                >
+                    <div>
+                        <h2 class="font-semibold text-ink">
+                            Stok perlu perhatian
+                        </h2>
+                        <p class="mt-1 text-sm text-muted">
+                            Bahan pada atau di bawah ambang minimum.
+                        </p>
+                    </div>
+                    <Badge :tone="low_stock.length > 0 ? 'warning' : 'success'">
+                        {{ low_stock.length }} bahan
+                    </Badge>
+                </div>
+
+                <div
+                    v-if="transfers_awaiting_receipt > 0"
+                    class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3 text-sm"
+                >
+                    <p>
+                        {{ transfers_awaiting_receipt }} transfer menunggu
+                        penerimaan
+                    </p>
+                    <Link
+                        href="/admin/stock/transfers?status=dispatched#daftar-transfer"
+                        class="font-semibold text-brand underline"
+                        >Periksa transfer</Link
+                    >
+                </div>
+
+                <div
+                    v-if="low_stock.length === 0"
+                    class="px-5 py-8 text-center text-sm text-muted"
+                >
+                    Semua stok di atas ambang minimum.
+                </div>
+
+                <div v-else class="divide-y divide-line">
+                    <div
+                        v-for="row in low_stock"
+                        :key="`${row.branch_id}-${row.ingredient_id}`"
+                        class="flex flex-wrap items-center justify-between gap-3 px-5 py-4"
+                    >
+                        <div>
+                            <p class="font-semibold text-ink">
+                                {{ row.ingredient_name }}
+                            </p>
+                            <p class="mt-0.5 text-sm text-muted">
+                                {{ row.branch_code }} — {{ row.branch_name }}
+                            </p>
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <p class="font-bold text-warning tabular-nums">
+                                    {{ row.quantity }} {{ row.unit }}
+                                </p>
+                                <Badge v-if="row.quantity === 0" tone="danger"
+                                    >Habis</Badge
+                                >
+                                <Badge v-else tone="warning">Menipis</Badge>
+                            </div>
+                            <p class="text-xs text-muted">
+                                Minimum {{ row.low_stock_threshold }}
+                                {{ row.unit }}
+                            </p>
+                        </div>
+                        <div
+                            class="flex flex-wrap items-center gap-3 text-sm font-semibold text-brand"
+                        >
+                            <Link
+                                class="underline underline-offset-2"
+                                :href="`/admin/purchases/create?branch=${row.branch_id}&ingredient=${row.ingredient_id}`"
+                                >Catat penerimaan</Link
+                            >
+                            <Link
+                                class="underline underline-offset-2"
+                                :href="`/admin/stock/transfers?destination=${row.branch_id}&ingredient=${row.ingredient_id}`"
+                                >Siapkan transfer masuk</Link
+                            >
+                            <Link
+                                class="underline underline-offset-2"
+                                :href="`/admin/stock/ingredients?branch=${row.branch_id}&ingredient=${row.ingredient_id}`"
+                                >Lihat stok</Link
+                            >
+                        </div>
+                    </div>
+                </div>
+            </section>
 
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <Link
@@ -121,55 +213,6 @@ defineProps<{
                     </p>
                 </Link>
             </div>
-
-            <section class="rounded-2xl border border-line bg-white">
-                <div
-                    class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-4"
-                >
-                    <div>
-                        <h2 class="font-semibold text-ink">Stok menipis</h2>
-                        <p class="mt-1 text-sm text-muted">
-                            Bahan pada atau di bawah ambang minimum.
-                        </p>
-                    </div>
-                    <Badge :tone="low_stock.length > 0 ? 'warning' : 'success'">
-                        {{ low_stock.length }} bahan
-                    </Badge>
-                </div>
-
-                <div
-                    v-if="low_stock.length === 0"
-                    class="px-5 py-8 text-center text-sm text-muted"
-                >
-                    Semua stok di atas ambang minimum.
-                </div>
-
-                <div v-else class="divide-y divide-line">
-                    <div
-                        v-for="row in low_stock"
-                        :key="`${row.branch_id}-${row.ingredient_id}`"
-                        class="flex flex-wrap items-center justify-between gap-3 px-5 py-4"
-                    >
-                        <div>
-                            <p class="font-semibold text-ink">
-                                {{ row.ingredient_name }}
-                            </p>
-                            <p class="mt-0.5 text-sm text-muted">
-                                {{ row.branch_code }} — {{ row.branch_name }}
-                            </p>
-                        </div>
-                        <div class="text-right">
-                            <p class="font-bold text-warning tabular-nums">
-                                {{ row.quantity }} {{ row.unit }}
-                            </p>
-                            <p class="text-xs text-muted">
-                                Minimum {{ row.low_stock_threshold }}
-                                {{ row.unit }}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </section>
         </div>
     </StaffLayout>
 </template>

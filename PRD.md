@@ -620,6 +620,8 @@ The brand should feel appetizing, friendly, modern, and easy to recognize. The e
 - Branch and fulfillment choices are clear.
 - Customization is understandable and does not overwhelm the user.
 - Cart totals and fees are transparent before payment.
+- Checkout keeps the selected branch and fulfillment method visible in a compact summary. Customers can change either from checkout.
+- A valid online invoice opens after checkout. Customers can return to the order status page and resume payment if needed.
 - Order confirmation includes the order number and next step.
 
 ### POS experience
@@ -628,13 +630,20 @@ The brand should feel appetizing, friendly, modern, and easy to recognize. The e
 - Fast access to popular items and categories.
 - Clear distinction between unpaid, paid, preparing, ready, and completed orders.
 - Minimize steps for repeatable cashier workflows.
+- On small screens, cashiers can add multiple items before opening the cart. Sizes that do not require modifier selection can be added directly from the product card. The POS shows the payment total before opening payment confirmation.
 - Confirmation for destructive or sensitive actions.
+
+### Kitchen experience
+
+- The active board shows new, cooking, and ready orders together. Each card presents the next authorized status transition. Completed orders have a separate history view.
 
 ### Admin experience
 
 - Branch filter visible on reports and stock screens.
 - Search, filters, pagination, and useful empty states.
 - Clear warnings for low stock, discrepancies, failed payments, and pending transfers.
+- The stock list and owner dashboard link to the appropriate receipt, transfer, or history with the ingredient and branch filled in where applicable.
+- An owner can record an optional opening balance when adding an ingredient. The ingredient, stock balance, and opening ledger entry are saved together.
 
 ---
 

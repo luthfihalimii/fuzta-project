@@ -8,6 +8,7 @@ import { orderService } from '@/services/orderService'
 import { useAuthStore } from '@/stores/auth'
 import { useOrderStore } from '@/stores/order'
 import type { Order } from '@/types/order'
+import { securePaymentUrl } from '@/utils/paymentUrl'
 import { formatRupiah } from '@/utils/format'
 
 const route = useRoute()
@@ -27,7 +28,7 @@ const placed = computed(() => (orderStore.lastOrder?.token === token.value ? ord
 const clock = ref(Date.now())
 const expiresAt = computed(() => Date.parse(placed.value?.paymentExpiresAt ?? ''))
 const paymentExpired = computed(() => expiresAt.value <= clock.value)
-const paymentUrl = computed(() => paymentExpired.value ? null : (placed.value?.paymentUrl ?? null))
+const paymentUrl = computed(() => paymentExpired.value ? null : securePaymentUrl(placed.value?.paymentUrl))
 const paymentAttempt = computed(() => {
   const customerId = auth.user?.id ?? null
   const attempt = orderStore.pendingCheckout(customerId)

@@ -18,16 +18,19 @@ test.describe('POS to kitchen order flow', () => {
             cashier.getByRole('heading', { name: 'POS', exact: true }),
         ).toBeVisible();
 
-        // Add a seeded product (auto-selects its first variant).
-        await cashier.getByRole('button', { name: /Pizza Margherita/ }).click();
-        await cashier.getByRole('button', { name: /Tambah ·/ }).click();
+        // Add a seeded size without opening the customization dialog.
+        await cashier
+            .getByRole('button', {
+                name: /^Tambah Reguler untuk Pizza Margherita/,
+            })
+            .click();
         const [orderResponse] = await Promise.all([
             cashier.waitForResponse(
                 (response) =>
                     response.url().endsWith('/pos/orders') &&
                     response.request().method() === 'POST',
             ),
-            cashier.getByRole('button', { name: 'Buat pesanan' }).click(),
+            cashier.getByRole('button', { name: /^Bayar/ }).click(),
         ]);
         const orderNumber = (await orderResponse.json()).order
             .order_number as string;
@@ -38,19 +41,20 @@ test.describe('POS to kitchen order flow', () => {
         await payment.getByRole('button', { name: 'Konfirmasi' }).click();
 
         await expect(cashier.getByText('Pembayaran berhasil')).toBeVisible();
+        await cashier.getByRole('button', { name: /^Lihat struk/ }).click();
+        await expect(
+            cashier.getByRole('dialog', { name: 'Struk pesanan' }),
+        ).toBeVisible();
 
         await cashierContext.close();
 
-        // Kitchen sees it in the "Baru" tab and advances all statuses.
+        // Kitchen can advance the order from one board.
         const kitchenContext = await browser.newContext({
             storageState: authFile('kitchen'),
         });
         const kitchen = await kitchenContext.newPage();
 
         await kitchen.goto('/kitchen');
-        await kitchen
-            .getByRole('button', { name: 'Baru', exact: true })
-            .click();
 
         const card = kitchen
             .locator('article')
@@ -58,30 +62,42 @@ test.describe('POS to kitchen order flow', () => {
             .first();
         await expect(card).toBeVisible();
 
-        for (const [tab, action] of [
-            ['Diterima', 'Terima pesanan'],
-            ['Disiapkan', 'Mulai masak'],
-            ['Siap', 'Siap disajikan'],
-            ['Selesai', 'Selesaikan'],
-        ] as const) {
-            const activeCard = kitchen
-                .locator('article')
-                .filter({ hasText: orderNumber as string })
-                .first();
-            await expect(activeCard).toBeVisible();
-            await activeCard.getByRole('button', { name: action }).click();
-            await kitchen
-                .getByRole('button', { name: tab, exact: true })
-                .click();
-            await expect(
-                kitchen
-                    .locator('article')
-                    .filter({ hasText: orderNumber as string })
-                    .first(),
-            ).toBeVisible();
+        for (const action of [
+            'Terima pesanan',
+            'Mulai masak',
+            'Siap disajikan',
+            'Selesaikan',
+        ]) {
+            await card.getByRole('button', { name: action }).click();
         }
+        await expect(card).toHaveCount(0);
+        await kitchen.getByRole('button', { name: 'Riwayat' }).click();
+        await expect(card.getByText('Pesanan selesai.')).toBeVisible();
 
         await kitchenContext.close();
+    });
+
+    test('small-screen cashier can add several items before opening the cart', async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width: 760, height: 900 });
+        await openShiftIfNeeded(page);
+
+        const addWater = page.getByRole('button', { name: /Air Mineral/ });
+        await addWater.click();
+        await addWater.click();
+
+        const cart = page.getByRole('complementary', {
+            name: 'Keranjang pesanan',
+        });
+        await expect(cart).toBeHidden();
+        await page
+            .getByRole('button', { name: /Lihat pesanan.*2 item/ })
+            .click();
+        await expect(cart).toBeVisible();
+        await expect(
+            cart.getByRole('button', { name: /^Bayar/ }),
+        ).toBeEnabled();
     });
 
     test('orders page lists the order and opens its receipt', async ({
@@ -115,11 +131,15 @@ test.describe('POS to kitchen order flow', () => {
             { times: 1 },
         );
 
-        await page.getByRole('button', { name: 'Buat pesanan' }).click();
+        await page.getByRole('button', { name: /^Bayar/ }).click();
         await expect(
-            page.getByText('Status pesanan belum diketahui.'),
+            page
+                .getByRole('status')
+                .filter({ hasText: 'Status pesanan belum diketahui.' }),
         ).toBeVisible();
-        await page.getByRole('button', { name: /Pizza Margherita/ }).click();
+        await page
+            .getByRole('button', { name: 'Kustomisasi Pizza Margherita' })
+            .click();
         await page.getByRole('button', { name: /Tambah ·/ }).click();
 
         const responsePromise = page.waitForResponse(
@@ -148,7 +168,7 @@ test.describe('POS to kitchen order flow', () => {
                     response.url().endsWith('/pos/orders') &&
                     response.request().method() === 'POST',
             ),
-            page.getByRole('button', { name: 'Buat pesanan' }).click(),
+            page.getByRole('button', { name: /^Bayar/ }).click(),
         ]);
         const orderNumber = (await orderResponse.json()).order
             .order_number as string;
@@ -218,7 +238,9 @@ test.describe('void flow', () => {
         const page = await cashierContext.newPage();
         await openShiftIfNeeded(page);
 
-        await page.getByRole('button', { name: /Pizza Margherita/ }).click();
+        await page
+            .getByRole('button', { name: 'Kustomisasi Pizza Margherita' })
+            .click();
         await page.getByRole('button', { name: /Tambah ·/ }).click();
         const [orderResponse] = await Promise.all([
             page.waitForResponse(
@@ -226,7 +248,7 @@ test.describe('void flow', () => {
                     response.url().endsWith('/pos/orders') &&
                     response.request().method() === 'POST',
             ),
-            page.getByRole('button', { name: 'Buat pesanan' }).click(),
+            page.getByRole('button', { name: /^Bayar/ }).click(),
         ]);
         const orderNumber = (await orderResponse.json()).order
             .order_number as string;
@@ -243,23 +265,16 @@ test.describe('void flow', () => {
         });
         const kitchen = await kitchenContext.newPage();
         await kitchen.goto('/kitchen');
-        await kitchen
-            .getByRole('button', { name: 'Baru', exact: true })
-            .click();
         const kitchenOrder = kitchen
             .locator('article')
             .filter({ hasText: orderNumber });
         await kitchenOrder
             .getByRole('button', { name: 'Terima pesanan' })
             .click();
-        await kitchen
-            .getByRole('button', { name: 'Diterima', exact: true })
-            .click();
         await kitchenOrder.getByRole('button', { name: 'Mulai masak' }).click();
-        await kitchen
-            .getByRole('button', { name: 'Disiapkan', exact: true })
-            .click();
-        await expect(kitchenOrder).toBeVisible();
+        await expect(
+            kitchenOrder.getByRole('button', { name: 'Siap disajikan' }),
+        ).toBeVisible();
         await kitchenContext.close();
 
         await owner.goto('/pos/orders?branch=1');
@@ -309,7 +324,7 @@ test('owner finds a paid order, records a partial refund, and sees the report', 
             response.url().endsWith('/pos/orders') &&
             response.request().method() === 'POST',
     );
-    await cashier.getByRole('button', { name: 'Buat pesanan' }).click();
+    await cashier.getByRole('button', { name: /^Bayar/ }).click();
     const orderNumber = (await (await created).json()).order
         .order_number as string;
     await cashier

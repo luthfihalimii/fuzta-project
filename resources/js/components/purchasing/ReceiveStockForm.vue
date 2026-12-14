@@ -73,7 +73,19 @@ const supplierId = ref<number | null>(null);
 const receivedAt = ref(props.defaultDate);
 const reference = ref('');
 const idempotencyKey = ref<string>(crypto.randomUUID());
-const rows = ref<FormRow[]>([emptyRow()]);
+const requestedIngredient = Number(
+    new URLSearchParams(page.url.split('?')[1]).get('ingredient'),
+);
+const initialIngredient = props.ingredients.find(
+    (ingredient) => ingredient.id === requestedIngredient,
+);
+const rows = ref<FormRow[]>([
+    {
+        ...emptyRow(),
+        ingredient_id: initialIngredient?.id ?? null,
+        unit_id: initialIngredient?.base_unit_id ?? null,
+    },
+]);
 const submitting = ref(false);
 const localError = ref('');
 
@@ -124,11 +136,9 @@ function setIngredient(row: FormRow, value: string | number | null): void {
     const id = value === null ? null : Number(value);
     row.ingredient_id = id;
 
-    if (id !== null) {
-        row.unit_id =
-            props.ingredients.find((ingredient) => ingredient.id === id)
-                ?.base_unit_id ?? null;
-    }
+    row.unit_id =
+        props.ingredients.find((ingredient) => ingredient.id === id)
+            ?.base_unit_id ?? null;
 }
 
 function addRow(): void {

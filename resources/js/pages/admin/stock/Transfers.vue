@@ -58,10 +58,28 @@ const props = defineProps<{
 
 const page = usePage();
 
+const query = new URLSearchParams(page.url.split('?')[1]);
+const findBranch = (key: string) =>
+    props.branches.find((branch) => branch.id === Number(query.get(key)))?.id ??
+    null;
+const origin = findBranch('origin');
+const destination = findBranch('destination');
+const requestedIngredient = props.ingredients.find(
+    (ingredient) => ingredient.id === Number(query.get('ingredient')),
+);
+const awaitingReceipt = ref(query.get('status') === 'dispatched');
+const visibleTransfers = computed(() =>
+    awaitingReceipt.value
+        ? props.transfers.filter((transfer) => transfer.status === 'dispatched')
+        : props.transfers,
+);
+
 const form = useForm({
-    origin_branch_id: null as number | null,
-    destination_branch_id: null as number | null,
-    items: [{ ingredient_id: null, quantity: 1 }] as ItemForm[],
+    origin_branch_id: origin,
+    destination_branch_id: destination === origin ? null : destination,
+    items: [
+        { ingredient_id: requestedIngredient?.id ?? null, quantity: 1 },
+    ] as ItemForm[],
 });
 
 const activeTransferId = ref<number | null>(null);
@@ -384,26 +402,39 @@ function confirmPending(): void {
                 </form>
             </section>
 
-            <section class="rounded-2xl border border-line bg-white">
+            <section
+                id="daftar-transfer"
+                class="scroll-mt-20 rounded-2xl border border-line bg-white"
+            >
                 <div
                     class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-4"
                 >
                     <h2 class="font-semibold text-ink">Daftar transfer</h2>
                     <Badge tone="info"
-                        >{{ props.transfers.length }} transfer</Badge
+                        >{{ visibleTransfers.length }} transfer</Badge
                     >
                 </div>
 
-                <div v-if="props.transfers.length === 0" class="p-5">
+                <label
+                    class="flex min-h-11 items-center gap-2 border-b border-line px-5 text-sm font-semibold"
+                >
+                    <input v-model="awaitingReceipt" type="checkbox" />
+                    Menunggu penerimaan
+                </label>
+
+                <div v-if="visibleTransfers.length === 0" class="p-5">
                     <EmptyState
-                        title="Belum ada transfer"
-                        description="Buat transfer pertama lewat formulir di atas."
+                        :title="
+                            awaitingReceipt
+                                ? 'Tidak ada transfer menunggu penerimaan'
+                                : 'Belum ada transfer'
+                        "
                     />
                 </div>
 
                 <div v-else class="divide-y divide-line">
                     <article
-                        v-for="transfer in props.transfers"
+                        v-for="transfer in visibleTransfers"
                         :key="transfer.id"
                         class="px-5 py-4"
                     >

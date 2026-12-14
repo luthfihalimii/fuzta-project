@@ -20,6 +20,54 @@ class StockLedgerTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_owner_can_create_an_ingredient_and_record_opening_stock_together(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $branch = Branch::factory()->create();
+        $unit = Unit::factory()->create();
+
+        $this->actingAs($owner)->post('/admin/stock/ingredients', [
+            'name' => 'Mozzarella baru',
+            'base_unit_id' => $unit->id,
+            'low_stock_threshold' => 100,
+            'opening_branch_id' => $branch->id,
+            'opening_quantity' => 500,
+            'opening_reason' => 'Saldo saat pembukaan cabang',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $ingredient = Ingredient::query()->where('name', 'Mozzarella baru')->firstOrFail();
+        $this->assertDatabaseHas('stock_movements', [
+            'branch_id' => $branch->id,
+            'ingredient_id' => $ingredient->id,
+            'unit_id' => $unit->id,
+            'type' => 'opening',
+            'quantity' => 500,
+            'actor_id' => $owner->id,
+            'reason' => 'Saldo saat pembukaan cabang',
+        ]);
+        $this->assertDatabaseHas('stock_balances', [
+            'branch_id' => $branch->id,
+            'ingredient_id' => $ingredient->id,
+            'quantity' => 500,
+        ]);
+    }
+
+    public function test_invalid_opening_stock_leaves_no_ingredient_or_ledger_entry(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $unit = Unit::factory()->create();
+
+        $this->actingAs($owner)->post('/admin/stock/ingredients', [
+            'name' => 'Bahan tanpa cabang',
+            'base_unit_id' => $unit->id,
+            'low_stock_threshold' => 0,
+            'opening_quantity' => 50,
+        ])->assertSessionHasErrors(['opening_branch_id', 'opening_reason']);
+
+        $this->assertDatabaseMissing('ingredients', ['name' => 'Bahan tanpa cabang']);
+        $this->assertDatabaseCount('stock_movements', 0);
+    }
+
     public function test_receipt_and_waste_change_balance_and_append_movements(): void
     {
         $branch = Branch::factory()->create();

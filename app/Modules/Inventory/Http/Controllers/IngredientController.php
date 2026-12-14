@@ -4,6 +4,8 @@ namespace App\Modules\Inventory\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreIngredientRequest;
+use App\Modules\Branches\Models\Branch;
+use App\Modules\Inventory\Actions\CreateIngredient;
 use App\Modules\Inventory\Models\Ingredient;
 use App\Modules\Inventory\Models\Unit;
 use Illuminate\Http\RedirectResponse;
@@ -15,6 +17,7 @@ class IngredientController extends Controller
     public function index(): Response
     {
         return Inertia::render('admin/stock/Ingredients', [
+            'branches' => Branch::query()->orderBy('id')->get(['id', 'name', 'is_active']),
             'units' => Unit::query()
                 ->orderBy('code')
                 ->get(['id', 'code', 'name'])
@@ -52,9 +55,9 @@ class IngredientController extends Controller
         ]);
     }
 
-    public function store(StoreIngredientRequest $request): RedirectResponse
+    public function store(StoreIngredientRequest $request, CreateIngredient $createIngredient): RedirectResponse
     {
-        $ingredient = Ingredient::create($request->validated());
+        $ingredient = $createIngredient($request->user(), $request->validated());
 
         return back()->with('success', "Bahan {$ingredient->name} berhasil ditambahkan.");
     }

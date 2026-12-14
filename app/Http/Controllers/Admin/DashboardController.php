@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Modules\Inventory\Enums\TransferStatus;
+use App\Modules\Inventory\Models\StockTransfer;
 use App\Modules\Shifts\Models\CashierShift;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -20,6 +22,7 @@ class DashboardController
             ->join('units', 'units.id', '=', 'ingredients.base_unit_id')
             ->where('branches.is_active', true)
             ->whereRaw('COALESCE(stock_balances.quantity, 0) <= ingredients.low_stock_threshold')
+            ->orderByRaw('CASE WHEN COALESCE(stock_balances.quantity, 0) = 0 THEN 0 ELSE 1 END')
             ->orderBy('branches.code')
             ->orderBy('ingredients.name')
             ->get([
@@ -68,6 +71,9 @@ class DashboardController
 
         return Inertia::render('admin/Dashboard', [
             'low_stock' => $lowStock,
+            'transfers_awaiting_receipt' => StockTransfer::query()
+                ->where('status', TransferStatus::Dispatched)
+                ->count(),
             'shift_attention' => $shiftAttention,
         ]);
     }

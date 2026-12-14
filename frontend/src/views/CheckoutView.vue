@@ -16,6 +16,7 @@ import type { Address } from '@/types/address'
 import type { CreateOrderPayload, OrderItemPayload } from '@/types/order'
 import { loadContact, saveContact } from '@/utils/contact'
 import { formatRupiah } from '@/utils/format'
+import { securePaymentUrl } from '@/utils/paymentUrl'
 import { isValidPhone, normalizePhone } from '@/utils/phone'
 import { uuid } from '@/utils/uuid'
 
@@ -92,7 +93,7 @@ function applySavedAddress(id: string): void {
   form.recipientName = saved.recipientName
   form.phone = saved.phone
   form.address = saved.address
-  setAreaById(saved.areaId)
+  setAreaById(saved.areaId, saved.label)
 }
 
 async function loadSavedAddresses(): Promise<void> {
@@ -214,6 +215,12 @@ async function submit(): Promise<void> {
     orderStore.setLastOrder(placed)
     clearSubmittedCart()
     await router.replace({ name: 'order-status', params: { token: placed.token }, query: { new: '1' } })
+    const paymentUrl = securePaymentUrl(placed.paymentUrl)
+    const expiry = Date.parse(placed.paymentExpiresAt ?? '')
+    if (paymentUrl && !(expiry <= Date.now()) &&
+        placed.order.paymentStatus !== 'paid' && placed.order.status !== 'cancelled') {
+      window.location.assign(paymentUrl)
+    }
   } catch (e) {
     if (e instanceof ApiError) {
       fieldErrors.value = e.errors ?? {}
@@ -329,8 +336,7 @@ async function submit(): Promise<void> {
 
         <!-- 2. Ambil / diantar + cabang -->
         <section class="card p-4 sm:p-5" aria-label="Cara pengambilan">
-          <h2 class="mb-3 text-base font-bold text-emerald-950">Ambil sendiri atau diantar?</h2>
-          <OrderModeBar />
+          <OrderModeBar compact />
         </section>
 
         <!-- 3. Alamat (hanya bila diantar) -->
@@ -396,7 +402,7 @@ async function submit(): Promise<void> {
               aria-describedby="address-error"
               @blur="touched.address = true"
             />
-            <p id="address-error" class="min-h-4 text-xs text-red-600" role="alert">{{ showError('address') }}</p>
+            <p id="address-error" class="empty:hidden text-xs text-red-600" role="alert">{{ showError('address') }}</p>
           </div>
 
           <!-- Kurir: termurah dipilih otomatis -->
@@ -452,10 +458,9 @@ async function submit(): Promise<void> {
 
         <!-- 4. Data pembeli -->
         <fieldset class="card p-4 sm:p-5">
-          <legend class="sr-only">Data kamu</legend>
-          <h2 class="text-base font-bold text-emerald-950">Data kamu</h2>
+          <legend class="sr-only">Data pembeli</legend>
           <p v-if="!auth.isAuthenticated" class="mt-1 text-xs text-neutral-500">
-            Tidak perlu daftar akun.
+            Pesan tanpa akun.
             <RouterLink
               :to="{ name: 'login', query: { redirect: '/checkout' } }"
               class="font-semibold text-emerald-700 underline underline-offset-2"
@@ -477,7 +482,7 @@ async function submit(): Promise<void> {
                 aria-describedby="recipientName-error"
                 @blur="touched.recipientName = true"
               />
-              <p id="recipientName-error" class="min-h-4 text-xs text-red-600" role="alert">{{ showError('recipientName') }}</p>
+              <p id="recipientName-error" class="empty:hidden text-xs text-red-600" role="alert">{{ showError('recipientName') }}</p>
             </div>
 
             <div class="grid gap-1.5">
@@ -494,7 +499,7 @@ async function submit(): Promise<void> {
                 aria-describedby="phone-error"
                 @blur="touched.phone = true"
               />
-              <p id="phone-error" class="min-h-4 text-xs text-red-600" role="alert">{{ showError('phone') }}</p>
+              <p id="phone-error" class="empty:hidden text-xs text-red-600" role="alert">{{ showError('phone') }}</p>
             </div>
 
             <div v-if="showNote || form.note" class="grid gap-1.5">
@@ -512,7 +517,7 @@ async function submit(): Promise<void> {
                 aria-describedby="note-error"
                 @blur="touched.note = true"
               />
-              <p id="note-error" class="min-h-4 text-xs text-red-600" role="alert">{{ showError('note') }}</p>
+              <p id="note-error" class="empty:hidden text-xs text-red-600" role="alert">{{ showError('note') }}</p>
             </div>
             <button
               v-else

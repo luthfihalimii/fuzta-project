@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, router, useForm, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import Badge from '@/components/Badge.vue';
 import Button from '@/components/Button.vue';
@@ -37,6 +37,12 @@ const props = defineProps<{
 }>();
 
 const page = usePage();
+const requestedIngredient = Number(
+    new URLSearchParams(page.url.split('?')[1]).get('ingredient'),
+);
+const historyIngredient = props.ingredients.find(
+    (ingredient) => ingredient.id === requestedIngredient,
+);
 const branchSelect = ref<number | null>(props.branch?.id ?? null);
 
 const typeOptions = [
@@ -52,7 +58,7 @@ const ingredientOptions = props.ingredients.map((ingredient) => ({
 
 const form = useForm({
     branch_id: props.branch?.id ?? null,
-    ingredient_id: null as number | null,
+    ingredient_id: historyIngredient?.id ?? null,
     quantity: 1,
     type: 'receipt',
     reason: '',
@@ -65,7 +71,10 @@ function changeBranch(): void {
 
     router.get(
         '/admin/stock/movements',
-        { branch: branchSelect.value },
+        {
+            branch: branchSelect.value,
+            ...(historyIngredient ? { ingredient: historyIngredient.id } : {}),
+        },
         { preserveState: false, preserveScroll: true, replace: true },
     );
 }
@@ -231,7 +240,21 @@ function signed(value: number): string {
                     </p>
                 </section>
 
-                <section class="rounded-2xl border border-line bg-white">
+                <section
+                    id="riwayat"
+                    class="scroll-mt-20 rounded-2xl border border-line bg-white"
+                >
+                    <div
+                        v-if="historyIngredient"
+                        class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3 text-sm"
+                    >
+                        <span>{{ historyIngredient.name }}</span>
+                        <Link
+                            :href="`/admin/stock/movements?branch=${branch?.id}#riwayat`"
+                            class="font-semibold text-brand underline"
+                            >Lihat semua bahan</Link
+                        >
+                    </div>
                     <div
                         class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-4"
                     >

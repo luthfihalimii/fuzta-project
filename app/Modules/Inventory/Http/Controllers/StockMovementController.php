@@ -26,6 +26,7 @@ class StockMovementController extends Controller
         $user = $request->user();
         $requestedBranchId = $request->integer('branch');
         $branch = $resolveBranch($user, $requestedBranchId > 0 ? $requestedBranchId : null);
+        $ingredientId = $request->integer('ingredient');
 
         return Inertia::render('admin/stock/Movements', [
             'branch' => $branch ? BranchPresenter::summary($branch) : null,
@@ -35,6 +36,7 @@ class StockMovementController extends Controller
                 ? StockMovement::query()
                     ->with(['ingredient.baseUnit', 'unit', 'actor'])
                     ->where('branch_id', $branch->id)
+                    ->when($ingredientId > 0, fn ($query) => $query->where('ingredient_id', $ingredientId))
                     ->latest('id')
                     ->limit(100)
                     ->get()

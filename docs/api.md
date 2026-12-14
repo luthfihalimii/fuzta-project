@@ -263,6 +263,8 @@ Error: `422` — "Cabang tidak aktif." / "Cabang ini tidak melayani pengiriman."
 
 Buat order customer (tamu: nama + HP) + invoice DOKU. **Header `Idempotency-Key` wajib** (lihat aturan di bawah).
 
+Website menyimpan informasi pemulihan dan membuka halaman status pesanan sebelum meneruskan pelanggan ke invoice HTTPS yang masih berlaku. Pelanggan dapat kembali ke halaman status untuk memantau pesanan. Tombol pemulihan tetap memakai payload dan kunci idempotensi semula.
+
 ### Aturan `Idempotency-Key`
 
 - Header `Idempotency-Key`, string non-kosong, maks 100 karakter. Kosong/terlalu panjang → `422`.
@@ -616,7 +618,7 @@ Field:
 
 - Default yang dihapus → alamat terlama dari sisa menjadi default (bila masih ada).
 
-Catatan frontend: alamat tersimpan **tidak** otomatis terisi ke checkout — `POST /orders` tetap perlu `delivery_address`/`delivery_area_id`/kurir (frontend boleh prefill dari alamat tersimpan).
+Website mengisi alamat default saat pelanggan yang sudah masuk memilih pengiriman. `POST /orders` tetap memerlukan `delivery_address`, `delivery_area_id`, dan layanan kurir.
 
 ### Device FCM `/me/devices` — bearer
 
@@ -730,3 +732,9 @@ Online order baru selalu masuk `queued`; dapur hanya memproses yang sudah `paid`
 - Service instan (Gojek/Grab) membutuhkan koordinat asal/tujuan yang **tidak** dikirim aplikasi ini (cukup area id Biteship); bila provider menolak service instan untuk wilayah tertentu, opsi itu tidak akan muncul di quote/checkout — ops/owner akan memverifikasi saat pilot.
 - Katalog tidak memuat sisa stok; `weight_grams` produk dipakai untuk menghitung berat pengiriman (fallback 500 g bila belum diisi).
 - Order online tak bisa dibatalkan customer; pembatalan/refund via kasir/owner + dashboard DOKU.
+
+## Rute internal staf
+
+- `GET /kitchen/orders?status=active` mengembalikan pesanan aktif yang sudah dibayar untuk cabang yang boleh diakses staf. Gunakan `status=completed` untuk riwayat terbaru. Perubahan status tetap melalui `PATCH /kitchen/orders/{order}/status`.
+- `POST /admin/stock/ingredients` dapat menerima `opening_quantity` sebagai bilangan bulat positif. Jika diisi, sertakan `opening_branch_id` dan `opening_reason`. Permintaan tetap khusus owner. Bahan, saldo awal, dan baris ledger bertipe `opening` disimpan dalam satu transaksi.
+- `GET /admin/stock/movements?branch={id}&ingredient={id}` memfilter ledger per bahan pada cabang terpilih. Tanpa `ingredient`, halaman menampilkan ledger cabang seperti biasa.

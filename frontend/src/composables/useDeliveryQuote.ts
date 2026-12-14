@@ -54,17 +54,25 @@ export function useDeliveryQuote({ branchId, fulfillment, items }: UseDeliveryQu
   }
 
   /** Dipakai saat prefill dari alamat tersimpan (backend hanya simpan area_id). */
-  function setAreaById(areaId: string): void {
-    selectedArea.value = { id: areaId, name: areaId, city: null, province: null, postalCode: null }
-    areaQuery.value = areaId
+  function setAreaById(areaId: string, addressLabel: string): void {
+    cancelAreaSearch()
+    const name = `Area tersimpan · ${addressLabel}`
+    selectedArea.value = { id: areaId, name, city: null, province: null, postalCode: null }
+    areaQuery.value = name
     areas.value = []
     areasError.value = null
   }
 
+  function cancelAreaSearch(): void {
+    clearTimeout(searchTimer)
+    requestId += 1
+    areasLoading.value = false
+  }
+
   function onAreaInput(value: string): void {
+    cancelAreaSearch()
     areaQuery.value = value
     resetArea()
-    clearTimeout(searchTimer)
 
     if (value.trim().length < 2) return
 
@@ -86,6 +94,7 @@ export function useDeliveryQuote({ branchId, fulfillment, items }: UseDeliveryQu
   }
 
   function pickArea(area: Area): void {
+    cancelAreaSearch()
     selectedArea.value = area
     areaQuery.value = [area.name, area.city].filter(Boolean).join(', ')
     areas.value = []
