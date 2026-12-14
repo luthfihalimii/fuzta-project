@@ -264,7 +264,7 @@ Priority labels:
 - **P1** Customers can sign in to view saved details and order history.
 - **P1** Password reset and account recovery are available.
 
-Implemented in the current release: customers sign in over `/api/v1` with a phone number + password (separate `customers` table, opaque bearer token hashed in the database, 30-day validity) and can view their profile, order history (orders placed while signed in), and saved addresses (max 10, one default). Checkout remains optional-auth: the guest flow is unchanged, and a signed-in checkout uses the profile contact details and attaches the order to the account; cross-customer `Idempotency-Key` replay is rejected. Self-service password reset/recovery and phone verification remain P1 (they require an SMS/email channel). Detail: `docs/superpowers/specs/2026-11-01-customer-accounts-design.md`.
+Customers register on the web with name, email, phone number, and password. They sign in over `/api/v1` with their phone number and password and can view their profile, order history for signed-in orders, and up to 10 saved addresses with one default. Checkout supports guests and attaches signed-in orders to the customer's account. The reset page sends an OTP to the registered email through Mailketing. Customers with legacy accounts without an email can call an official branch number for manual verification. A successful reset revokes existing customer sessions. Phone verification remains open.
 
 ### 7.2 Branch Management
 
@@ -372,7 +372,7 @@ Implemented in the current release: supplier master data managed by the owner (e
 - **P1** Waste, stock variance, and low-stock reporting.
 - **P1** Export permitted reports to CSV.
 
-Implemented in the current release: sales breakdown by order channel (dine-in / takeaway) alongside the existing payment-method breakdown on the Sales page, filtered by date range and branch; only paid, non-cancelled orders are counted, so channel row amounts sum to gross sales. Cost/margin, waste reporting, and CSV export remain P1. Detail: `docs/superpowers/specs/2026-10-31-sales-by-channel-design.md`.
+The Sales page breaks down paid, non-cancelled orders by order channel and payment method with date and branch filters. The owner Stock report shows current physical balances and low stock, plus waste and stock-count discrepancies filtered by branch, ingredient, and WIB period. A zero threshold still shows depleted balances in the report. Email alerts require a positive threshold. The owner can export balances, waste and discrepancy summaries, and their source references to CSV using the same report filters. Estimated cost, gross margin, and exports for other reports remain P1.
 
 Reports must clearly distinguish sales, discounts, refunds, tax/fees, payment receipts, and estimated costs. Revenue is not the same as profit; profit reporting requires validated cost and expense inputs.
 

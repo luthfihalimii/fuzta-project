@@ -103,6 +103,7 @@ Route::middleware(['auth', 'role:owner'])->prefix('admin')->group(function () {
     Route::prefix('reports')->name('admin.reports.')->group(function () {
         Route::get('/sales', [ReportController::class, 'sales'])->name('sales');
         Route::get('/stock', [ReportController::class, 'stock'])->name('stock');
+        Route::get('/stock.csv', [ReportController::class, 'stockCsv'])->name('stock.csv');
     });
 
     Route::get('/audit', [AuditLogController::class, 'index'])->name('admin.audit.index');

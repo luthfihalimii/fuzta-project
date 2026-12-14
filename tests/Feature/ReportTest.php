@@ -7,8 +7,11 @@ use App\Modules\Branches\Models\Branch;
 use App\Modules\Catalog\Models\Modifier;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Inventory\Actions\RecordStockMovement;
+use App\Modules\Inventory\Actions\SubmitStockCount;
 use App\Modules\Inventory\Enums\StockMovementType;
 use App\Modules\Inventory\Models\Ingredient;
+use App\Modules\Inventory\Models\StockMovement;
+use App\Modules\Inventory\Models\Unit;
 use App\Modules\Ordering\Enums\OrderChannel;
 use App\Modules\Ordering\Models\Order;
 use App\Modules\Ordering\Models\OrderItem;
@@ -281,6 +284,104 @@ class ReportTest extends TestCase
 
         $this->actingAs($cashier)->get('/admin/reports/sales')->assertForbidden();
         $this->actingAs($cashier)->get('/admin/reports/stock')->assertForbidden();
+        $this->actingAs($cashier)->get('/admin/reports/stock.csv')->assertForbidden();
         $this->actingAs($cashier)->get('/admin/audit')->assertForbidden();
+    }
+
+    public function test_stock_report_uses_full_wib_period_for_waste_and_opname(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $branch = Branch::factory()->create();
+        $other = Branch::factory()->create();
+        $grams = Unit::factory()->create(['code' => 'g']);
+        $pieces = Unit::factory()->create(['code' => 'pcs']);
+        $cheese = Ingredient::factory()->for($grams, 'baseUnit')->create(['name' => 'Keju', 'low_stock_threshold' => 0]);
+        $box = Ingredient::factory()->for($pieces, 'baseUnit')->create(['name' => 'Kotak', 'low_stock_threshold' => 3]);
+        $record = app(RecordStockMovement::class);
+        $count = app(SubmitStockCount::class);
+
+        $this->travelTo(CarbonImmutable::parse('2026-12-13 16:59:59', 'UTC'));
+        $record($owner, $branch->id, $cheese->id, 50, StockMovementType::Opening, 'Stok awal');
+        $record($owner, $branch->id, $cheese->id, -8, StockMovementType::Waste, 'Sebelum periode');
+        $record($owner, $branch->id, $box->id, 4, StockMovementType::Opening, 'Stok awal');
+
+        $this->travelTo(CarbonImmutable::parse('2026-12-13 17:00:00', 'UTC'));
+        $waste = $record($owner, $branch->id, $cheese->id, -4, StockMovementType::Waste, 'Rusak');
+        $opname = $count($owner, $branch->id, [['ingredient_id' => $cheese->id, 'counted_quantity' => 35]], 'Hitung pagi');
+        $count($owner, $branch->id, [['ingredient_id' => $cheese->id, 'counted_quantity' => 37]]);
+        $record($owner, $branch->id, $box->id, -1, StockMovementType::Waste, 'Kemasan rusak');
+        $record($owner, $other->id, $cheese->id, 100, StockMovementType::Opening, 'Stok awal');
+        $record($owner, $other->id, $cheese->id, -25, StockMovementType::Waste, 'Cabang lain');
+
+        for ($i = 0; $i < 201; $i++) {
+            $record($owner, $branch->id, $cheese->id, 1, StockMovementType::Receipt, 'Penerimaan');
+        }
+
+        $this->travelTo(CarbonImmutable::parse('2026-12-14 17:00:00', 'UTC'));
+        $record($owner, $branch->id, $cheese->id, -7, StockMovementType::Waste, 'Setelah periode');
+
+        $this->actingAs($owner)
+            ->get('/admin/reports/stock?from=2026-12-14&to=2026-12-14&branch='.$branch->id)
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->has('summary', 2)
+                ->where('summary.0.ingredient_name', 'Keju')
+                ->where('summary.0.unit', 'g')
+                ->where('summary.0.waste', 4)
+                ->where('summary.0.overage', 2)
+                ->where('summary.0.shortage', 3)
+                ->where('summary.1.ingredient_name', 'Kotak')
+                ->where('summary.1.unit', 'pcs')
+                ->where('summary.1.waste', 1)
+                ->where('low_stock.0.ingredient_name', 'Kotak')
+                ->has('details.data', 4)
+                ->where('details.data.0.reference', 'Opname #'.($opname->id + 1))
+                ->where('details.data.1.system_quantity', 38)
+                ->where('details.data.1.counted_quantity', 35)
+                ->where('details.data.1.movement_id', StockMovement::query()->where('reference_id', $opname->id)->where('type', StockMovementType::CountCorrection)->sole()->id)
+                ->where('details.data.3.reference', 'Mutasi #'.$waste->id));
+
+        $this->get('/admin/reports/stock?from=2026-12-12&to=2026-12-12&ingredient='.$cheese->id)
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->has('summary', 0)
+                ->has('details.data', 0)
+                ->has('balances', 2));
+    }
+
+    public function test_stock_csv_uses_report_filters_and_escapes_text_for_spreadsheets(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $branch = Branch::factory()->create(['code' => 'PF-01']);
+        $other = Branch::factory()->create(['code' => 'PF-02']);
+        $ingredient = Ingredient::factory()->create(['name' => '=Keju, "A"', 'low_stock_threshold' => 0]);
+        $record = app(RecordStockMovement::class);
+        $this->travelTo(CarbonImmutable::parse('2026-12-13 17:00:00', 'UTC'));
+        $record($owner, $branch->id, $ingredient->id, 251, StockMovementType::Opening, 'Stok awal');
+        for ($i = 0; $i < 251; $i++) {
+            $record($owner, $branch->id, $ingredient->id, -1, StockMovementType::Waste, 'Catatan internal');
+        }
+        $record($owner, $other->id, $ingredient->id, 10, StockMovementType::Opening, 'Cabang lain');
+
+        $csv = $this->actingAs($owner)
+            ->get('/admin/reports/stock.csv?from=2026-12-14&to=2026-12-14&branch='.$branch->id.'&ingredient='.$ingredient->id)
+            ->assertOk()
+            ->assertDownload('laporan-stok-2026-12-14-2026-12-14.csv')
+            ->streamedContent();
+
+        $rows = array_map(fn (string $line): array => str_getcsv($line, escape: ''), explode("\n", trim($csv)));
+        $this->assertSame(['Saldo fisik', 'Ringkasan', ...array_fill(0, 251, 'Bahan terbuang')], array_column(array_slice($rows, 1), 0));
+        $this->assertSame(array_fill(0, 253, "'=Keju, \"A\""), array_column(array_slice($rows, 1), 3));
+        $this->assertSame('2026-12-14 00:00:00', $rows[3][1]);
+        $this->assertSame('Ya', $rows[1][7]);
+        $this->assertSame('251', $rows[2][8]);
+        $this->assertStringNotContainsString('PF-02', $csv);
+        $this->assertStringNotContainsString('Catatan internal', $csv);
+
+        $empty = $this->get('/admin/reports/stock.csv?from=2026-12-12&to=2026-12-12&branch='.$branch->id)
+            ->assertOk()->streamedContent();
+        $this->assertCount(2, explode("\n", trim($empty)));
+
+        $this->getJson('/admin/reports/stock.csv?from=2026-12-15&to=2026-12-14')->assertJsonValidationErrors('from');
+        $this->getJson('/admin/reports/stock.csv?ingredient=0')->assertJsonValidationErrors('ingredient');
     }
 }

@@ -480,6 +480,7 @@ Publik (limiter `customer-auth`). Request:
 - Bila email terdaftar dan akun aktif: kode OTP 6 digit dibuat (berlaku 10 menit) dan dikirim ke email lewat Mailketing.
 - Kirim ulang dalam 60 detik untuk akun yang sama tidak mengirim email baru (tetap `202`).
 - Format email tidak valid → `422` pada `email`.
+- Web pelanggan menyediakan alur ini di `/reset-password`. Akun lama tanpa email diarahkan ke nomor cabang publik dari `GET /api/v1/branches` untuk verifikasi manual. Pengujian lokal dapat menggunakan fixture OTP pada database terisolasi. Pengiriman email nyata membutuhkan Mailketing yang dikonfigurasi.
 
 ### `POST /auth/reset-password`
 
@@ -727,3 +728,8 @@ Online order baru selalu masuk `queued`; dapur hanya memproses yang sudah `paid`
 - Service instan (Gojek/Grab) membutuhkan koordinat asal/tujuan yang **tidak** dikirim aplikasi ini (cukup area id Biteship); bila provider menolak service instan untuk wilayah tertentu, opsi itu tidak akan muncul di quote/checkout — ops/owner akan memverifikasi saat pilot.
 - Katalog tidak memuat sisa stok; `weight_grams` produk dipakai untuk menghitung berat pengiriman (fallback 500 g bila belum diisi).
 - Order online tak bisa dibatalkan customer; pembatalan/refund via kasir/owner + dashboard DOKU.
+
+## Laporan stok owner
+
+- `GET /admin/reports/stock` dan `GET /admin/reports/stock.csv` memakai sesi owner dan filter opsional `branch`, `ingredient`, `from`, dan `to`. Tanggal berbentuk `YYYY-MM-DD`, inklusif dalam zona `Asia/Jakarta`, dengan periode default 30 hari sampai hari ini. Periode berlaku untuk bahan terbuang, selisih opname, dan riwayat mutasi. Saldo serta stok rendah menunjukkan kondisi saat ini. Ambang 0 masih menampilkan bahan yang habis di laporan. Email alert memakai ambang positif.
+- CSV berisi saldo fisik, ringkasan, dan rincian bahan terbuang atau selisih opname beserta referensi sumbernya. Satuan diambil dari catatan terkait. Nama staf dan catatan bebas hanya ada pada layar yang relevan.

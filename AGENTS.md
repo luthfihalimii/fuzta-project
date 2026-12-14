@@ -83,6 +83,7 @@ Always run the relevant tests and linters for the code you changed before declar
 - **Controllers stay thin:** validate (Form Requests), authorize (Policies/permissions), call an action, return a response.
 - **Laravel is authoritative.** Never trust client-provided prices, discounts, totals, payment state, or stock availability (web or Flutter).
 - API: consistent JSON and validation-error format, pagination on lists, filters by branch/status/date, no internal DB IDs used as authorization.
+- Stock report CSV uses the report's owner-only authorization, branch and ingredient filters, and `Asia/Jakarta` date range. The date range applies to recorded activity. Physical balances reflect current stock.
 
 ## Non-negotiable business rules
 
