@@ -4,7 +4,7 @@ const baseURL = 'http://127.0.0.1:4173';
 
 export default defineConfig({
     testDir: './e2e',
-    testMatch: 'customer-checkout.spec.ts',
+    testMatch: ['customer-checkout.spec.ts', 'customer-auth.spec.ts'],
     outputDir: 'test-results/customer',
     use: { baseURL, trace: 'retain-on-failure' },
     projects: [

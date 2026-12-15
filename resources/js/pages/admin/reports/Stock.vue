@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import { computed, nextTick, ref } from 'vue';
 import Badge from '@/components/Badge.vue';
 import Button from '@/components/Button.vue';
 import EmptyState from '@/components/EmptyState.vue';
@@ -11,6 +11,7 @@ type BranchOption = {
     id: number;
     code: string;
     name: string;
+    is_active: boolean;
 };
 
 type BalanceRow = {
@@ -40,19 +41,58 @@ type MovementRow = {
     created_at: string | null;
 };
 
+type ActivitySummary = {
+    branch_id: number;
+    branch_code: string;
+    ingredient_id: number;
+    ingredient_name: string;
+    unit: string;
+    waste: number;
+    overage: number;
+    shortage: number;
+};
+
+type ActivityDetail = {
+    event_id: number;
+    branch_code: string;
+    ingredient_name: string;
+    unit: string;
+    kind: 'waste' | 'opname';
+    quantity: number;
+    created_at: string;
+    note: string | null;
+    reference: string;
+    counted_quantity: number | null;
+    system_quantity: number | null;
+    movement_id: number | null;
+};
+
 const props = defineProps<{
     filters: {
+        from: string;
+        to: string;
         branch: number | null;
+        ingredient: number | null;
     };
     branches: BranchOption[];
+    ingredients: { id: number; name: string }[];
     balances: BalanceRow[];
     low_stock: BalanceRow[];
     movements: MovementRow[];
+    summary: ActivitySummary[];
+    details: {
+        data: ActivityDetail[];
+        prev_page_url: string | null;
+        next_page_url: string | null;
+    };
 }>();
 
-const branch = ref(props.filters.branch ? String(props.filters.branch) : '');
-const movementFrom = ref('');
-const movementTo = ref('');
+const form = useForm({
+    from: props.filters.from,
+    to: props.filters.to,
+    branch: props.filters.branch ?? '',
+    ingredient: props.filters.ingredient ?? '',
+});
 const movementType = ref('');
 
 const typeOptions = [
@@ -63,48 +103,33 @@ const typeOptions = [
     { value: 'count_correction', label: 'Koreksi opname' },
 ];
 
-const jakartaDateFormatter = new Intl.DateTimeFormat('sv-SE', {
-    timeZone: 'Asia/Jakarta',
-});
-
 const filteredMovements = computed(() =>
-    props.movements.filter((movement) => {
-        const date = dateInJakarta(movement.created_at);
-
-        if (movementFrom.value && date < movementFrom.value) {
-            return false;
-        }
-
-        if (movementTo.value && date > movementTo.value) {
-            return false;
-        }
-
-        if (movementType.value && movement.type !== movementType.value) {
-            return false;
-        }
-
-        return true;
-    }),
+    props.movements.filter(
+        (movement) =>
+            !movementType.value || movement.type === movementType.value,
+    ),
 );
 
-function dateInJakarta(value: string | null): string {
-    if (!value) {
-        return '';
-    }
-
-    const date = new Date(value);
-
-    return Number.isNaN(date.getTime())
-        ? ''
-        : jakartaDateFormatter.format(date);
+function reportQuery(
+    branch = props.filters.branch,
+    ingredient = props.filters.ingredient,
+): URLSearchParams {
+    const query = new URLSearchParams({
+        from: props.filters.from,
+        to: props.filters.to,
+    });
+    if (branch !== null) query.set('branch', String(branch));
+    if (ingredient !== null) query.set('ingredient', String(ingredient));
+    return query;
 }
 
-function applyBranch(): void {
-    router.get(
-        '/admin/reports/stock',
-        branch.value ? { branch: branch.value } : {},
-        { preserveState: true, preserveScroll: true, replace: true },
-    );
+function applyFilters(): void {
+    form.get('/admin/reports/stock', { preserveScroll: true, replace: true });
+}
+
+async function focusDetails(): Promise<void> {
+    await nextTick();
+    document.getElementById('details-heading')?.focus();
 }
 
 function typeTone(
@@ -133,7 +158,7 @@ function signed(value: number): string {
                 <div>
                     <h1 class="text-2xl font-bold text-ink">Laporan stok</h1>
                     <p class="mt-1 text-sm text-muted">
-                        Saldo bahan, stok menipis, dan riwayat pergerakan.
+                        Saldo fisik saat ini dan riwayat stok per periode.
                     </p>
                 </div>
                 <div class="flex flex-wrap gap-2">
@@ -154,28 +179,84 @@ function signed(value: number): string {
 
             <form
                 class="flex flex-wrap items-end gap-3 rounded-2xl border border-line bg-white p-5"
-                @submit.prevent="applyBranch"
+                @submit.prevent="applyFilters"
             >
-                <label class="block min-w-56">
+                <label class="block min-w-44 flex-1">
                     <span class="mb-1.5 block text-sm font-medium text-ink">
                         Cabang
                     </span>
                     <select
-                        v-model="branch"
+                        v-model="form.branch"
                         class="min-h-12 w-full rounded-xl border border-line bg-white px-3.5 text-base text-ink transition outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
                     >
                         <option value="">Semua cabang</option>
                         <option
                             v-for="option in props.branches"
                             :key="option.id"
-                            :value="String(option.id)"
+                            :value="option.id"
                         >
-                            {{ option.code }} — {{ option.name }}
+                            {{ option.code }} ({{ option.name }})
+                            {{ option.is_active ? '' : ' · Nonaktif' }}
                         </option>
                     </select>
                 </label>
 
-                <Button type="submit">Terapkan</Button>
+                <label class="block min-w-44 flex-1">
+                    <span class="mb-1.5 block text-sm font-medium text-ink"
+                        >Bahan</span
+                    >
+                    <select
+                        v-model="form.ingredient"
+                        class="min-h-12 w-full rounded-xl border border-line bg-white px-3 text-ink"
+                    >
+                        <option value="">Semua bahan</option>
+                        <option
+                            v-for="ingredient in props.ingredients"
+                            :key="ingredient.id"
+                            :value="ingredient.id"
+                        >
+                            {{ ingredient.name }}
+                        </option>
+                    </select>
+                </label>
+                <label class="block min-w-36 flex-1">
+                    <span class="mb-1.5 block text-sm font-medium text-ink"
+                        >Dari tanggal (WIB)</span
+                    >
+                    <input
+                        v-model="form.from"
+                        type="date"
+                        required
+                        class="min-h-12 w-full rounded-xl border border-line bg-white px-3 text-ink"
+                    />
+                </label>
+                <label class="block min-w-36 flex-1">
+                    <span class="mb-1.5 block text-sm font-medium text-ink"
+                        >Sampai tanggal (WIB)</span
+                    >
+                    <input
+                        v-model="form.to"
+                        type="date"
+                        required
+                        class="min-h-12 w-full rounded-xl border border-line bg-white px-3 text-ink"
+                    />
+                </label>
+                <Button type="submit" :disabled="form.processing">{{
+                    form.processing ? 'Memuat…' : 'Terapkan'
+                }}</Button>
+                <a
+                    :href="`/admin/reports/stock.csv?${reportQuery()}`"
+                    class="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
+                >
+                    Unduh CSV
+                </a>
+                <p
+                    v-if="Object.keys(form.errors).length"
+                    class="w-full text-sm text-danger"
+                    role="alert"
+                >
+                    {{ Object.values(form.errors)[0] }}
+                </p>
             </form>
 
             <div class="grid gap-4 sm:grid-cols-2">
@@ -205,6 +286,10 @@ function signed(value: number): string {
                     class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-4"
                 >
                     <h2 class="font-semibold text-ink">Stok menipis</h2>
+                    <p class="text-sm text-muted">
+                        Bahan dengan ambang 0 muncul saat stok habis. Email
+                        alert memakai ambang di atas 0.
+                    </p>
                     <Badge
                         :tone="
                             props.low_stock.length > 0 ? 'warning' : 'success'
@@ -218,7 +303,7 @@ function signed(value: number): string {
                     v-if="props.low_stock.length === 0"
                     class="px-5 py-8 text-center text-sm text-muted"
                 >
-                    Semua bahan berada di atas ambang minimum.
+                    Tidak ada stok menipis pada pilihan cabang dan bahan ini.
                 </div>
 
                 <div v-else class="overflow-x-auto">
@@ -259,6 +344,189 @@ function signed(value: number): string {
                         </tbody>
                     </table>
                 </div>
+            </section>
+
+            <section
+                class="rounded-2xl border border-line bg-white"
+                aria-labelledby="summary-heading"
+            >
+                <div class="border-b border-line px-5 py-4">
+                    <h2 id="summary-heading" class="font-semibold text-ink">
+                        Bahan terbuang dan selisih opname
+                    </h2>
+                    <p class="mt-1 text-sm text-muted">
+                        {{ props.filters.from }} sampai
+                        {{ props.filters.to }} (WIB)
+                    </p>
+                </div>
+                <p
+                    v-if="!props.summary.length"
+                    class="px-5 py-8 text-sm text-muted"
+                >
+                    Tidak ada bahan terbuang atau selisih opname pada periode
+                    ini.
+                </p>
+                <div v-else class="overflow-x-auto">
+                    <table class="w-full min-w-[640px] text-left text-sm">
+                        <thead
+                            class="bg-canvas text-xs tracking-wide text-muted uppercase"
+                        >
+                            <tr>
+                                <th scope="col" class="px-5 py-3">Cabang</th>
+                                <th scope="col" class="px-5 py-3">Bahan</th>
+                                <th scope="col" class="px-5 py-3 text-right">
+                                    Terbuang
+                                </th>
+                                <th scope="col" class="px-5 py-3 text-right">
+                                    Selisih kurang
+                                </th>
+                                <th scope="col" class="px-5 py-3 text-right">
+                                    Selisih lebih
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-line tabular-nums">
+                            <tr
+                                v-for="row in props.summary"
+                                :key="`${row.branch_id}-${row.ingredient_id}-${row.unit}`"
+                            >
+                                <td class="px-5 py-3 text-muted">
+                                    {{ row.branch_code }}
+                                </td>
+                                <td class="px-5 py-3">
+                                    <Link
+                                        :href="`/admin/reports/stock?${reportQuery(row.branch_id, row.ingredient_id)}#detail-waste-opname`"
+                                        class="font-semibold text-brand underline underline-offset-2"
+                                        :aria-label="`Lihat rincian ${row.ingredient_name} di ${row.branch_code}`"
+                                        @success="focusDetails"
+                                    >
+                                        {{ row.ingredient_name }}
+                                    </Link>
+                                </td>
+                                <td class="px-5 py-3 text-right">
+                                    {{ row.waste }} {{ row.unit }}
+                                </td>
+                                <td class="px-5 py-3 text-right">
+                                    {{ row.shortage }} {{ row.unit }}
+                                </td>
+                                <td class="px-5 py-3 text-right">
+                                    {{ row.overage }} {{ row.unit }}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section
+                id="detail-waste-opname"
+                class="scroll-mt-16 rounded-2xl border border-line bg-white"
+                aria-labelledby="details-heading"
+            >
+                <h2
+                    id="details-heading"
+                    tabindex="-1"
+                    class="border-b border-line px-5 py-4 font-semibold text-ink"
+                >
+                    Rincian bahan terbuang dan selisih opname
+                </h2>
+                <p
+                    v-if="!props.details.data.length"
+                    class="px-5 py-8 text-sm text-muted"
+                >
+                    Tidak ada rincian pada periode ini.
+                </p>
+                <div v-else class="overflow-x-auto">
+                    <table class="w-full min-w-[760px] text-left text-sm">
+                        <thead
+                            class="bg-canvas text-xs tracking-wide text-muted uppercase"
+                        >
+                            <tr>
+                                <th scope="col" class="px-5 py-3">
+                                    Waktu (WIB)
+                                </th>
+                                <th scope="col" class="px-5 py-3">Cabang</th>
+                                <th scope="col" class="px-5 py-3">Bahan</th>
+                                <th scope="col" class="px-5 py-3">Referensi</th>
+                                <th scope="col" class="px-5 py-3 text-right">
+                                    Jumlah
+                                </th>
+                                <th scope="col" class="px-5 py-3">Catatan</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-line">
+                            <tr
+                                v-for="row in props.details.data"
+                                :key="`${row.kind}-${row.event_id}`"
+                            >
+                                <td
+                                    class="px-5 py-3 whitespace-nowrap text-muted"
+                                >
+                                    {{ formatDateTime(row.created_at) }}
+                                </td>
+                                <td class="px-5 py-3">{{ row.branch_code }}</td>
+                                <td class="px-5 py-3 font-medium">
+                                    {{ row.ingredient_name }}
+                                </td>
+                                <td class="px-5 py-3">
+                                    {{ row.reference }}
+                                    <p
+                                        v-if="
+                                            row.kind === 'opname' &&
+                                            row.movement_id
+                                        "
+                                        class="text-xs text-muted"
+                                    >
+                                        Koreksi mutasi #{{ row.movement_id }}
+                                    </p>
+                                </td>
+                                <td
+                                    class="px-5 py-3 text-right whitespace-nowrap tabular-nums"
+                                >
+                                    {{
+                                        row.kind === 'opname'
+                                            ? signed(row.quantity)
+                                            : row.quantity
+                                    }}
+                                    {{ row.unit }}
+                                    <p
+                                        v-if="row.kind === 'opname'"
+                                        class="text-xs text-muted"
+                                    >
+                                        Hitung {{ row.counted_quantity }} dari
+                                        saldo {{ row.system_quantity }}
+                                    </p>
+                                </td>
+                                <td class="px-5 py-3 text-muted">
+                                    {{ row.note }}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <nav
+                    v-if="
+                        props.details.prev_page_url ||
+                        props.details.next_page_url
+                    "
+                    class="flex justify-between gap-4 border-t border-line px-5 py-4 text-sm"
+                    aria-label="Halaman rincian stok"
+                >
+                    <Link
+                        v-if="props.details.prev_page_url"
+                        :href="props.details.prev_page_url"
+                        class="font-semibold text-brand"
+                        @success="focusDetails"
+                        >Sebelumnya</Link
+                    >
+                    <Link
+                        v-if="props.details.next_page_url"
+                        :href="props.details.next_page_url"
+                        class="ml-auto font-semibold text-brand"
+                        @success="focusDetails"
+                        >Berikutnya</Link
+                    >
+                </nav>
             </section>
 
             <section class="rounded-2xl border border-line bg-white">
@@ -336,7 +604,8 @@ function signed(value: number): string {
                     <div>
                         <h2 class="font-semibold text-ink">Pergerakan stok</h2>
                         <p class="mt-1 text-sm text-muted">
-                            Menampilkan maksimal 200 pergerakan terbaru.
+                            Maksimal 200 pergerakan terbaru pada periode
+                            terpilih.
                         </p>
                     </div>
                     <Badge tone="info">
@@ -347,26 +616,6 @@ function signed(value: number): string {
                 <div
                     class="grid gap-3 border-b border-line bg-canvas/60 px-5 py-4 sm:grid-cols-4"
                 >
-                    <label class="block">
-                        <span class="mb-1.5 block text-sm font-medium text-ink">
-                            Dari tanggal
-                        </span>
-                        <input
-                            v-model="movementFrom"
-                            type="date"
-                            class="min-h-12 w-full rounded-xl border border-line bg-white px-3 text-sm text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
-                        />
-                    </label>
-                    <label class="block">
-                        <span class="mb-1.5 block text-sm font-medium text-ink">
-                            Sampai tanggal
-                        </span>
-                        <input
-                            v-model="movementTo"
-                            type="date"
-                            class="min-h-12 w-full rounded-xl border border-line bg-white px-3 text-sm text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
-                        />
-                    </label>
                     <label class="block sm:col-span-2">
                         <span class="mb-1.5 block text-sm font-medium text-ink">
                             Jenis

@@ -486,6 +486,7 @@ Publik (limiter `customer-auth`). Request:
 - Bila email terdaftar dan akun aktif: kode OTP 6 digit dibuat (berlaku 10 menit) dan dikirim ke email lewat Mailketing.
 - Kirim ulang dalam 60 detik untuk akun yang sama tidak mengirim email baru (tetap `202`).
 - Format email tidak valid → `422` pada `email`.
+- Web pelanggan menyediakan alur ini di `/reset-password`. Akun lama tanpa email diarahkan ke nomor cabang publik dari `GET /api/v1/branches` untuk verifikasi manual. Pengujian lokal dapat menggunakan fixture OTP pada database terisolasi. Pengiriman email nyata membutuhkan Mailketing yang dikonfigurasi.
 
 ### `POST /auth/reset-password`
 
@@ -759,3 +760,8 @@ Checkout web mengembalikan `422` dengan `errors.branch_id` saat cabang tidak men
 - `GET /admin/approvals` dan `POST /admin/approvals/{approval}/approve` atau `/reject` hanya tersedia bagi owner. Penolakan membutuhkan alasan. Karena stok dan konversi bisa berubah selama antrean, persetujuan memvalidasi ulang pengajuan sebelum menulis mutasi.
 - `GET /admin/purchase-orders` menampilkan daftar PO. Owner membuat draf dengan `POST /admin/purchase-orders`, membuka detail di `GET /admin/purchase-orders/{purchaseOrder}`, lalu menggunakan `POST` ke `/approve`, `/receive`, atau `/cancel` pada PO tersebut. Penerimaan sebagian hanya memakai kuantitas yang benar-benar diterima. Pembatalan mempertahankan dokumen dan stok dari penerimaan sebelumnya.
 - Estimasi HPP di laporan penjualan owner memakai harga penerimaan yang sudah tercatat sebelum konsumsi, dalam satuan yang terbukti dari ledger. Jika bukti cakupan resep atau riwayat harga yang sesuai belum tersedia, laporan menandai biaya belum lengkap. Margin memakai pendapatan produk setelah diskon dan refund terkonfirmasi, tanpa ongkir dan pajak. Pembulatan dilakukan setelah agregasi.
+
+## Laporan stok owner
+
+- `GET /admin/reports/stock` dan `GET /admin/reports/stock.csv` memakai sesi owner dan filter opsional `branch`, `ingredient`, `from`, dan `to`. Tanggal berbentuk `YYYY-MM-DD`, inklusif dalam zona `Asia/Jakarta`, dengan periode default 30 hari sampai hari ini. Periode berlaku untuk bahan terbuang, selisih opname, dan riwayat mutasi. Saldo serta stok rendah menunjukkan kondisi saat ini. Ambang 0 masih menampilkan bahan yang habis di laporan. Email alert memakai ambang positif.
+- CSV berisi saldo fisik, ringkasan, dan rincian bahan terbuang atau selisih opname beserta referensi sumbernya. Satuan diambil dari catatan terkait. Nama staf dan catatan bebas hanya ada pada layar yang relevan.

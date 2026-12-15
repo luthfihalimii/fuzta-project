@@ -92,6 +92,7 @@ Always run the relevant tests and linters for the code you changed before declar
 - **Laravel is authoritative.** Never trust client-provided prices, discounts, totals, payment state, or stock availability (web or Flutter).
 - Web and POS use the same effective branch schedule in `Asia/Jakarta`. Closing blocks new orders and preserves idempotent recovery and processing of existing orders. Shift performance reports keep refunds after the payment shift closed separate from recorded cash discrepancies.
 - API: consistent JSON and validation-error format, pagination on lists, filters by branch/status/date, no internal DB IDs used as authorization.
+- Stock report CSV uses the report's owner-only authorization, branch and ingredient filters, and `Asia/Jakarta` date range. The date range applies to recorded activity. Physical balances reflect current stock.
 
 ## Non-negotiable business rules
 

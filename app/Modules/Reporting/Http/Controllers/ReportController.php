@@ -3,10 +3,14 @@
 namespace App\Modules\Reporting\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Branches\Models\Branch;
 use App\Modules\Branches\Support\BranchPresenter;
+use App\Modules\Inventory\Models\Ingredient;
+use App\Modules\Reporting\Actions\ExportStockReport;
 use App\Modules\Reporting\Queries\DailySalesQuery;
 use App\Modules\Reporting\Queries\IngredientMarginQuery;
 use App\Modules\Reporting\Queries\ProductSalesQuery;
+use App\Modules\Reporting\Queries\StockActivityQuery;
 use App\Modules\Reporting\Queries\StockReportQuery;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -14,6 +18,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use stdClass;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
 {
@@ -51,29 +57,53 @@ class ReportController extends Controller
     public function stock(
         Request $request,
         StockReportQuery $stockReport,
+        StockActivityQuery $stockActivity,
     ): Response {
-        $data = $request->validate([
-            'branch' => ['nullable', 'integer', 'exists:branches,id'],
-        ]);
+        [$from, $to, $branchId, $ingredientId] = $this->stockFilters($request);
 
-        $branchId = isset($data['branch']) && (int) $data['branch'] > 0
-            ? (int) $data['branch']
-            : null;
-        $report = $stockReport($branchId);
+        return $stockActivity->snapshot(function () use ($from, $to, $branchId, $ingredientId, $stockReport, $stockActivity): Response {
+            $activity = $stockActivity($from, $to, $branchId, $ingredientId);
 
-        return Inertia::render('admin/reports/Stock', [
-            'filters' => ['branch' => $branchId],
-            'branches' => BranchPresenter::options(),
-            'balances' => $report['balances'],
-            'low_stock' => $report['low_stock'],
-            'movements' => $report['movements'],
-        ]);
+            return Inertia::render('admin/reports/Stock', [
+                'filters' => [
+                    'from' => $from->toDateString(),
+                    'to' => $to->toDateString(),
+                    'branch' => $branchId,
+                    'ingredient' => $ingredientId,
+                ],
+                'branches' => Branch::query()->orderBy('code')->get(['id', 'code', 'name', 'is_active']),
+                'ingredients' => Ingredient::query()->orderBy('name')->get(['id', 'name']),
+                ...$stockReport($branchId, $ingredientId, $from, $to),
+                'summary' => $stockActivity->summary($activity)->get(),
+                'details' => $stockActivity->details($activity)
+                    ->paginate(25)->withQueryString()->fragment('detail-waste-opname')
+                    ->through(function (stdClass $row): stdClass {
+                        $row->created_at = CarbonImmutable::parse($row->created_at, 'UTC')->toIso8601String();
+
+                        return $row;
+                    }),
+            ]);
+        });
+    }
+
+    public function stockCsv(Request $request, ExportStockReport $export): StreamedResponse
+    {
+        return $export(...$this->stockFilters($request));
+    }
+
+    /** @return array{CarbonImmutable, CarbonImmutable, ?int, ?int} */
+    private function stockFilters(Request $request): array
+    {
+        [$from, $to, $branchId] = $this->dateRange($request, defaultDays: 30);
+        $data = $request->validate(['ingredient' => ['nullable', 'integer', 'exists:ingredients,id']]);
+
+        return [$from, $to, $branchId, isset($data['ingredient']) ? (int) $data['ingredient'] : null];
     }
 
     /**
      * @return array{0: CarbonImmutable, 1: CarbonImmutable, 2: ?int}
      */
-    private function dateRange(Request $request): array
+    private function dateRange(Request $request, int $defaultDays = 1): array
     {
         $data = $request->validate([
             'from' => ['nullable', 'date_format:Y-m-d'],
@@ -81,9 +111,9 @@ class ReportController extends Controller
             'branch' => ['nullable', 'integer', 'exists:branches,id'],
         ]);
 
-        $today = CarbonImmutable::now('Asia/Jakarta')->toDateString();
-        $from = CarbonImmutable::parse($data['from'] ?? $today, 'Asia/Jakarta')->startOfDay();
-        $to = CarbonImmutable::parse($data['to'] ?? $today, 'Asia/Jakarta')->endOfDay();
+        $today = CarbonImmutable::now('Asia/Jakarta');
+        $from = CarbonImmutable::parse($data['from'] ?? $today->subDays($defaultDays - 1)->toDateString(), 'Asia/Jakarta')->startOfDay();
+        $to = CarbonImmutable::parse($data['to'] ?? $today->toDateString(), 'Asia/Jakarta')->endOfDay();
 
         if ($from->greaterThan($to)) {
             throw ValidationException::withMessages([

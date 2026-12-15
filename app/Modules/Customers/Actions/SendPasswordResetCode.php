@@ -43,14 +43,6 @@ class SendPasswordResetCode
     private function deliver(Customer $customer, string $code): void
     {
         if (! $this->mailer->configured()) {
-            // Dev tanpa Mailketing: kode hanya ditulis di log lokal.
-            if (app()->environment('local')) {
-                Log::info('Kode reset password customer', [
-                    'customer_id' => $customer->id,
-                    'code' => $code,
-                ]);
-            }
-
             return;
         }
 
@@ -61,8 +53,10 @@ class SendPasswordResetCode
                 $this->html($customer, $code),
             );
         } catch (Throwable $exception) {
-            // Respons API tetap generik; kegagalan provider cukup dicatat.
-            report($exception);
+            Log::warning('Pengiriman kode reset customer gagal.', [
+                'customer_id' => $customer->id,
+                'error_type' => $exception::class,
+            ]);
         }
     }
 

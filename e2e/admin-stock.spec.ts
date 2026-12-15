@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import { authFile, unique } from './helpers';
 
 test.use({ storageState: authFile('owner') });
@@ -47,6 +48,44 @@ test.describe('stock and purchasing admin flows', () => {
         await page.getByLabel(`Hitung ${name}`).fill('95');
         await page.getByRole('button', { name: 'Simpan opname' }).click();
         await expect(page.getByText(/opname|berhasil/i).first()).toBeVisible();
+
+        await page.goto('/admin/reports/stock');
+        await page
+            .getByRole('combobox', { name: 'Bahan', exact: true })
+            .selectOption({ label: name });
+        await page.getByRole('button', { name: 'Terapkan' }).click();
+        const summary = page.getByRole('region', {
+            name: 'Bahan terbuang dan selisih opname',
+            exact: true,
+        });
+        const row = summary.getByRole('row').filter({ hasText: name });
+        await expect(row.getByRole('cell', { name: '5 g' })).toBeVisible();
+        await row
+            .getByRole('link', { name: `Lihat rincian ${name} di PF-01` })
+            .click();
+        await expect(
+            page
+                .getByRole('combobox', { name: 'Cabang', exact: true })
+                .locator('option:checked'),
+        ).toHaveText(/PF-01/);
+        await expect(
+            page.getByRole('heading', {
+                name: 'Rincian bahan terbuang dan selisih opname',
+            }),
+        ).toBeFocused();
+        await expect(
+            page
+                .getByRole('region', {
+                    name: 'Rincian bahan terbuang dan selisih opname',
+                })
+                .getByText(/Opname #/),
+        ).toBeVisible();
+
+        const download = page.waitForEvent('download');
+        await page.getByRole('link', { name: 'Unduh CSV' }).click();
+        const file = await download;
+        expect(file.suggestedFilename()).toMatch(/^laporan-stok-.*\.csv$/);
+        expect(await readFile(await file.path(), 'utf8')).toContain(name);
     });
 
     test('adds opening stock and carries the branch and ingredient into each task', async ({
