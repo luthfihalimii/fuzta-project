@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Modules\Approvals\Http\Controllers\ApprovalController;
 use App\Modules\Audit\Http\Controllers\AuditLogController;
 use App\Modules\Branches\Http\Controllers\BranchController;
 use App\Modules\Catalog\Http\Controllers\CategoryController;
@@ -22,7 +23,9 @@ use App\Modules\Ordering\Http\Controllers\PosController;
 use App\Modules\Payments\Http\Controllers\PaymentController;
 use App\Modules\Payments\Http\Controllers\RefundController;
 use App\Modules\Purchasing\Http\Controllers\PurchaseController;
+use App\Modules\Purchasing\Http\Controllers\PurchaseOrderController;
 use App\Modules\Purchasing\Http\Controllers\SupplierController;
+use App\Modules\Purchasing\Http\Controllers\SupplierPriceHistoryController;
 use App\Modules\Reporting\Http\Controllers\ReportController;
 use App\Modules\Shifts\Http\Controllers\AdminShiftController;
 use App\Modules\Shifts\Http\Controllers\PosShiftController;
@@ -120,7 +123,19 @@ Route::middleware(['auth', 'role:owner'])->prefix('admin')->group(function () {
     Route::get('/purchases', [PurchaseController::class, 'index'])->name('admin.purchases.index');
     Route::get('/purchases/create', [PurchaseController::class, 'create'])->name('admin.purchases.create');
     Route::post('/purchases', [PurchaseController::class, 'store'])->middleware('throttle:purchases')->name('admin.purchases.store');
+    Route::get('/purchases/prices', SupplierPriceHistoryController::class)->name('admin.purchases.prices');
     Route::get('/purchases/{purchase}', [PurchaseController::class, 'show'])->name('admin.purchases.show');
+
+    Route::get('/purchase-orders', [PurchaseOrderController::class, 'index'])->name('admin.purchase-orders.index');
+    Route::post('/purchase-orders', [PurchaseOrderController::class, 'store'])->name('admin.purchase-orders.store');
+    Route::get('/purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->name('admin.purchase-orders.show');
+    Route::post('/purchase-orders/{purchaseOrder}/approve', [PurchaseOrderController::class, 'approve'])->name('admin.purchase-orders.approve');
+    Route::post('/purchase-orders/{purchaseOrder}/receive', [PurchaseOrderController::class, 'receive'])->middleware('throttle:purchases')->name('admin.purchase-orders.receive');
+    Route::post('/purchase-orders/{purchaseOrder}/cancel', [PurchaseOrderController::class, 'cancel'])->name('admin.purchase-orders.cancel');
+
+    Route::get('/approvals', [ApprovalController::class, 'index'])->name('admin.approvals.index');
+    Route::post('/approvals/{approval}/approve', [ApprovalController::class, 'approve'])->name('admin.approvals.approve');
+    Route::post('/approvals/{approval}/reject', [ApprovalController::class, 'reject'])->name('admin.approvals.reject');
 
     Route::get('/suppliers', [SupplierController::class, 'index'])->name('admin.suppliers.index');
     Route::post('/suppliers', [SupplierController::class, 'store'])->name('admin.suppliers.store');

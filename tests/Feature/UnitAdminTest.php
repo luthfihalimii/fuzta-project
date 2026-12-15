@@ -9,7 +9,9 @@ use App\Modules\Inventory\Models\Ingredient;
 use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Inventory\Models\Unit;
 use App\Modules\Inventory\Models\UnitConversion;
+use App\Modules\Purchasing\Models\Supplier;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
 
@@ -280,6 +282,37 @@ class UnitAdminTest extends TestCase
             ->assertSessionHasErrors('unit');
 
         $this->assertDatabaseHas('units', ['id' => $unit->id]);
+    }
+
+    public function test_unit_used_by_a_purchase_order_cannot_be_deleted_after_its_conversion_is_removed(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $branch = Branch::factory()->create();
+        $supplier = Supplier::factory()->create();
+        $ingredient = Ingredient::factory()->create();
+        $box = Unit::factory()->create();
+        $conversion = UnitConversion::factory()->create([
+            'from_unit_id' => $box->id,
+            'to_unit_id' => $ingredient->base_unit_id,
+            'from_quantity' => 1,
+            'to_quantity' => 10,
+        ]);
+
+        $this->actingAs($owner)->post('/admin/purchase-orders', [
+            'branch_id' => $branch->id,
+            'supplier_id' => $supplier->id,
+            'idempotency_key' => (string) Str::uuid(),
+            'items' => [[
+                'ingredient_id' => $ingredient->id,
+                'unit_id' => $box->id,
+                'quantity' => 1,
+                'unit_price' => 1000,
+            ]],
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->delete("/admin/stock/unit-conversions/{$conversion->id}")->assertSessionHasNoErrors();
+        $this->delete("/admin/stock/units/{$box->id}")->assertSessionHasErrors('unit');
+        $this->assertDatabaseHas('units', ['id' => $box->id]);
     }
 
     public function test_owner_can_delete_clean_unit(): void

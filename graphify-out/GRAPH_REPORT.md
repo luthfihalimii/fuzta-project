@@ -1,59 +1,59 @@
-# Graph Report - pizza-fruzta (2026-12-15)
+# Graph Report - p1-stage3 (2026-12-15)
 
 ## Corpus Check
 
-- 644 files · ~245,508 words
+- 670 files · ~254,906 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 29 file(s) not represented in the graph (top: (none) 21, .example 2, .xml 2)
 
 ## Summary
 
-- 5157 nodes · 10902 edges · 333 communities (190 shown, 143 thin omitted)
-- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 715 edges (avg confidence: 0.93)
+- 5384 nodes · 11580 edges · 309 communities (180 shown, 129 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 742 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
 
-- Built from commit: `55bc0792`
+- Built from commit: `13bf0301`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 
-- Illuminate\Database\Eloquent\Relations\BelongsTo
-- Badge.vue
-- TestCase
-- Inventory Actions & Stock Ledger
-- Illuminate\Http\Request
-- Supplier
+- Illuminate\Database\Eloquent\Model
+- @inertiajs/vue3
+- Illuminate\Foundation\Testing\RefreshDatabase
+- Ingredient
+- PurchaseActionTest.php
+- Purchase.php
 - POS Cart UI
 - Illuminate\Database\Eloquent\Factories\Factory
-- Pricing & Catalog Data
-- CashierShiftFactory.php
-- ExpireUnpaidOrders.php
+- Inertia\Testing\AssertableInertia
+- PurchaseOrder
+- ShiftReportQuery.php
 - Branch Presenter & Stock Movement API
-- API Client & Realtime
-- Unit
+- kitchen/Index.vue
+- RecipeController.php
 - api.php
 - Shift Dialog UI
 - Order TypeScript Types
-- Carbon\CarbonImmutable
-- CalculateShiftTotals
+- CustomerTokenPruneTest
+- WriteAuditLog
 - Money & Receipt UI
-- Order Management Requests
-- OrderStatusChanged
+- KitchenController.php
+- Button.vue
 - CI Test Workflow
-- Purchase
-- web.php
+- User.php
+- Controller
 - Stock Receive UI
 - Transfers UI
-- WriteAuditLog
-- ref_vue
+- CategoryController.php
+- IngredientMarginQuery.php
 - Stock Transfer Tests
 - Illuminate\Foundation\Http\FormRequest
 - Illuminate\Database\Schema\Blueprint
-- Order Pricing & Checkout Core
-- Role
+- DokuPaymentTest
+- ProductImageTest.php
 - Recipes UI
 - Kontrak API Customer — Pizza Fruzta
 - Units Admin UI
@@ -63,37 +63,36 @@
 - ProductCard.vue
 - TypeScript Config
 - VoidOrder
-- CashMovement
-- CreateOrder
+- Illuminate\Validation\ValidationException
+- CreateCustomerOrder
 - Product Edit UI
 - Order Creation Tests
 - Purchase HTTP Tests
 - productService.ts
 - OrderController.php
-- Movements.vue
+- ProductController
 - Stock Report UI
 - CheckoutView.vue
 - Unit Admin Tests
 - Pizza Fruzta: First Release Design (In-Branch Operations)
 - DESIGN.md — Pizza Fruzta
-- ProfileView.vue
+- Header.vue
 - Build Toolchain Deps
 - Catalog Tests
 - Stock Ledger Tests
 - Composer Scripts
 - PaymentSheet.vue
-- Auth TypeScript Types
+- Illuminate\Http\Request
 - Payment Tests
 - Stock Count Requests
-- ResetPasswordRequest
+- bootstrap/app.php
 - Illuminate\Support\Facades\Schema
 - 2026_10_26_000010_create_product_branch_availability_table.php
 - orderService.ts
 - Order Status & Consumption Actions
-- Order.php
+- PosShiftController.php
 - OrdersView.vue
 - Dependabot Config
-- Test Base Setup
 - RegisterView.vue
 - OrderStatusView.vue
 - Composer Manifest
@@ -103,36 +102,36 @@
 - Dev Composer Deps
 - Vite Plugin Config
 - Vite Build Scripts
-- BranchController.php
+- Illuminate\Http\RedirectResponse
 - Close Shift Tests
 - Open Shift Tests
 - Recipe Admin Tests
-- Void & Cancel Order Tests
-- BiteshipDeliveryTest.php
+- Payment
+- Illuminate\Support\Str
 - Web Dev Deps
 - Purchase Page Access Tests
 - Security Tests
 - User Model & Factory
-- Auth Redirect Tests
+- Modifier
 - Report Access Tests
 - ResolveOrderRequirements
 - User
 - Composer Plugins
 - Runtime Composer Deps
 - AddressesView.vue
-- Ingredients.vue
-- Inventory Reconcile Tests
-- Task 4: Pembayaran DOKU (invoice, webhook, expiry, guard)
-- CreateOrder
-- PaymentStatus
+- Button.vue
+- ProductController.php
+- Illuminate\Validation\Rule
+- CashMovement
+- DailySalesQuery.php
 - OrderChannel
-- Users Migration
+- authService.ts
 - CSS Utilities
 - AGENTS.md — Pizza Fruzta
-- DokuPaymentTest
+- Order
 - CustomerCheckoutTest
-- Audit API Backend Pizza Fruzta — untuk Persiapan Integrasi Frontend
-- Controller
+- CatalogProductController.php
+- Illuminate\Http\JsonResponse
 - Composer Autoload Map
 - Cache Migration
 - analyze
@@ -148,87 +147,86 @@
 - Customer
 - Order Sequences Migration
 - FcmClient
-- Button.vue
-- Order Item Modifiers Migration
+- CustomerOrderHistoryTest.php
+- CustomerPayload
 - KitchenTest
 - Payments Migration
 - Units Migration
 - Ingredients Migration
-- Stock Movements Migration
+- StoreModifierGroupRequest
 - Stock Counts Migration
 - Recipes Migration
 - Cashier Shifts Migration
 - Recipe Items Migration
-- Cash Movements Migration
+- ApiFoundationTest
 - Unit Conversions Migration
 - Stock Transfers Migration
 - Suppliers Migration
 - Purchases Migration
-- Purchase Items Migration
+- 2026_10_28_000004_add_shift_id_to_orders_and_payments.php
 - helpers.ts
 - Composer Extra Config
 - Workspace Config
 - Backup Script
-- PurchaseActionTest
+- 2026_10_28_000009_make_transfer_reason_columns_text.php
 - iOS Touch Icon
 - Favicon Brand Mark
 - Robots Exclude Rule
 - PhoneNumber
 - BiteshipClient
 - EntirePlugin
-- Product
-- InventoryReconcile.php
+- TestCase.php
+- ChannelAuthorizationTest
 - branches/Index.vue
 - deploy.yml
 - ProductImageTest
 - CustomerAddressTest
 - CustomerPasswordResetTest
 - CustomerAccountCheckoutTest
-- Illuminate\Console\Command
+- StockReportQuery.php
 - compilerOptions
 - bug_report.yml
 - feature_request.yml
 - Keputusan Pembangun (tulis sebagai my call; boleh diobjeksi sebelum plan)
-- OpeningHours
+- .isOpen
 - StockTransfer
 -   8. Halaman / Views
 - Header.vue
-- ModifierGroupController.php
+- ModifierGroup
 - OperationalAlertTest
 - ShiftReportTest
-- CustomerOrderData
-- StockTransferController.php
-- TransitionOrderStatus
+- Desain: Laporan Penjualan per Channel
+- 2026_11_07_000002_add_email_to_customers_table.php
+- InventoryReconcileTest
 - Penjelasan Lengkap Website Fuzta Pizza
 - CatalogApiTest
 - CustomerDeviceTest
 - Review Focus
 - PRD — Fuzta Pizza (Aplikasi Customer)
 - Flowchart — Fuzta Pizza
-- DeviceController
+- DeviceController.php
 - BranchTest
-- CustomerFoundationTest
+- CustomerFoundationTest.php
 - ShiftWindowTest
-- AppServiceProvider
 - Pizza Fruzta — Digital Ordering & Multi-Branch Operations Platform
 -   7. Functional Requirements
-- UpdateCustomerProfileRequest
-- ApiFoundationTest
--   11. Layanan API (Services)
+- 2026_12_13_000002_add_doku_request_to_orders.php
+- AutoCloseShiftTest
+- ReconcileShiftTest
 -   13. Alur Bisnis Utama
 - SocialCta.vue
 - CustomerProfileTest
-- PaymentSheet.vue
+- 2026_10_26_000001_create_branches_table.php
 - Deployment
-- 0001_01_01_000002_create_jobs_table.php
+- 2026_10_26_000003_create_audit_logs_table.php
 -   15. Desain dan Sistem Visual
 - Perubahan alur pemesanan (penyederhanaan UI/UX)
 - contact_links
 - pull_request_template.md
-- CustomerTokenPruneTest
+- 2026_10_26_000020_create_stock_balances_table.php
 - Pizza Fruzta
-- StaffController.php
-- OrderItemModifier
+- 2026_10_28_000008_create_stock_transfer_items_table.php
+- OrderItem
 - Panduan Kontribusi
 - shifts/Index.vue
 - 2026_10_31_000001_add_image_to_products_table.php
@@ -236,9 +234,9 @@
 - 2026_11_01_000002_add_provider_fields_to_payments.php
 - 2026_11_01_000003_add_weight_to_products.php
 - 2026_11_01_000008_add_customer_id_to_orders_table.php
-- CreateDokuPayment.php
+- 2026_11_01_000007_create_customer_addresses_table.php
 - 2026_12_13_000001_add_request_fingerprint_to_orders.php
-- Desain: Dapur & POS Realtime (Laravel Reverb)
+- TransitionOrderStatus
 - 2026_12_13_000005_add_shipment_claim_to_orders.php
 - OrderFactory
 -   14. Aturan Validasi dan Bisnis
@@ -252,7 +250,7 @@
 - Spesifikasi: Resep & Konsumsi Stok Sesuai Pesanan
 - 2026_11_01_000005_create_customers_table.php
 - 2026_11_01_000006_create_customer_tokens_table.php
-- Desain: Pembelian & Supplier
+- Supplier
 - 2026_11_07_000001_create_customer_devices_table.php
 - 2026_11_07_000003_create_customer_password_reset_codes_table.php
 - 2026_12_13_000003_create_refunds_table.php
@@ -260,137 +258,114 @@
 -   18. Build, Deployment, dan Troubleshooting
 -   7. Routing dan Guard
 - Testimonials.vue
-- BroadcastOrderEventsTest
+- OrderStatusChanged
 - PromoGrid.vue
 - WhyFuzta.vue
-- SaveBranchScheduleRequest
+- SupplierHttpTest
 - PaymentStatus
-- OpenShiftRequest
+- UpdateModifierGroupRequest
 - Sales.vue
 - Receipt printing — operations checklist
-- MarkOrderPaid
-- Design: Transfer Antar-Cabang (Stock Transfer)
+- Pizza Fruzta In-Branch Operations Implementation Plan
+- ModifierFactory.php
 - Desain: Jam Operasional Cabang
 - StaffAccessTest
 - Fuzta Pizza (Vue 3 + TypeScript + Tailwind + Vue Router + Pinia)
 -   11. Data Model — Initial Entities
 -   4. Users and Roles
-- Payment
-- AddressController
+- ModifierGroupFactory
+- OrderItemFactory.php
 - 2026_12_13_000004_create_stock_reservations.php
 - Backup and restore
 -   13. Acceptance Criteria
 -   6. Product Surfaces
 -   9. Non-Functional Requirements
-- QuoteCustomerOrderRequest
-- SettleDokuPayment.php
+- ProductFactory.php
+- ProductVariantFactory.php
 - 2026_10_31_000002_add_opening_hours_to_branches_table.php
 - 2026_11_01_000004_add_delivery_area_to_branches.php
 -   4. Branch isolation and audit
-- ReportController.php
+- Sales by Channel Implementation Plan
 -   12. UX and Design Direction
 -   15. Dependencies and Open Questions
 - CashierShift
-- 2026_10_26_000004_create_categories_table.php
+- RecipeItemFactory.php
 - 2026_10_26_000005_create_products_table.php
-- 2026_10_26_000006_create_product_variants_table.php
+- UnitConversionFactory.php
 - 2026_10_26_000012_create_orders_table.php
 - 2026_12_15_000001_create_branch_schedules_table.php
 -   10. Technical Architecture
 -   5. Scope
 -   1. Product Overview
 - ShiftReportQuery
-- UnitConversionController.php
-- Desain: Customer API (Katalog + Checkout + DOKU + Biteship)
-- loadOrders
-- RecordRefund.php
-- StoreCustomerOrderRequest
-- Review Focus
-- Desain: Akun Customer (Login, Riwayat Order, Alamat Tersimpan)
-- D. Detail endpoint yang relevan untuk frontend
-- ReceiveStockTransfer
-- Task 4: UI dapur — bunyi, timer, chip terlambat, mute, reconnect
-- Usulan perubahan (BELUM dilaksanakan)
-- ForgotPasswordRequest
-- StockReportQuery.php
-- AutoCloseShiftTest
-- StoreCustomerDeviceRequest
+- PosController.php
+- StockBalanceFactory
 - F. Autentikasi
-- I. File yang dibaca & yang tidak bisa diakses
-- ReconcileShiftRequest
-- B. Cara menjalankan lokal
+- AppServiceProvider
+- Audit API Backend Pizza Fruzta — untuk Persiapan Integrasi Frontend
 -   10. State Management (Pinia)
-- RecordStockWasteRequest
-- StorePurchaseRequest
-- StoreRecipeRequest
-- StoreStockMovementRequest
-- StoreSupplierRequest
-- StoreUnitConversionRequest
-- UpdateCategoryRequest
-- StoreOrderRequest
-- UpdateOrderStatusRequest
 
 ## God Nodes (most connected - your core abstractions)
 
-1. `User` - 161 edges
-2. `Order` - 148 edges
-3. `TestCase` - 147 edges
-4. `Branch` - 133 edges
-5. `WriteAuditLog` - 108 edges
-6. `CashierShift` - 84 edges
-7. `OrderStatus` - 66 edges
-8. `Ingredient` - 63 edges
-9. `Product` - 62 edges
-10. `Controller` - 60 edges
+1. `Order` - 149 edges
+2. `User` - 148 edges
+3. `TestCase` - 139 edges
+4. `Branch` - 119 edges
+5. `WriteAuditLog` - 99 edges
+6. `CashierShift` - 83 edges
+7. `OrderStatus` - 63 edges
+8. `Product` - 59 edges
+9. `Customer` - 58 edges
+10. `OrderStatusChanged` - 56 edges
 
 ## Surprising Connections (you probably didn't know these)
 
-- `Buat Pesanan` --references--> `CreateOrder` [INFERRED]
-  docs/superpowers/specs/2026-10-28-shift-kasir-design.md → app/Modules/Ordering/Actions/CreateOrder.php
+- `Keputusan owner (2026-10-31)` --references--> `OrderChannel` [INFERRED]
+  docs/superpowers/specs/2026-10-31-sales-by-channel-design.md → app/Modules/Ordering/Enums/OrderChannel.php
 - `Task 2: Register, login, logout, token, prune` --references--> `AuthController` [INFERRED]
   docs/superpowers/plans/2026-11-01-customer-accounts.md → app/Modules/Customers/Http/Controllers/Api/AuthController.php
 - `Global Constraints` --references--> `Customer` [INFERRED]
   docs/superpowers/plans/2026-11-01-customer-accounts.md → app/Modules/Customers/Models/Customer.php
-- `Keputusan builder (setelah builder check)` --references--> `Customer` [INFERRED]
-  docs/superpowers/specs/2026-11-01-customer-accounts-design.md → app/Modules/Customers/Models/Customer.php
-- `Global Constraints` --references--> `BranchPolicy` [INFERRED]
-  docs/superpowers/plans/2026-10-31-branch-opening-hours.md → app/Policies/BranchPolicy.php
+- `Task 6: Lookup customer, docs API, .env/README, gate` --references--> `CustomerOrderPayload` [INFERRED]
+  docs/superpowers/plans/2026-11-01-customer-api.md → app/Modules/Ordering/Support/CustomerOrderPayload.php
+- `Audit` --references--> `WriteAuditLog` [INFERRED]
+  docs/superpowers/specs/2026-10-28-shift-kasir-design.md → app/Modules/Identity/Actions/WriteAuditLog.php
 
 ## Import Cycles
 
 - None detected.
 
-## Communities (333 total, 143 thin omitted)
+## Communities (309 total, 129 thin omitted)
 
-### Community 0 - "Illuminate\Database\Eloquent\Relations\BelongsTo"
+### Community 0 - "Illuminate\Database\Eloquent\Model"
 
-Cohesion: 0.06
-Nodes (7): {closure#3}(), {closure#2}(), StockCountItem, StockTransferItem, OrderStatusEvent, PaymentEvent, {closure#1}()
+Cohesion: 0.07
+Nodes (12): CustomerDevice, CustomerPasswordResetCode, {closure#3}(), {closure#1}(), StockCount, StockCountItem, StockReservation, OrderStatusEvent (+4 more)
 
-### Community 1 - "Badge.vue"
-
-Cohesion: 0.05
-Nodes (30): Tone, tones, model, AuditRow, PaginatedLogs, CategoryRow, editingId, form (+22 more)
-
-### Community 2 - "TestCase"
+### Community 1 - "@inertiajs/vue3"
 
 Cohesion: 0.03
-Nodes (22): CustomerToken, Order, AuditLogTest, AuditViewTest, CashMovementTest, CustomerOrderHistoryTest, CustomerOrderLookupTest, ExampleTest (+14 more)
+Nodes (58): Tone, tones, activeHref, drawer, NavGroup, navGroups, NavItem, page (+50 more)
 
-### Community 3 - "Inventory Actions & Stock Ledger"
+### Community 2 - "Illuminate\Foundation\Testing\RefreshDatabase"
 
-Cohesion: 0.04
-Nodes (36): {closure#1}(), {closure#1}(), CreateIngredient, {closure#1}(), RecordStockMovement, {closure#1}(), {closure#1}(), StockMovementType (+28 more)
+Cohesion: 0.03
+Nodes (21): Branch, CustomerToken, ProductSalesQuery, AuditLogTest, AuditViewTest, AuthTest, CashMovementTest, CustomerOrderLookupTest (+13 more)
 
-### Community 4 - "Illuminate\Http\Request"
+### Community 3 - "Ingredient"
 
-Cohesion: 0.09
-Nodes (20): AuthenticateCustomer, EnsureRole, EnsureUserIsActive, HandleInertiaRequests, SecurityHeaders, {closure#1}(), {closure#10}(), {closure#2}() (+12 more)
+Cohesion: 0.06
+Nodes (27): {closure#1}(), RecordStockMovement, {closure#1}(), StockMovementType, Adjustment, Consumption, ConsumptionReversal, CountCorrection (+19 more)
 
-### Community 5 - "Supplier"
+### Community 4 - "PurchaseActionTest.php"
 
-Cohesion: 0.11
-Nodes (11): {closure#2}(), {closure#1}(), {closure#2}(), SupplierController, PurchaseItem, Supplier, SupplierFactory, Task 1: Skema + model + factory + tes schema (+3 more)
+Cohesion: 0.16
+Nodes (9): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}() (+1 more)
+
+### Community 5 - "Purchase.php"
+
+Cohesion: 0.06
+Nodes (12): Purchase, PurchaseItem, PurchaseFactory, PurchaseItemFactory, Global Constraints, Pembelian & Supplier — Implementation Plan, Review Focus, Task 1: Skema + model + factory + tes schema (+4 more)
 
 ### Community 6 - "POS Cart UI"
 
@@ -399,133 +374,118 @@ Nodes (51): addDraftToCart(), addStandardItem(), branchSelect, cart, cartCount, 
 
 ### Community 7 - "Illuminate\Database\Eloquent\Factories\Factory"
 
-Cohesion: 0.05
-Nodes (16): BranchFactory, CustomerDeviceFactory, CustomerFactory, IngredientFactory, ModifierFactory, ModifierGroupFactory, OrderItemFactory, ProductFactory (+8 more)
+Cohesion: 0.11
+Nodes (8): BranchFactory, CategoryFactory, CustomerAddressFactory, CustomerDeviceFactory, CustomerFactory, RecipeFactory, SupplierFactory, UnitFactory
 
-### Community 8 - "Pricing & Catalog Data"
+### Community 8 - "Inertia\Testing\AssertableInertia"
 
-Cohesion: 0.07
-Nodes (28): Branch, {closure#2}(), {closure#5}(), {closure#7}(), {closure#9}(), Category, CategoryFactory, {closure#1}() (+20 more)
+Cohesion: 0.09
+Nodes (27): {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+19 more)
 
-### Community 9 - "CashierShiftFactory.php"
+### Community 9 - "PurchaseOrder"
 
-Cohesion: 0.12
-Nodes (6): ShiftCloseType, Auto, Manual, CashierShiftFactory, {closure#1}(), {closure#4}()
+Cohesion: 0.09
+Nodes (14): {closure#1}(), {closure#3}(), {closure#4}(), {closure#6}(), ManagePurchaseOrders, PurchaseOrderStatus, Approved, Cancelled (+6 more)
 
-### Community 10 - "ExpireUnpaidOrders.php"
+### Community 10 - "ShiftReportQuery.php"
 
-Cohesion: 0.15
-Nodes (16): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#7}(), {closure#1}(), {closure#10}() (+8 more)
+Cohesion: 0.13
+Nodes (17): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#7}(), {closure#1}(), {closure#1}() (+9 more)
 
 ### Community 11 - "Branch Presenter & Stock Movement API"
 
-Cohesion: 0.12
-Nodes (9): BranchPresenter, {closure#2}(), {closure#5}(), {closure#6}(), StockMovementController, ResolvePosBranch, {closure#4}(), PurchaseController (+1 more)
+Cohesion: 0.18
+Nodes (5): BranchPresenter, StockMovementController, PurchaseController, {closure#1}(), Task 3: Controllers, FormRequest, routes, throttle, tes HTTP
 
-### Community 12 - "API Client & Realtime"
+### Community 12 - "kitchen/Index.vue"
 
-Cohesion: 0.08
-Nodes (22): actionError, activeColumns, branchSelect, columns, error, historyColumns, isOpen, KitchenStatus (+14 more)
+Cohesion: 0.05
+Nodes (52): Task 4: UI dapur — bunyi, timer, chip terlambat, mute, reconnect, statusTone(), amount, emit, error, props, reason, reference (+44 more)
 
-### Community 13 - "Unit"
+### Community 13 - "RecipeController.php"
 
-Cohesion: 0.06
-Nodes (28): {closure#1}(), AuditLog, {closure#8}(), Modifier, ProductVariant, {closure#1}(), {closure#2}(), {closure#3}() (+20 more)
-
-### Community 14 - "api.php"
-
-Cohesion: 0.12
-Nodes (9): CatalogProductController, {closure#5}(), CatalogProductPayload, CustomerOrderController, CustomerOrderPayload, A. Gambaran umum, D.1 Daftar produk — `GET /api/v1/products`, E. Format respons (+1 more)
+Cohesion: 0.11
+Nodes (12): StoreRecipeRequest, UpdateRecipeRequest, {closure#3}(), {closure#4}(), {closure#5}(), {closure#7}(), {closure#8}(), {closure#9}() (+4 more)
 
 ### Community 15 - "Shift Dialog UI"
 
-Cohesion: 0.07
-Nodes (36): Task 10: POS shift UI, close(), counted, deposit, emit, form, panel, props (+28 more)
+Cohesion: 0.10
+Nodes (22): Task 10: POS shift UI, counted, deposit, form, props, shiftError, variance, label (+14 more)
 
 ### Community 16 - "Order TypeScript Types"
 
 Cohesion: 0.04
 Nodes (51): Global Constraints, Jam Operasional Cabang Implementation Plan, Review Focus, Task 2: Presenter + `isOpenNow` + chip POS/dapur + flash lembut, @inertiajs/vue3, form, props, shiftError (+43 more)
 
-### Community 17 - "Carbon\CarbonImmutable"
-
-Cohesion: 0.27
-Nodes (5): OpenShift, ResolveShiftWindow, ShiftWindowData, Task 2: Shift window config and resolver, {closure#1}()
-
-### Community 18 - "CalculateShiftTotals"
+### Community 18 - "WriteAuditLog"
 
 Cohesion: 0.10
-Nodes (13): AutoCloseStaleShifts, AutoCloseShift, CalculateShiftTotals, CloseShift, {closure#1}(), RecordCashMovement, ResolveShiftForClose, CloseShiftRequest (+5 more)
+Nodes (21): AutoCloseStaleShifts, ExpireUnpaidOrders, AuditLogController, WriteAuditLog, MarkOrderPaid, AutoCloseShift, CalculateShiftTotals, CloseShift (+13 more)
 
 ### Community 19 - "Money & Receipt UI"
 
-Cohesion: 0.09
-Nodes (36): Task 10: Receipt payload and printing adapter, vitest@^5.1.2, vitest, formatted, props, emit, formatRupiah(), formatSignedRupiah() (+28 more)
-
-### Community 20 - "Order Management Requests"
-
 Cohesion: 0.08
-Nodes (10): {closure#1}(), {closure#5}(), KitchenController, {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}() (+2 more)
+Nodes (42): Phase 5: Polish, printing, and operations, Task 10: Receipt payload and printing adapter, Task 11: Security hardening, deployment, backups, and documentation, Task 12: End-to-end acceptance run, Task 9: Design tokens, responsive polish, and accessibility, vitest, formatted, props (+34 more)
 
-### Community 21 - "OrderStatusChanged"
+### Community 20 - "KitchenController.php"
 
-Cohesion: 0.14
-Nodes (10): {closure#1}(), {closure#2}(), OrderStatus, Accepted, Cancelled, Completed, Preparing, Queued (+2 more)
+Cohesion: 0.19
+Nodes (3): {closure#5}(), KitchenController, {closure#1}()
+
+### Community 21 - "Button.vue"
+
+Cohesion: 0.05
+Nodes (33): classes, props, Variant, model, form, props, shiftError, branchId (+25 more)
 
 ### Community 22 - "CI Test Workflow"
 
 Cohesion: 0.05
 Nodes (42): env, runs-on, services, steps, APP_ENV, BROADCAST_CONNECTION, DB_CONNECTION, DB_DATABASE (+34 more)
 
-### Community 23 - "Purchase"
-
-Cohesion: 0.11
-Nodes (11): ConvertUnit, {closure#1}(), RecordPurchase, RecordPurchaseData, {closure#1}(), Purchase, Pembelian & Supplier — Implementation Plan, Review Focus (+3 more)
-
-### Community 24 - "web.php"
+### Community 23 - "User.php"
 
 Cohesion: 0.05
-Nodes (12): DashboardController, LoginController, AuditLogController, {closure#1}(), {closure#2}(), IngredientController, {closure#3}(), AdminShiftController (+4 more)
+Nodes (22): {closure#1}(), DecideApproval, {closure#2}(), SubmitApproval, ApprovalController, {closure#1}(), Approval, {closure#1}() (+14 more)
+
+### Community 24 - "Controller"
+
+Cohesion: 0.10
+Nodes (5): LoginController, Controller, RetryShipmentController, RecordRefund, RefundController
 
 ### Community 25 - "Stock Receive UI"
 
 Cohesion: 0.06
-Nodes (31): addRow(), branchId, branchOptions, canSubmit, emptyRow(), errors, filledRows, FormRow (+23 more)
+Nodes (30): addRow(), branchId, branchOptions, canSubmit, earliestDate, emptyRow(), errors, filledRows (+22 more)
 
 ### Community 26 - "Transfers UI"
 
 Cohesion: 0.06
 Nodes (34): activeTransferId, awaitingReceipt, branchOptions, BranchRow, cancelFormFor(), cancelForms, confirmPending(), createCancelForm() (+26 more)
 
-### Community 27 - "WriteAuditLog"
+### Community 27 - "CategoryController.php"
 
-Cohesion: 0.10
-Nodes (9): ExpireUnpaidOrders, CategoryController, {closure#1}(), {closure#2}(), {closure#3}(), RetryShipmentController, WriteAuditLog, UnitConversionController (+1 more)
+Cohesion: 0.19
+Nodes (5): UpdateCategoryRequest, CategoryController, {closure#1}(), {closure#2}(), {closure#3}()
 
-### Community 28 - "ref_vue"
+### Community 28 - "IngredientMarginQuery.php"
 
-Cohesion: 0.05
-Nodes (29): ImportMeta, ImportMetaEnv, *.vue, emit, panel, props, reason, useDialog() (+21 more)
+Cohesion: 0.08
+Nodes (6): SupplierPriceHistoryController, SupplierPriceHistory, {closure#5}(), {closure#6}(), IngredientMarginQuery, ShiftTotalsTest
 
 ### Community 30 - "Illuminate\Foundation\Http\FormRequest"
 
-Cohesion: 0.10
-Nodes (6): LoginRequest, StoreCategoryRequest, StoreIngredientRequest, StoreUnitRequest, UpdateRecipeRequest, UpdateSupplierRequest
+Cohesion: 0.04
+Nodes (16): LoginRequest, QuoteCustomerOrderRequest, RecordStockWasteRequest, StoreCategoryRequest, StoreIngredientRequest, StorePaymentRequest, StorePurchaseRequest, StoreStockMovementRequest (+8 more)
 
 ### Community 31 - "Illuminate\Database\Schema\Blueprint"
 
-Cohesion: 0.08
-Nodes (20): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}() (+12 more)
+Cohesion: 0.07
+Nodes (21): {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#2}() (+13 more)
 
-### Community 32 - "Order Pricing & Checkout Core"
+### Community 33 - "ProductImageTest.php"
 
-Cohesion: 0.12
-Nodes (14): CancelOrder, OrderCreated, OrderPaymentChanged, Task 2: `accepted_at` + 3 event domain + emit di 5 titik, Keputusan builder (biar bisa dicek owner), PosOrder, {closure#1}(), {closure#2}() (+6 more)
-
-### Community 33 - "Role"
-
-Cohesion: 0.08
-Nodes (8): {closure#2}(), Role, Cashier, Kitchen, Owner, {closure#11}(), {closure#1}(), CreateOwnerCommandTest
+Cohesion: 0.19
+Nodes (3): ProcessProductImage, StoreProductImage, Task 2: Pipeline upload — action GD, store/update, validasi
 
 ### Community 34 - "Recipes UI"
 
@@ -535,7 +495,7 @@ Nodes (18): cancelEdit(), deleteForm, deletingRecipe, editingId, form, ingredien
 ### Community 35 - "Kontrak API Customer — Pizza Fruzta"
 
 Cohesion: 0.05
-Nodes (39): 1. `GET /branches`, 2. `GET /products?branch_id={id}`, 3. `GET /delivery/areas?query={teks}`, 4. `POST /checkout/quote`, 5. `POST /orders`, 6. `GET /orders/{token}`, 7. `POST /webhooks/doku` — internal, 8. `POST /webhooks/biteship` — internal (+31 more)
+Nodes (40): 1. `GET /branches`, 2. `GET /products?branch_id={id}`, 3. `GET /delivery/areas?query={teks}`, 4. `POST /checkout/quote`, 5. `POST /orders`, 6. `GET /orders/{token}`, 7. `POST /webhooks/doku` — internal, 8. `POST /webhooks/biteship` — internal (+32 more)
 
 ### Community 36 - "Units Admin UI"
 
@@ -544,8 +504,8 @@ Nodes (19): cancelEditUnit(), confirmDeleteConversion(), conversionExample, conv
 
 ### Community 37 - "Kitchen Orders UI"
 
-Cohesion: 0.06
-Nodes (27): branchSelect, connectRealtime(), isOwner, onRealtime(), orderNumber, page, payingOrder, paymentOpen (+19 more)
+Cohesion: 0.05
+Nodes (34): Global Constraints, Realtime Kitchen + POS (Laravel Reverb) — Implementation Plan, Review Focus, Task 1: Reverb install, env dev-stable, docs, Task 3: Otorisasi channel per-cabang, Task 5: UI POS auto-refresh + catatan PRD + gerbang akhir, realtimeEcho(), branchSelect (+26 more)
 
 ### Community 38 - "Shift Kasir Design"
 
@@ -560,7 +520,7 @@ Nodes (6): DatabaseSeeder, PilotDemoSeeder, SupplierSeeder, UnitSeeder, Task 6: 
 ### Community 40 - "ProductCard.vue"
 
 Cohesion: 0.05
-Nodes (44): cart, added, cart, flashAdded(), fromPrice, handleAdd(), handleConfirm(), hasModifiers (+36 more)
+Nodes (46): cart, added, cart, flashAdded(), fromPrice, handleAdd(), handleConfirm(), hasModifiers (+38 more)
 
 ### Community 41 - "TypeScript Config"
 
@@ -569,18 +529,18 @@ Nodes (20): compilerOptions, allowJs, esModuleInterop, forceConsistentCasingInFi
 
 ### Community 42 - "VoidOrder"
 
-Cohesion: 0.25
-Nodes (6): ReverseOrderConsumption, VoidOrder, Catatan penutup (bukan task), Global Constraints, Recipe Inventory Implementation Plan, Alur kejadian (invariant ledger)
+Cohesion: 0.11
+Nodes (15): ReverseOrderConsumption, VoidOrder, Phase 3: Payments, POS, and kitchen, Task 5: Payment confirmation, cancel, void, and POS screen, Task 6: Kitchen display with polling and status history, Catatan penutup (bukan task), Global Constraints, Recipe Inventory Implementation Plan (+7 more)
 
-### Community 43 - "CashMovement"
+### Community 43 - "Illuminate\Validation\ValidationException"
 
-Cohesion: 0.13
-Nodes (7): {closure#1}(), CashMovementDirection, In, Out, RecordCashMovementRequest, CashMovement, CashMovementFactory
+Cohesion: 0.05
+Nodes (17): {closure#2}(), OpeningHours, {closure#2}(), {closure#3}(), PreviewReorder, {closure#1}(), {closure#2}(), {closure#1}() (+9 more)
 
-### Community 44 - "CreateOrder"
+### Community 44 - "CreateCustomerOrder"
 
-Cohesion: 0.24
-Nodes (9): PriceOrderItems, CreateCustomerOrder, CreateOrder, GenerateOrderNumber, CheckoutController, Task 3: Quote ongkir + create order customer, Alur checkout, Keputusan builder (boleh dikoreksi owner) (+1 more)
+Cohesion: 0.09
+Nodes (21): StoreCustomerOrderRequest, PriceOrderItems, QuoteDelivery, CreateCustomerOrder, GenerateOrderNumber, CustomerOrderData, CheckoutController, Customer API (Katalog + Checkout + DOKU + Biteship) Implementation Plan (+13 more)
 
 ### Community 45 - "Product Edit UI"
 
@@ -589,18 +549,18 @@ Nodes (17): Task 3: Permukaan URL + UI + dokumen, availabilityByBranch, BranchAv
 
 ### Community 48 - "productService.ts"
 
-Cohesion: 0.06
-Nodes (38): branch, error, loading, products, branch, cart, collapsed, editing (+30 more)
+Cohesion: 0.05
+Nodes (40): ImportMeta, ImportMetaEnv, *.vue, branch, error, loading, products, branch (+32 more)
 
 ### Community 49 - "OrderController.php"
 
-Cohesion: 0.11
-Nodes (6): OrderReasonRequest, StorePaymentRequest, VoidOrderRequest, OrderController, OrderPayload, PaymentController
+Cohesion: 0.12
+Nodes (5): OrderReasonRequest, VoidOrderRequest, OrderController, OrderPayload, PaymentController
 
-### Community 50 - "Movements.vue"
+### Community 50 - "ProductController"
 
-Cohesion: 0.11
-Nodes (12): model, SelectOption, branchSelect, form, historyIngredient, IngredientOption, ingredientOptions, MovementRow (+4 more)
+Cohesion: 0.15
+Nodes (8): {closure#3}(), {closure#4}(), ProductController, Product, {closure#1}(), Phase 2: Catalog and ordering, Task 3: Catalog schema and admin, CustomerCheckoutConcurrencyTest
 
 ### Community 51 - "Stock Report UI"
 
@@ -622,15 +582,15 @@ Nodes (25): 10. Server rules, 11. Architecture, 12. Screens, 13. Design directio
 Cohesion: 0.08
 Nodes (24): 10. Motion, 12. Open design questions (ask, do not assume), 13. Review checklist (before merging UI changes), 1. Design intent, 2. Design principles, 3. Brand tokens (green confirmed; yellow/orange provisional), 4. Customer surfaces (website and Flutter app), 5. POS (browser, phone, tablet and desktop) (+16 more)
 
-### Community 56 - "ProfileView.vue"
+### Community 56 - "Header.vue"
 
-Cohesion: 0.05
-Nodes (35): 11. Implementation guidance, dependencies, pinia@^2.2.6, vue@^3.5.13, vue-router@^4.4.5, vue, toastStore, steps (+27 more)
+Cohesion: 0.08
+Nodes (22): steps, app, auth, pinia, router, vue-router, RouteMeta, loadSession() (+14 more)
 
 ### Community 57 - "Build Toolchain Deps"
 
-Cohesion: 0.22
-Nodes (9): optionalDependencies, @laravel/multiplex@^0.4.5, lightningcss-linux-x64-gnu@^1.33.0, @rollup/rollup-linux-x64-gnu@4.9.5, @tailwindcss/oxide-linux-x64-gnu@^4.3.5, @laravel/multiplex, lightningcss-linux-x64-gnu, @rollup/rollup-linux-x64-gnu (+1 more)
+Cohesion: 0.17
+Nodes (14): optionalDependencies, @laravel/multiplex@^0.4.5, lightningcss-linux-x64-gnu@^1.33.0, @rollup/rollup-linux-x64-gnu@4.9.5, @tailwindcss/oxide-linux-x64-gnu@^4.3.5, overrides, vite, private (+6 more)
 
 ### Community 60 - "Composer Scripts"
 
@@ -639,18 +599,23 @@ Nodes (14): scripts, analyse, ci:check, dev, lint, lint:check, post-autoload-dum
 
 ### Community 61 - "PaymentSheet.vue"
 
-Cohesion: 0.16
-Nodes (15): amount, emit, error, props, reason, reference, refundedAt, saving (+7 more)
+Cohesion: 0.05
+Nodes (34): emit, panel, props, reason, cashAmount, cashReceived, change, close() (+26 more)
 
-### Community 62 - "Auth TypeScript Types"
+### Community 62 - "Illuminate\Http\Request"
 
-Cohesion: 0.15
-Nodes (11): Auth, Role, User, @inertiajs/core, InertiaConfig, vite/client, ImportMeta, ImportMetaEnv (+3 more)
+Cohesion: 0.12
+Nodes (15): HandleInertiaRequests, ReportController, {closure#1}(), {closure#10}(), {closure#11}(), {closure#2}(), {closure#3}(), {closure#4}() (+7 more)
 
 ### Community 64 - "Stock Count Requests"
 
-Cohesion: 0.18
-Nodes (4): SubmitStockCountRequest, SubmitStockCount, {closure#4}(), StockCountController
+Cohesion: 0.19
+Nodes (5): SubmitStockCountRequest, SubmitStockCount, {closure#4}(), StockCountController, ResolvePosBranch
+
+### Community 65 - "bootstrap/app.php"
+
+Cohesion: 0.15
+Nodes (7): AuthenticateCustomer, EnsureRole, EnsureUserIsActive, SecurityHeaders, {closure#1}(), {closure#2}(), {closure#3}()
 
 ### Community 66 - "Illuminate\Support\Facades\Schema"
 
@@ -659,13 +624,18 @@ Nodes (5): {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#
 
 ### Community 68 - "orderService.ts"
 
-Cohesion: 0.10
-Nodes (29): UseDeliveryQuoteOptions, deliveryService, sleep(), orderService, QuotePayload, ReorderPreview, CartItem, ApiArea (+21 more)
+Cohesion: 0.09
+Nodes (32): U5. `src/types/order.ts`, api, UseDeliveryQuoteOptions, deliveryService, sleep(), orderService, QuotePayload, ReorderPreview (+24 more)
 
-### Community 70 - "Order.php"
+### Community 69 - "Order Status & Consumption Actions"
 
-Cohesion: 0.18
-Nodes (4): {closure#1}(), {closure#2}(), {closure#1}(), OrderRequestLock
+Cohesion: 0.12
+Nodes (11): {closure#1}(), {closure#2}(), OrderStatus, Accepted, Cancelled, Completed, Preparing, Queued (+3 more)
+
+### Community 70 - "PosShiftController.php"
+
+Cohesion: 0.11
+Nodes (7): OpenShift, ResolveShiftForClose, PosShiftController, CloseShiftRequest, OpenShiftRequest, ReconcileShiftRequest, Task 8: Manual close shift
 
 ### Community 71 - "OrdersView.vue"
 
@@ -679,8 +649,8 @@ Nodes (11): default-days, patterns, github-actions, interval, updates, cooldown,
 
 ### Community 74 - "RegisterView.vue"
 
-Cohesion: 0.06
-Nodes (46): U3. `src/types/auth.ts`, authService, mapCustomer(), mapSession(), mockSession(), loadSession(), useAuthStore, ApiAuthResponse (+38 more)
+Cohesion: 0.07
+Nodes (35): mockSession(), formatPhone(), isValidPhone(), normalizePhone(), localErrors, errors, auth, fieldErrors (+27 more)
 
 ### Community 75 - "OrderStatusView.vue"
 
@@ -695,7 +665,7 @@ Nodes (10): autoload-dev, psr-4, description, keywords, license, minimum-stabili
 ### Community 77 - "dependencies"
 
 Cohesion: 0.11
-Nodes (23): dependencies, concurrently@^10.0.7, @inertiajs/vue3@^3.11.0, laravel-echo@^2.6.3, pusher-js@^8.6.0, tailwindcss@^4.3.5, typescript@^5.9.3, vite@npm:@voidzero-dev/vite-plus-core@1.4.0 (+15 more)
+Nodes (18): dependencies, concurrently@^10.0.7, @inertiajs/vue3@^3.11.0, laravel-echo@^2.6.3, pusher-js@^8.6.0, tailwindcss@^4.3.5, typescript@^5.9.3, vite@npm:@voidzero-dev/vite-plus-core@1.4.0 (+10 more)
 
 ### Community 80 - "Dev Composer Deps"
 
@@ -712,30 +682,40 @@ Nodes (6): @inertiajs/vite@^3.11.0, laravel-vite-plugin@^3.2.1, @tailwindcss/vit
 Cohesion: 0.18
 Nodes (11): scripts, build, build:ssr, check, check:fix, dev, lint, test:e2e (+3 more)
 
-### Community 83 - "BranchController.php"
+### Community 83 - "Illuminate\Http\RedirectResponse"
 
-Cohesion: 0.09
-Nodes (11): BranchApiController, {closure#2}(), BranchController, {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}() (+3 more)
+Cohesion: 0.15
+Nodes (9): BranchController, {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), BranchSchedule (+1 more)
 
-### Community 88 - "BiteshipDeliveryTest.php"
+### Community 87 - "Payment"
 
-Cohesion: 0.07
-Nodes (18): {closure#1}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#2}(), {closure#2}(), DeliveryAreaApiTest (+10 more)
+Cohesion: 0.08
+Nodes (7): {closure#1}(), PaymentMethod, Cash, DokuQris, QrisStatic, Payment, VoidOrderTest
+
+### Community 88 - "Illuminate\Support\Str"
+
+Cohesion: 0.10
+Nodes (17): {closure#1}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#2}(), {closure#2}(), DeliveryAreaApiTest (+9 more)
 
 ### Community 89 - "Web Dev Deps"
 
-Cohesion: 0.20
-Nodes (10): devDependencies, @laravel/vite-plugin-wayfinder@^0.1.11, @playwright/test@^1.65.1, @types/node@^22.20.7, vite-plus@1.4.0, vue-tsc@^3.3.14, @types/node, vue-tsc (+2 more)
+Cohesion: 0.18
+Nodes (11): devDependencies, @laravel/vite-plugin-wayfinder@^0.1.11, @playwright/test@^1.65.1, @types/node@^22.20.7, vite-plus@1.4.0, vitest@^5.1.2, vue-tsc@^3.3.14, @types/node (+3 more)
+
+### Community 94 - "Modifier"
+
+Cohesion: 0.07
+Nodes (15): {closure#4}(), {closure#5}(), Modifier, {closure#3}(), {closure#1}(), ConvertUnit, RecipeItem, Unit (+7 more)
 
 ### Community 96 - "ResolveOrderRequirements"
 
-Cohesion: 0.20
-Nodes (4): PreviewReorder, ReserveOrderIngredients, ResolveOrderRequirements, RecipeRequirementTest
+Cohesion: 0.14
+Nodes (7): ConsumeOrderIngredients, ReserveOrderIngredients, ResolveOrderRequirements, Execution notes, Global Constraints, Transfer Antar-Cabang Implementation Plan, RecipeRequirementTest
 
 ### Community 97 - "User"
 
-Cohesion: 0.10
-Nodes (9): {closure#1}(), User, CashierShiftPolicy, BranchPolicy, OrderPolicy, UserPolicy, Task 2: Identity, branches, roles, audit, and base UI, {closure#1}() (+1 more)
+Cohesion: 0.07
+Nodes (20): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), StaffController, StoreStaffRequest, UpdateStaffRequest, User (+12 more)
 
 ### Community 98 - "Composer Plugins"
 
@@ -752,35 +732,40 @@ Nodes (8): require, inertiajs/inertia-laravel, laravel/framework, laravel/reverb
 Cohesion: 0.07
 Nodes (38): 12. Tipe Data dan Pemetaan, confirm(), emit, addressService, Address, AddressPayload, ApiAddress, mapAddress() (+30 more)
 
-### Community 101 - "Ingredients.vue"
+### Community 101 - "Button.vue"
 
-Cohesion: 0.10
-Nodes (18): branchId, branchIsActive, branchOptions, BranchRow, filter, filters, form, IngredientRow (+10 more)
+Cohesion: 0.06
+Nodes (24): model, SelectOption, BranchOption, branchOptions, deactivating, editingId, form, formTitle (+16 more)
 
-### Community 103 - "Task 4: Pembayaran DOKU (invoice, webhook, expiry, guard)"
+### Community 102 - "ProductController.php"
 
-Cohesion: 0.23
-Nodes (6): DokuClient, Review Focus, Task 1: Schema, enum, model, field admin, Task 4: Pembayaran DOKU (invoice, webhook, expiry, guard), Task 6: Lookup customer, docs API, .env/README, gate, DokuSignatureTest
+Cohesion: 0.14
+Nodes (11): {closure#2}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}(), {closure#9}(), Category, ProductVariant (+3 more)
 
-### Community 104 - "CreateOrder"
+### Community 103 - "Illuminate\Validation\Rule"
 
-Cohesion: 0.22
-Nodes (6): {closure#2}(), {closure#3}(), {closure#3}(), {closure#4}(), {closure#2}(), {closure#3}()
+Cohesion: 0.06
+Nodes (8): CreateOwner, InventoryReconcile, PruneCustomerTokens, PruneExpiredCustomerTokens, {closure#2}(), Task 5: `inventory:reconcile`, {closure#1}(), CreateOwnerCommandTest
 
-### Community 105 - "PaymentStatus"
+### Community 104 - "CashMovement"
 
-Cohesion: 0.10
-Nodes (9): {closure#1}(), PaymentEventType, LatePaid, Paid, Voided, PaymentMethod, Cash, DokuQris (+1 more)
+Cohesion: 0.15
+Nodes (6): {closure#1}(), CashMovementDirection, In, Out, CashMovement, CashMovementFactory
+
+### Community 105 - "DailySalesQuery.php"
+
+Cohesion: 0.17
+Nodes (4): PaymentEventType, LatePaid, Paid, Voided
 
 ### Community 106 - "OrderChannel"
 
-Cohesion: 0.12
-Nodes (11): CreateOrderData, OrderChannel, Delivery, DineIn, Takeaway, Desain, Desain: Laporan Penjualan per Channel, Keputusan owner (2026-10-31) (+3 more)
+Cohesion: 0.16
+Nodes (6): StoreOrderRequest, CreateOrderData, OrderChannel, Delivery, DineIn, Takeaway
 
-### Community 107 - "Users Migration"
+### Community 107 - "authService.ts"
 
-Cohesion: 0.33
-Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
+Cohesion: 0.29
+Nodes (9): U3. `src/types/auth.ts`, authService, mapCustomer(), mapSession(), ApiAuthResponse, ApiCustomer, AuthSession, AuthUser (+1 more)
 
 ### Community 108 - "CSS Utilities"
 
@@ -792,20 +777,20 @@ Nodes (4): clsx@^2.1.1, tailwind-merge@^3.7.1, clsx, tailwind-merge
 Cohesion: 0.14
 Nodes (13): AGENTS.md — Pizza Fruzta, Architecture rules, Commands, Definition of done, Do NOT decide these yourself — ask, Non-negotiable business rules, Project summary, Repository layout (+5 more)
 
-### Community 110 - "DokuPaymentTest"
+### Community 110 - "Order"
 
-Cohesion: 0.12
-Nodes (3): ChannelAuthorizationTest, {closure#8}(), DokuPaymentTest
+Cohesion: 0.07
+Nodes (17): {closure#1}(), {closure#3}(), {closure#4}(), {closure#1}(), {closure#4}(), Order, {closure#1}(), {closure#2}() (+9 more)
 
-### Community 112 - "Audit API Backend Pizza Fruzta — untuk Persiapan Integrasi Frontend"
+### Community 112 - "CatalogProductController.php"
 
-Cohesion: 0.20
-Nodes (9): 1. Hal yang harus kamu verifikasi sendiri, 2. Pertanyaan untuk tim backend, Audit API Backend Pizza Fruzta — untuk Persiapan Integrasi Frontend, G. CORS, Perbandingan dengan frontend, T2. Produk — `src/types/product.ts`, T3. Auth — `src/types/auth.ts`, T4. Pesanan — `src/types/order.ts` (+1 more)
+Cohesion: 0.11
+Nodes (12): CatalogProductController, {closure#5}(), {closure#1}(), CatalogProductPayload, {closure#9}(), Global Constraints, Photo Produk + Cloudflare R2 Implementation Plan, Review Focus (+4 more)
 
-### Community 113 - "Controller"
+### Community 113 - "Illuminate\Http\JsonResponse"
 
-Cohesion: 0.06
-Nodes (20): Controller, IssueCustomerToken, LoginCustomer, RegisterCustomer, ResetCustomerPassword, RevokeCustomerToken, {closure#1}(), AuthController (+12 more)
+Cohesion: 0.08
+Nodes (10): ForgotPasswordRequest, RegisterCustomerRequest, ResetPasswordRequest, IssueCustomerToken, LoginCustomer, RegisterCustomer, ResetCustomerPassword, RevokeCustomerToken (+2 more)
 
 ### Community 114 - "Composer Autoload Map"
 
@@ -819,42 +804,52 @@ Nodes (29): name, permissions, runs-on, steps, strategy, jobs, analyze, language
 
 ### Community 120 - "BiteshipDeliveryTest"
 
-Cohesion: 0.12
-Nodes (5): CreateShipmentJob, QueueShipmentOnReady, OrderStatusChanged, Task 5: Biteship fulfillment + status delivered, BiteshipDeliveryTest
+Cohesion: 0.10
+Nodes (7): CreateShipmentJob, BiteshipDeliveryTest, {closure#1}(), {closure#10}(), {closure#3}(), {closure#5}(), {closure#9}()
 
 ### Community 122 - "Illuminate\Database\Migrations\Migration"
 
-Cohesion: 0.11
-Nodes (5): {closure#1}(), {closure#2}(), {closure#1}(), {closure#1}(), {closure#1}()
+Cohesion: 0.10
+Nodes (5): {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}()
 
 ### Community 123 - "frontend/package.json"
 
-Cohesion: 0.10
-Nodes (25): devDependencies, autoprefixer@^10.4.20, postcss@^8.4.49, tailwindcss@^3.4.16, @types/node@^24.19.2, typescript@~5.6.3, vite@^5.4.11, @vitejs/plugin-vue@^5.2.1 (+17 more)
+Cohesion: 0.06
+Nodes (36): devDependencies, autoprefixer@^10.4.20, postcss@^8.4.49, tailwindcss@^3.4.16, @types/node@^24.19.2, typescript@~5.6.3, vite@^5.4.11, @vitejs/plugin-vue@^5.2.1 (+28 more)
 
 ### Community 124 - "client.ts"
 
-Cohesion: 0.10
-Nodes (23): 3. Rekomendasi urutan implementasi, T6. Error, U7. _(alasan kuat)_ `src/api/client.ts`, 20. Ringkasan File Penting, 6.1 Lapisan aplikasi, 6.2 Bootstrap aplikasi (`src/main.ts`), 6.3 Kerangka global (`src/App.vue`), 6. Arsitektur Aplikasi (+15 more)
+Cohesion: 0.08
+Nodes (27): T6. Error, U7. _(alasan kuat)_ `src/api/client.ts`, 11.1 `productService`, 11.2 `authService`, 11.3 `orderService`, 11.4 `deliveryService`, 11.5 `addressService`, 11.6 `api/client.ts` (+19 more)
 
 ### Community 127 - "Customer"
 
-Cohesion: 0.06
-Nodes (16): {closure#1}(), CreateCustomerAddress, {closure#1}(), DeleteCustomerAddress, RegisterCustomerDevice, {closure#1}(), {closure#1}(), UpdateCustomerAddress (+8 more)
+Cohesion: 0.08
+Nodes (20): {closure#1}(), CreateCustomerAddress, {closure#1}(), DeleteCustomerAddress, {closure#1}(), UpdateCustomerAddress, AddressController, {closure#1}() (+12 more)
 
 ### Community 129 - "FcmClient"
 
-Cohesion: 0.14
+Cohesion: 0.13
 Nodes (4): SendOrderStatusPush, SendCustomerOrderPush, {closure#1}(), FcmClient
 
-### Community 130 - "Button.vue"
+### Community 131 - "CustomerPayload"
 
-Cohesion: 0.08
-Nodes (16): classes, props, Variant, form, props, shiftError, editingId, errors (+8 more)
+Cohesion: 0.23
+Nodes (3): UpdateCustomerProfileRequest, MeController, CustomerPayload
+
+### Community 136 - "StoreModifierGroupRequest"
+
+Cohesion: 0.28
+Nodes (3): {closure#1}(), StoreModifierGroupRequest, {closure#1}()
+
+### Community 146 - "2026_10_28_000004_add_shift_id_to_orders_and_payments.php"
+
+Cohesion: 0.29
+Nodes (4): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}()
 
 ### Community 147 - "helpers.ts"
 
-Cohesion: 0.19
+Cohesion: 0.18
 Nodes (11): anonymous, globalSetup(), assertCleanPage(), authFile(), login(), openShiftIfNeeded(), Role, unique() (+3 more)
 
 ### Community 149 - "Composer Extra Config"
@@ -862,25 +857,25 @@ Nodes (11): anonymous, globalSetup(), assertCleanPage(), authFile(), login(), op
 Cohesion: 0.67
 Nodes (3): extra, laravel, dont-discover
 
-### Community 152 - "PurchaseActionTest"
+### Community 152 - "2026_10_28_000009_make_transfer_reason_columns_text.php"
 
-Cohesion: 0.16
-Nodes (9): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}() (+1 more)
+Cohesion: 0.29
+Nodes (4): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}()
 
 ### Community 169 - "PhoneNumber"
 
-Cohesion: 0.08
-Nodes (6): LoginCustomerRequest, RegisterCustomerRequest, StoreCustomerAddressRequest, UpdateCustomerAddressRequest, PhoneNumber, 6. Aturan Bisnis
+Cohesion: 0.14
+Nodes (3): StoreCustomerAddressRequest, UpdateCustomerAddressRequest, OrderRequestFingerprint
 
 ### Community 171 - "EntirePlugin"
 
 Cohesion: 0.19
 Nodes (17): EntirePlugin(), announcedKey(), announceTask(), backgroundSessionAborted(), callHook(), callHookSync(), callKey(), drainBackgroundTasks() (+9 more)
 
-### Community 172 - "Product"
+### Community 172 - "TestCase.php"
 
-Cohesion: 0.15
-Nodes (6): {closure#1}(), Product, {closure#1}(), Task 3: Catalog schema and admin, CustomerCheckoutConcurrencyTest, CustomerReorderTest
+Cohesion: 0.09
+Nodes (4): ApprovalConcurrencyTest, ApprovalTest, BranchScheduleTest, CustomerReorderTest
 
 ### Community 174 - "branches/Index.vue"
 
@@ -892,15 +887,10 @@ Nodes (13): BranchRow, deactivating, editingId, form, formTitle, isEditing, page
 Cohesion: 0.11
 Nodes (18): if, runs-on, steps, VPS_HOST, VPS_SSH_KEY, jobs, deploy, name (+10 more)
 
-### Community 176 - "ProductImageTest"
-
-Cohesion: 0.06
-Nodes (12): ProcessProductImage, StoreProductImage, {closure#3}(), {closure#4}(), ProductController, {closure#9}(), Global Constraints, Photo Produk + Cloudflare R2 Implementation Plan (+4 more)
-
-### Community 180 - "Illuminate\Console\Command"
+### Community 180 - "StockReportQuery.php"
 
 Cohesion: 0.08
-Nodes (11): AlertFailedIntegrations, {closure#1}(), {closure#3}(), {closure#4}(), AlertLowStock, CreateOwner, PruneCustomerTokens, PruneExpiredCustomerTokens (+3 more)
+Nodes (7): AlertFailedIntegrations, AlertLowStock, SendPasswordResetCode, SendOperationalAlert, MailketingClient, {closure#6}(), StockReportQuery
 
 ### Community 181 - "compilerOptions"
 
@@ -919,13 +909,18 @@ Nodes (13): description, label, options, body, attributes, id, type, validations
 
 ### Community 184 - "Keputusan Pembangun (tulis sebagai my call; boleh diobjeksi sebelum plan)"
 
-Cohesion: 0.18
-Nodes (10): StockTransferFactory, Execution notes, Global Constraints, Review Focus, Task 1: Schema, models, enums, movement sign rules, Task 4: ReceiveStockTransfer (destination addition, discrepancies), Task 5: CancelStockTransfer + ledger invariants, Task 6: Transfers page, index route, nav links (+2 more)
+Cohesion: 0.11
+Nodes (15): {closure#2}(), StockTransferItem, StockTransferFactory, StockTransferItemFactory, Review Focus, Task 1: Schema, models, enums, movement sign rules, Task 4: ReceiveStockTransfer (destination addition, discrepancies), Task 5: CancelStockTransfer + ledger invariants (+7 more)
+
+### Community 185 - ".isOpen"
+
+Cohesion: 0.33
+Nodes (3): BranchApiController, Task 2: Scaffolding API + katalog + proxy area Biteship, OpeningHoursTest
 
 ### Community 186 - "StockTransfer"
 
-Cohesion: 0.08
-Nodes (13): CancelStockTransfer, {closure#1}(), {closure#1}(), CreateStockTransfer, {closure#1}(), {closure#1}(), TransferStatus, Cancelled (+5 more)
+Cohesion: 0.05
+Nodes (21): CancelStockTransferRequest, DispatchStockTransferRequest, ReceiveStockTransferRequest, StoreStockTransferRequest, CancelStockTransfer, {closure#1}(), {closure#1}(), CreateStockTransfer (+13 more)
 
 ### Community 187 - "8. Halaman / Views"
 
@@ -934,28 +929,18 @@ Nodes (13): 8.10 Login — `LoginView.vue`, 8.11 Register — `RegisterView.vue`
 
 ### Community 188 - "Header.vue"
 
-Cohesion: 0.10
-Nodes (15): cart, cartBarVisible, route, auth, badgeText, cart, cartLabel, nameInitial (+7 more)
+Cohesion: 0.06
+Nodes (29): 11. Implementation guidance, dependencies, pinia@^2.2.6, vue@^3.5.13, vue-router@^4.4.5, vue, cart, cartBarVisible (+21 more)
 
-### Community 189 - "ModifierGroupController.php"
+### Community 189 - "ModifierGroup"
 
-Cohesion: 0.11
-Nodes (12): {closure#1}(), StoreModifierGroupRequest, {closure#1}(), UpdateModifierGroupRequest, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}() (+4 more)
+Cohesion: 0.25
+Nodes (5): {closure#1}(), {closure#2}(), {closure#3}(), ModifierGroupController, ModifierGroup
 
-### Community 192 - "CustomerOrderData"
+### Community 192 - "Desain: Laporan Penjualan per Channel"
 
-Cohesion: 0.22
-Nodes (5): CustomerOrderData, OrderRequestFingerprint, Customer API (Katalog + Checkout + DOKU + Biteship) Implementation Plan, Global Constraints, Self-review (dijalankan penulis plan)
-
-### Community 193 - "StockTransferController.php"
-
-Cohesion: 0.10
-Nodes (5): CancelStockTransferRequest, DispatchStockTransferRequest, StoreStockTransferRequest, DispatchStockTransfer, StockTransferController
-
-### Community 194 - "TransitionOrderStatus"
-
-Cohesion: 0.08
-Nodes (13): CreateBiteshipShipment, {closure#1}(), HandleBiteshipWebhook, ConsumeOrderIngredients, TransitionOrderStatus, {closure#4}(), Urutan task (sketsa; detail di plan), Biteship (delivery) (+5 more)
+Cohesion: 0.29
+Nodes (6): Desain, Desain: Laporan Penjualan per Channel, Keputusan owner (2026-10-31), Niat & mengapa, Non-goal, Yang ditinggalkan untuk builder
 
 ### Community 195 - "Penjelasan Lengkap Website Fuzta Pizza"
 
@@ -964,8 +949,8 @@ Nodes (10): 16. Aksesibilitas, 17. Mode Demo (Mock), 19. Batasan dan Placeholder
 
 ### Community 198 - "Review Focus"
 
-Cohesion: 0.25
-Nodes (7): Akun Customer (Login, Riwayat Order, Alamat) Implementation Plan, Global Constraints, Review Focus, Task 2: Register, login, logout, token, prune, Task 3: Profil + alamat, Task 4: Riwayat order + integrasi checkout login, Task 5: Dokumen + gate
+Cohesion: 0.14
+Nodes (10): CustomerOrderSummaryPayload, Akun Customer (Login, Riwayat Order, Alamat) Implementation Plan, Global Constraints, Review Focus, Self-review, Task 1: Skema, model, middleware, limiter, CORS, Task 2: Register, login, logout, token, prune, Task 3: Profil + alamat (+2 more)
 
 ### Community 199 - "PRD — Fuzta Pizza (Aplikasi Customer)"
 
@@ -977,10 +962,15 @@ Nodes (12): 10. Status Verifikasi, 1. Ringkasan Produk, 2. Pengguna & Peran, 3. 
 Cohesion: 0.20
 Nodes (9): 1. Peta Aplikasi (halaman & route), 2. Alur Belanja (customer), 3. Alur Checkout (detail), 4. Alur Autentikasi, 5. Alur Lacak Pesanan, 6. Alur Riwayat & Alamat, 7. Alur Data (lapisan), 8. Titik Temu dengan Staf (+1 more)
 
-### Community 205 - "AppServiceProvider"
+### Community 201 - "DeviceController.php"
 
-Cohesion: 0.27
-Nodes (3): AppServiceProvider, Task 2: Scaffolding API + katalog + proxy area Biteship, Scaffolding & rute
+Cohesion: 0.16
+Nodes (4): StoreCustomerDeviceRequest, RegisterCustomerDevice, DeviceController, CustomerDevicePayload
+
+### Community 204 - "ShiftWindowTest"
+
+Cohesion: 0.21
+Nodes (4): ResolveShiftWindow, ShiftWindowData, Task 2: Shift window config and resolver, ShiftWindowTest
 
 ### Community 206 - "Pizza Fruzta — Digital Ordering & Multi-Branch Operations Platform"
 
@@ -992,11 +982,6 @@ Nodes (12): 14. Risks and Mitigations, 16. Delivery Plan, 17. Definition of Done
 Cohesion: 0.15
 Nodes (13): 7.10 Reporting, 7.11 Notifications, 7.12 Audit and Administration, 7.1 Authentication and Authorization, 7.2 Branch Management, 7.3 Product Catalog and Pricing, 7.4 Ordering, 7.5 Payments (+5 more)
 
-### Community 210 - "11. Layanan API (Services)"
-
-Cohesion: 0.29
-Nodes (7): 11.1 `productService`, 11.2 `authService`, 11.3 `orderService`, 11.4 `deliveryService`, 11.5 `addressService`, 11.6 `api/client.ts`, 11. Layanan API (Services)
-
 ### Community 211 - "13. Alur Bisnis Utama"
 
 Cohesion: 0.29
@@ -1007,20 +992,10 @@ Nodes (7): 13.1 Alur belanja, 13.2 Alur checkout, 13.3 Alur autentikasi, 13.4 Al
 Cohesion: 0.43
 Nodes (4): showSocial, hasSocialLinks(), SocialLinks, socialLinks
 
-### Community 214 - "PaymentSheet.vue"
-
-Cohesion: 0.15
-Nodes (13): cashAmount, cashReceived, change, close(), emit, errorMessage, method, panel (+5 more)
-
 ### Community 215 - "Deployment"
 
 Cohesion: 0.17
 Nodes (12): 1. Server packages, 2. Release layout and permissions, 3. Environment, 4. Nginx and HTTPS, 5. Build and migrate, 6. Queue worker, 7. Scheduler, 8. PHP-FPM tuning (+4 more)
-
-### Community 216 - "0001_01_01_000002_create_jobs_table.php"
-
-Cohesion: 0.33
-Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
 
 ### Community 217 - "15. Desain dan Sistem Visual"
 
@@ -1047,15 +1022,10 @@ Nodes (5): Cara pengujian, Catatan untuk reviewer, Jenis perubahan, Ringkasan, T
 Cohesion: 0.17
 Nodes (12): Cashier shifts, Customer API (`/api/v1`), Known open items, Local setup, Operations, Pizza Fruzta, Product photos, Project layout (+4 more)
 
-### Community 223 - "StaffController.php"
+### Community 224 - "OrderItem"
 
-Cohesion: 0.19
-Nodes (5): {closure#3}(), {closure#4}(), StaffController, StoreStaffRequest, UpdateStaffRequest
-
-### Community 224 - "OrderItemModifier"
-
-Cohesion: 0.20
-Nodes (7): OrderItemModifier, {closure#1}(), {closure#2}(), {closure#2}(), {closure#1}(), {closure#2}(), ReceiptPayload
+Cohesion: 0.13
+Nodes (10): OrderItem, OrderItemModifier, {closure#1}(), {closure#2}(), {closure#2}(), {closure#1}(), {closure#2}(), ReceiptPayload (+2 more)
 
 ### Community 225 - "Panduan Kontribusi"
 
@@ -1067,15 +1037,10 @@ Nodes (4): Alur kerja, Aturan penting, Format commit, Panduan Kontribusi
 Cohesion: 0.13
 Nodes (11): Row, filter, Filters, invalidPeriod, PaginatedShifts, pending, PerformanceRow, props (+3 more)
 
-### Community 232 - "CreateDokuPayment.php"
+### Community 234 - "TransitionOrderStatus"
 
-Cohesion: 0.27
-Nodes (5): {closure#1}(), {closure#2}(), {closure#3}(), CreateDokuPayment, DokuInvoiceAttempt
-
-### Community 234 - "Desain: Dapur & POS Realtime (Laravel Reverb)"
-
-Cohesion: 0.22
-Nodes (9): Advertorial/ulur dokumen, Deployment notes (produksi, dikerjakan di item deploy — bukan sekarang), Desain: Dapur & POS Realtime (Laravel Reverb), Keputusan owner (sudah disepakati), Luas & batas (scope), Niat & kenapa, Payload & privasi (kontrak), Setup env & konfigurasi (+1 more)
+Cohesion: 0.09
+Nodes (16): CreateBiteshipShipment, {closure#1}(), HandleBiteshipWebhook, BiteshipWebhookController, TransitionOrderStatus, Task 5: Biteship fulfillment + status delivered, Advertorial/ulur dokumen, Deployment notes (produksi, dikerjakan di item deploy — bukan sekarang) (+8 more)
 
 ### Community 236 - "OrderFactory"
 
@@ -1105,7 +1070,7 @@ Nodes (4): Cakupan, Kebijakan Keamanan, Melaporkan kerentanan, Praktik keamanan 
 ### Community 241 - "StoreProductRequest"
 
 Cohesion: 0.12
-Nodes (10): StoreProductRequest, UpdateProductRequest, Desain, Desain: Foto Produk + Penyimpanan Cloudflare R2, Dokumen, Keputusan builder (2026-10-31, hasil builder-check), Keputusan owner (2026-10-31), Niat & mengapa (+2 more)
+Nodes (11): StoreProductRequest, UpdateProductRequest, Task 1: Schema, enum, model, field admin, Desain, Desain: Foto Produk + Penyimpanan Cloudflare R2, Dokumen, Keputusan builder (2026-10-31, hasil builder-check), Keputusan owner (2026-10-31) (+3 more)
 
 ### Community 242 - "Pilot acceptance checklist"
 
@@ -1117,10 +1082,10 @@ Nodes (8): 1. Cashier flow, branch PF-01, 2. Kitchen flow, branch PF-01, 3. Stoc
 Cohesion: 0.25
 Nodes (7): Batas (bukan scope rilis ini), Kasus tepi, Keputusan desain, Masalah, Sisi admin (UI staff register, DESIGN.md §1), Skema (baru), Spesifikasi: Resep & Konsumsi Stok Sesuai Pesanan
 
-### Community 248 - "Desain: Pembelian & Supplier"
+### Community 248 - "Supplier"
 
-Cohesion: 0.25
-Nodes (7): Alur penerimaan (server), Deployment notes, Desain: Pembelian & Supplier, Keputusan owner (sudah disepakati, 2026-10-30), Luas & batas (scope), Niat & mengapa, Pengujian (harus sukses + gagal)
+Cohesion: 0.10
+Nodes (14): StoreSupplierRequest, UpdateSupplierRequest, {closure#1}(), {closure#2}(), SupplierController, Supplier, Alur penerimaan (server), Deployment notes (+6 more)
 
 ### Community 253 - "18. Build, Deployment, dan Troubleshooting"
 
@@ -1132,30 +1097,30 @@ Nodes (4): 18.1 Build produksi, 18.2 Checklist sebelum deploy, 18.3 Troubleshoot
 Cohesion: 0.50
 Nodes (4): 7.1 Daftar route, 7.2 Guard `beforeEach`, 7.3 Penanganan 401 global, 7. Routing dan Guard
 
+### Community 257 - "OrderStatusChanged"
+
+Cohesion: 0.09
+Nodes (22): {closure#6}(), {closure#1}(), CancelOrder, {closure#1}(), {closure#1}(), OrderCreated, OrderPaymentChanged, OrderStatusChanged (+14 more)
+
 ### Community 265 - "PaymentStatus"
 
-Cohesion: 0.24
-Nodes (10): PaymentStatus, Paid, Pending, Unpaid, Voided, {closure#1}(), {closure#2}(), {closure#3}() (+2 more)
+Cohesion: 0.18
+Nodes (11): QueueShipmentOnReady, PaymentStatus, Paid, Pending, Unpaid, Voided, {closure#1}(), {closure#2}() (+3 more)
 
 ### Community 267 - "Sales.vue"
 
-Cohesion: 0.17
-Nodes (11): Task 2: Section "Order per channel" di Sales.vue + PRD, branch, BranchOption, ChannelSplit, from, ModifierRow, PaymentSplit, ProductRow (+3 more)
+Cohesion: 0.13
+Nodes (14): Task 2: Section "Order per channel" di Sales.vue + PRD, branch, BranchOption, ChannelSplit, filterError, from, IngredientMargin, ModifierRow (+6 more)
 
 ### Community 268 - "Receipt printing — operations checklist"
 
 Cohesion: 0.29
 Nodes (7): Fallback and limitations, Printer model and connection options, RawBT setup, Receipt printing — operations checklist, Recording the hardware check, Test print checklist, What the software produces
 
-### Community 269 - "MarkOrderPaid"
+### Community 269 - "Pizza Fruzta In-Branch Operations Implementation Plan"
 
-Cohesion: 0.10
-Nodes (18): MarkOrderPaid, ResolveOpenShift, Global Constraints, Phase 1: Foundation, Phase 2: Catalog and ordering, Phase 3: Payments, POS, and kitchen, Phase 4: Inventory and reporting, Phase 5: Polish, printing, and operations (+10 more)
-
-### Community 270 - "Design: Transfer Antar-Cabang (Stock Transfer)"
-
-Cohesion: 0.29
-Nodes (6): Decision yang Sudah Diteken (owner), Design: Transfer Antar-Cabang (Stock Transfer), Goal / Non-goal / Anti-goal, Niat & Mengapa, Obyektif Owner (TETAP PARKIR, jangan implementasi), Yang Ditinggalkan untuk Pembangun (discretion)
+Cohesion: 0.25
+Nodes (7): Global Constraints, Phase 1: Foundation, Phase 4: Inventory and reporting, Pizza Fruzta In-Branch Operations Implementation Plan, Review Focus, Task 1: Scaffold the Laravel app, PostgreSQL, and health check, Task 8: Daily sales, payment split, product quantities, and audit views
 
 ### Community 271 - "Desain: Jam Operasional Cabang"
 
@@ -1207,10 +1172,10 @@ Nodes (6): 9.1 Security, 9.2 Reliability and Performance, 9.3 Availability and R
 Cohesion: 0.40
 Nodes (5): 4. Branch isolation and audit, Cashier cannot void, Cashier PF-02, Kitchen PF-02, Owner void and audit
 
-### Community 289 - "ReportController.php"
+### Community 289 - "Sales by Channel Implementation Plan"
 
-Cohesion: 0.17
-Nodes (9): ReportController, DailySalesQuery, ProductSalesQuery, StockReportQuery, Global Constraints, Review Focus, Sales by Channel Implementation Plan, Task 1: `by_channel` di `DailySalesQuery` (+1 more)
+Cohesion: 0.29
+Nodes (6): DailySalesQuery, Global Constraints, Review Focus, Sales by Channel Implementation Plan, Task 1: `by_channel` di `DailySalesQuery`, Penyesuaian internal (bukan customer UI)
 
 ### Community 290 - "12. UX and Design Direction"
 
@@ -1224,8 +1189,8 @@ Nodes (5): 15. Dependencies and Open Questions, Business and Operations, Hardwar
 
 ### Community 292 - "CashierShift"
 
-Cohesion: 0.10
-Nodes (13): BuildShiftReminder, {closure#1}(), {closure#1}(), ReconcileShift, CashierShift, ShiftPresenter, Review Focus, Task 1: Schema and module scaffolding (+5 more)
+Cohesion: 0.06
+Nodes (16): BuildShiftReminder, {closure#1}(), {closure#1}(), {closure#1}(), ShiftCloseType, Auto, Manual, CashierShift (+8 more)
 
 ### Community 298 - "10. Technical Architecture"
 
@@ -1242,70 +1207,30 @@ Nodes (4): 5.1 MVP — Required for Initial Release, 5.2 Later Phases, 5.3 Out o
 Cohesion: 0.67
 Nodes (3): 1.1 Product Vision, 1.2 Product Principles, 1. Product Overview
 
-### Community 303 - "UnitConversionController.php"
+### Community 302 - "ShiftReportQuery"
 
-Cohesion: 0.22
-Nodes (3): {closure#1}(), {closure#7}(), {closure#8}()
+Cohesion: 0.15
+Nodes (4): DashboardController, AdminShiftController, ShiftReportQuery, Task 11: Admin shift reports and daily summary
 
-### Community 304 - "Desain: Customer API (Katalog + Checkout + DOKU + Biteship)"
+### Community 303 - "PosController.php"
 
-Cohesion: 0.20
-Nodes (9): Desain, Desain: Customer API (Katalog + Checkout + DOKU + Biteship), Keputusan owner (2026-10-31 / 11-01), Niat & mengapa, Non-goal, Prasyarat & konfirmasi ops, Schema (migrasi baru, `2026_11_01_*`), Tes (+1 more)
+Cohesion: 0.04
+Nodes (18): {closure#1}(), AuditLog, {closure#1}(), OrderHistoryController, {closure#1}(), {closure#2}(), IngredientController, {closure#5}() (+10 more)
 
-### Community 305 - "loadOrders"
-
-Cohesion: 0.29
-Nodes (9): context(), playBeep(), unlockAudio(), advance(), connectRealtime(), loadOrders(), onRealtime(), selectView() (+1 more)
-
-### Community 306 - "RecordRefund.php"
-
-Cohesion: 0.25
-Nodes (5): {closure#6}(), {closure#1}(), {closure#1}(), {closure#1}(), Refund
-
-### Community 307 - "StoreCustomerOrderRequest"
-
-Cohesion: 0.22
-Nodes (5): StoreCustomerOrderRequest, H.1 Header wajib, H.2 Field body, H.4 Respons setelah berhasil, H. Pembuatan pesanan
-
-### Community 308 - "Review Focus"
-
-Cohesion: 0.25
-Nodes (7): Global Constraints, Realtime Kitchen + POS (Laravel Reverb) — Implementation Plan, Review Focus, Task 1: Reverb install, env dev-stable, docs, Task 3: Otorisasi channel per-cabang, Task 5: UI POS auto-refresh + catatan PRD + gerbang akhir, realtimeEcho()
-
-### Community 309 - "Desain: Akun Customer (Login, Riwayat Order, Alamat Tersimpan)"
-
-Cohesion: 0.22
-Nodes (8): Desain: Akun Customer (Login, Riwayat Order, Alamat Tersimpan), Dokumen, Endpoint (`/api/v1`), Keamanan, Keputusan builder (setelah builder check), Niat & mengapa, Non-goal, Tes
-
-### Community 310 - "D. Detail endpoint yang relevan untuk frontend"
-
-Cohesion: 0.25
-Nodes (7): D.2 Login — `POST /api/v1/auth/login`, D.3 Register — `POST /api/v1/auth/register`, D.4 Profil — `GET /api/v1/me` & `PATCH /api/v1/me`, D.5 Buat pesanan — `POST /api/v1/orders`, D.6 Riwayat pesanan — `GET /api/v1/me/orders`, D.7 Cek status pesanan — `GET /api/v1/orders/{token}`, D. Detail endpoint yang relevan untuk frontend
-
-### Community 312 - "Task 4: UI dapur — bunyi, timer, chip terlambat, mute, reconnect"
-
-Cohesion: 0.43
-Nodes (5): Task 4: UI dapur — bunyi, timer, chip terlambat, mute, reconnect, statusTone(), isLate(), RealtimeNotification, shouldRing()
-
-### Community 313 - "Usulan perubahan (BELUM dilaksanakan)"
-
-Cohesion: 0.25
-Nodes (8): U1. `src/types/product.ts`, U2. `src/services/productService.ts`, U4. `src/services/authService.ts`, U5. `src/types/order.ts`, U6. `src/services/orderService.ts`, U8. Konfigurasi (di luar izin — hanya catatan), Usulan perubahan (BELUM dilaksanakan), ApiProduct
-
-### Community 318 - "F. Autentikasi"
+### Community 307 - "F. Autentikasi"
 
 Cohesion: 0.40
 Nodes (4): F.2 Header, F.3 Perilaku saat token tidak valid, F.4 Pengaruh bearer pada checkout, F. Autentikasi
 
-### Community 319 - "I. File yang dibaca & yang tidak bisa diakses"
+### Community 310 - "AppServiceProvider"
 
-Cohesion: 0.40
-Nodes (4): I.1 Dibaca penuh, I.2 Tidak ada / tidak bisa diakses, I.3 Hasil pemindaian rahasia ter-commit, I. File yang dibaca & yang tidak bisa diakses
+Cohesion: 0.09
+Nodes (15): LoginCustomerRequest, AppServiceProvider, Desain, Scaffolding & rute, Schema (migrasi baru, `2026_11_01_*`), Webhook DOKU, C. Daftar endpoint, D.1 Daftar produk — `GET /api/v1/products` (+7 more)
 
-### Community 322 - "B. Cara menjalankan lokal"
+### Community 322 - "Audit API Backend Pizza Fruzta — untuk Persiapan Integrasi Frontend"
 
-Cohesion: 0.40
-Nodes (5): B.1 Prasyarat, B.2 Langkah, B.3 Port, B.5 Proses tambahan (opsional untuk kerja API), B. Cara menjalankan lokal
+Cohesion: 0.07
+Nodes (27): 1. Hal yang harus kamu verifikasi sendiri, 2. Pertanyaan untuk tim backend, 3. Rekomendasi urutan implementasi, Audit API Backend Pizza Fruzta — untuk Persiapan Integrasi Frontend, B.1 Prasyarat, B.2 Langkah, B.3 Port, B.5 Proses tambahan (opsional untuk kerja API) (+19 more)
 
 ### Community 323 - "10. State Management (Pinia)"
 
@@ -1314,25 +1239,25 @@ Nodes (5): 10.1 `auth` — `src/stores/auth.ts`, 10.2 `cart` — `src/stores/car
 
 ## Knowledge Gaps
 
-- **42 isolated node(s):** `LatePaid`, `Paid`, `Voided`, `Cash`, `DokuQris` (+37 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2321 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **143 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **47 isolated node(s):** `LatePaid`, `Paid`, `Voided`, `Delivery`, `DineIn` (+42 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2400 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **129 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Task 2: `accepted_at` + 3 event domain + emit di 5 titik` connect `Order Pricing & Checkout Core` to `TransitionOrderStatus`, `VoidOrder`, `CreateOrder`, `MarkOrderPaid`, `OrderController.php`, `Review Focus`, `BiteshipDeliveryTest`?**
-  _High betweenness centrality (0.105) - this node is a cross-community bridge._
+- **Why does `Task 2: `accepted_at` + 3 event domain + emit di 5 titik` connect `OrderStatusChanged` to `Kitchen Orders UI`, `TransitionOrderStatus`, `Illuminate\Validation\ValidationException`, `VoidOrder`, `OrderController.php`, `WriteAuditLog`?**
+  _High betweenness centrality (0.140) - this node is a cross-community bridge._
 - **What connects `LatePaid`, `Paid`, `Voided` to the rest of the system?**
-  _42 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Illuminate\Database\Eloquent\Relations\BelongsTo` be split into smaller, more focused modules?**
-  _Cohesion score 0.05982905982905983 - nodes in this community are weakly interconnected._
-- **Why does `PosOrder` connect `Order Pricing & Checkout Core` to `Kitchen Orders UI`, `POS Cart UI`, `API Client & Realtime`, `Order TypeScript Types`, `Money & Receipt UI`, `PaymentSheet.vue`?**
-  _High betweenness centrality (0.102) - this node is a cross-community bridge._
-- **Should `Badge.vue` be split into smaller, more focused modules?**
-  _Cohesion score 0.04717853839037928 - nodes in this community are weakly interconnected._
-- **Why does `Branch` connect `Pricing & Catalog Data` to `Illuminate\Database\Eloquent\Relations\BelongsTo`, `BroadcastOrderEventsTest`, `TestCase`, `Inventory Actions & Stock Ledger`, `Illuminate\Database\Eloquent\Factories\Factory`, `CashierShiftFactory.php`, `PaymentStatus`, `Branch Presenter & Stock Movement API`, `Unit`, `Order Management Requests`, `Purchase`, `web.php`, `PurchaseActionTest`, `Order Pricing & Checkout Core`, `Illuminate\Database\Seeder`, `BiteshipClient`, `CreateOrder`, `Product`, `Order Creation Tests`, `Purchase HTTP Tests`, `CustomerAccountCheckoutTest`, `StockTransfer`, `Stock Count Requests`, `TransitionOrderStatus`, `Order Status & Consumption Actions`, `Order.php`, `Order Shift Gate Tests`, `BranchController.php`, `BiteshipDeliveryTest.php`, `Purchase Page Access Tests`, `StaffController.php`, `ResolveOrderRequirements`, `User`, `CreateOrder`, `DokuPaymentTest`, `CustomerCheckoutTest`, `Controller`, `Customer`?**
-  _High betweenness centrality (0.093) - this node is a cross-community bridge._
-- **Should `TestCase` be split into smaller, more focused modules?**
-  _Cohesion score 0.025981205085682697 - nodes in this community are weakly interconnected._
+  _47 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Illuminate\Database\Eloquent\Model` be split into smaller, more focused modules?**
+  _Cohesion score 0.06504702194357367 - nodes in this community are weakly interconnected._
+- **Why does `PosOrder` connect `OrderStatusChanged` to `Kitchen Orders UI`, `POS Cart UI`, `kitchen/Index.vue`, `Order TypeScript Types`, `Money & Receipt UI`, `PaymentSheet.vue`?**
+  _High betweenness centrality (0.136) - this node is a cross-community bridge._
+- **Should `@inertiajs/vue3` be split into smaller, more focused modules?**
+  _Cohesion score 0.026265389876880985 - nodes in this community are weakly interconnected._
+- **Why does `Branch` connect `Illuminate\Foundation\Testing\RefreshDatabase` to `Illuminate\Database\Eloquent\Model`, `OrderStatusChanged`, `Ingredient`, `PurchaseActionTest.php`, `Purchase.php`, `Inertia\Testing\AssertableInertia`, `PaymentStatus`, `Branch Presenter & Stock Movement API`, `User.php`, `DokuPaymentTest`, `CashierShift`, `Illuminate\Database\Seeder`, `Illuminate\Validation\ValidationException`, `TestCase.php`, `CreateCustomerOrder`, `Order Creation Tests`, `PosController.php`, `ProductController`, `CustomerAccountCheckoutTest`, `StockTransfer`, `Stock Count Requests`, `Order Shift Gate Tests`, `Illuminate\Http\RedirectResponse`, `Payment`, `Illuminate\Support\Str`, `Purchase Page Access Tests`, `Modifier`, `OrderItem`, `User`, `ProductController.php`, `CustomerCheckoutTest`, `BiteshipDeliveryTest`?**
+  _High betweenness centrality (0.097) - this node is a cross-community bridge._
+- **Should `Illuminate\Foundation\Testing\RefreshDatabase` be split into smaller, more focused modules?**
+  _Cohesion score 0.028996375453068365 - nodes in this community are weakly interconnected._

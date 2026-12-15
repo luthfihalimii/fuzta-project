@@ -747,5 +747,15 @@ Checkout web mengembalikan `422` dengan `errors.branch_id` saat cabang tidak men
 - `GET /admin/shifts?view=performance` menampilkan metrik per kasir dan cabang untuk filter `from`, `to`, `branch`, dan `user`. Periode memakai tanggal buka shift dalam WIB. Refund yang selesai setelah shift penerima pembayaran ditutup tampil terpisah dari nominal lebih atau kurang saat penutupan.
 
 - `GET /kitchen/orders?status=active` mengembalikan pesanan aktif yang sudah dibayar untuk cabang yang boleh diakses staf. Gunakan `status=completed` untuk riwayat terbaru. Perubahan status tetap melalui `PATCH /kitchen/orders/{order}/status`.
-- `POST /admin/stock/ingredients` dapat menerima `opening_quantity` sebagai bilangan bulat positif. Jika diisi, sertakan `opening_branch_id` dan `opening_reason`. Permintaan tetap khusus owner. Bahan, saldo awal, dan baris ledger bertipe `opening` disimpan dalam satu transaksi.
+- `POST /admin/stock/ingredients` dapat menerima `opening_quantity` sebagai bilangan bulat positif. Jika diisi, sertakan `opening_branch_id` dan `opening_reason`. Permintaan khusus owner menyimpan bahan dan pengajuan saldo awal dalam satu transaksi. Saldo dan ledger `opening` baru ditulis saat pengajuan disetujui.
 - `GET /admin/stock/movements?branch={id}&ingredient={id}` memfilter ledger per bahan pada cabang terpilih. Tanpa `ingredient`, halaman menampilkan ledger cabang seperti biasa.
+
+
+### Pembelian, persetujuan, dan HPP
+
+- `GET /admin/purchases/prices` membuka riwayat harga owner dengan filter `branch`, `ingredient`, `supplier`, `from`, dan `to`. Filter periode memakai tanggal penerimaan WIB. Pemasok nonaktif tetap terlihat. Harga satuan dasar memakai kuantitas pada ledger penerimaan terkait. Baris yang tidak memiliki bukti konversi tetap menampilkan harga asli.
+- `POST /admin/purchases`, `POST /pos/purchases`, dan `POST /kitchen/purchases` mengajukan penerimaan langsung memakai kontrak penerimaan dan `idempotency_key` yang sama. Staf hanya dapat mengajukan untuk cabangnya. Saldo stok dan nota penerimaan dibuat saat owner menyetujui pengajuan.
+- `POST /admin/stock/movements` mengajukan mutasi manual bertipe `opening`, `receipt`, atau `adjustment`. Formulir mengirim `idempotency_key`. Opname dan waste mengikuti jalur yang sudah ada.
+- `GET /admin/approvals` dan `POST /admin/approvals/{approval}/approve` atau `/reject` hanya tersedia bagi owner. Penolakan membutuhkan alasan. Karena stok dan konversi bisa berubah selama antrean, persetujuan memvalidasi ulang pengajuan sebelum menulis mutasi.
+- `GET /admin/purchase-orders` menampilkan daftar PO. Owner membuat draf dengan `POST /admin/purchase-orders`, membuka detail di `GET /admin/purchase-orders/{purchaseOrder}`, lalu menggunakan `POST` ke `/approve`, `/receive`, atau `/cancel` pada PO tersebut. Penerimaan sebagian hanya memakai kuantitas yang benar-benar diterima. Pembatalan mempertahankan dokumen dan stok dari penerimaan sebelumnya.
+- Estimasi HPP di laporan penjualan owner memakai harga penerimaan yang sudah tercatat sebelum konsumsi, dalam satuan yang terbukti dari ledger. Jika bukti cakupan resep atau riwayat harga yang sesuai belum tersedia, laporan menandai biaya belum lengkap. Margin memakai pendapatan produk setelah diskon dan refund terkonfirmasi, tanpa ongkir dan pajak. Pembulatan dilakukan setelah agregasi.

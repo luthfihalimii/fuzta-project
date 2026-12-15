@@ -4,11 +4,11 @@ namespace App\Modules\Purchasing\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StorePurchaseRequest;
+use App\Modules\Approvals\Actions\SubmitApproval;
 use App\Modules\Branches\Support\BranchPresenter;
 use App\Modules\Inventory\Models\Ingredient;
 use App\Modules\Inventory\Models\Unit;
 use App\Modules\Ordering\Actions\ResolvePosBranch;
-use App\Modules\Purchasing\Actions\RecordPurchase;
 use App\Modules\Purchasing\Data\RecordPurchaseData;
 use App\Modules\Purchasing\Models\Purchase;
 use App\Modules\Purchasing\Models\PurchaseItem;
@@ -95,11 +95,11 @@ class PurchaseController extends Controller
         ]);
     }
 
-    public function store(StorePurchaseRequest $request, RecordPurchase $recordPurchase): RedirectResponse
+    public function store(StorePurchaseRequest $request, SubmitApproval $submitApproval): RedirectResponse
     {
         $data = $request->validated();
 
-        $purchase = $recordPurchase($request->user(), new RecordPurchaseData(
+        $result = $submitApproval->purchase($request->user(), new RecordPurchaseData(
             branchId: (int) $data['branch_id'],
             supplierId: (int) $data['supplier_id'],
             receivedAt: $data['received_at'],
@@ -113,7 +113,15 @@ class PurchaseController extends Controller
             ], $data['items'])),
         ));
 
-        return back()->with('success', "Penerimaan #{$purchase->id} tercatat.");
+        if ($result instanceof Purchase) {
+            return back()->with('success', "Penerimaan #{$result->id} sudah tercatat.");
+        }
+
+        return back()->with('success', match ($result->status) {
+            'approved' => "Penerimaan #{$result->result_id} sudah disetujui.",
+            'rejected' => "Pengajuan #{$result->id} sudah ditolak. Buat pengajuan baru untuk memperbaiki data.",
+            default => "Pengajuan #{$result->id} menunggu persetujuan owner.",
+        });
     }
 
     /**
@@ -140,7 +148,7 @@ class PurchaseController extends Controller
                 ])
                 ->values()
                 ->all(),
-            'default_date' => now()->toDateString(),
+            'default_date' => now('Asia/Jakarta')->toDateString(),
         ];
     }
 }

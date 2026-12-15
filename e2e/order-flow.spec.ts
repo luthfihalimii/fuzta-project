@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { authFile, openShiftIfNeeded } from './helpers';
+import { authFile, openShiftIfNeeded, unique } from './helpers';
 
 test.describe('POS to kitchen order flow', () => {
     test.use({ storageState: authFile('cashier') });
@@ -211,10 +211,21 @@ test.describe('void flow', () => {
             .getByLabel('Bahan')
             .selectOption({ label: 'Tepung Terigu (g)' });
         await owner.getByLabel('Jumlah').fill('100');
-        await owner.getByLabel('Alasan').fill('Stok awal untuk tes void');
-        await owner.getByRole('button', { name: 'Simpan pergerakan' }).click();
+        const openingReason = unique('Stok awal untuk tes void');
+        await owner.getByLabel('Alasan').fill(openingReason);
+        await owner.getByRole('button', { name: 'Ajukan pergerakan' }).click();
         await expect(
-            owner.getByText(/Pergerakan stok #\d+ tercatat/),
+            owner.getByText(/Pengajuan #\d+ menunggu persetujuan owner/),
+        ).toBeVisible();
+        await owner.goto('/admin/approvals');
+        const approval = owner
+            .getByRole('article')
+            .filter({ hasText: openingReason });
+        await approval
+            .getByRole('button', { name: 'Setujui', exact: true })
+            .click();
+        await expect(
+            approval.getByText('Disetujui', { exact: true }),
         ).toBeVisible();
 
         await owner.goto('/admin/stock/recipes');

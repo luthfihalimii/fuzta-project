@@ -18,10 +18,10 @@ class ReserveOrderIngredients
             return;
         }
 
-        $requirements = ($this->resolveRequirements)($order)->sortKeys();
+        ['quantities' => $requirements, 'complete' => $complete] = $this->resolveRequirements->forOrder($order);
 
         // Dipanggil dalam transaksi pembuatan pesanan, sebelum order bisa dibayar.
-        foreach ($requirements as $ingredientId => $quantity) {
+        foreach ($requirements->sortKeys() as $ingredientId => $quantity) {
             $balance = StockBalance::query()
                 ->where('branch_id', $order->branch_id)
                 ->where('ingredient_id', $ingredientId)
@@ -41,6 +41,6 @@ class ReserveOrderIngredients
             ]);
         }
 
-        $order->forceFill(['stock_reserved_at' => now()])->save();
+        $order->forceFill(['stock_reserved_at' => now(), 'complete_recipe_coverage' => $complete])->save();
     }
 }

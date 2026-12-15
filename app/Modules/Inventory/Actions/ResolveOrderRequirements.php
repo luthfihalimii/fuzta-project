@@ -15,18 +15,29 @@ class ResolveOrderRequirements
     /**
      * Required base-unit quantity per ingredient for every line of the order.
      *
-     * @return Collection<int, int<min, -1>|int<1, max>> ingredient_id => quantity
+     * @return Collection<int, int<min, -1>|int<1, max>>
      */
     public function __invoke(Order $order): Collection
     {
+        return $this->forOrder($order)['quantities'];
+    }
+
+    /** @return array{quantities: Collection<int, int<min, -1>|int<1, max>>, complete: bool} */
+    public function forOrder(Order $order): array
+    {
+        ['items' => $items, 'complete' => $complete] = $this->itemSnapshot($order->items()->with('modifiers')->get());
         $requirements = [];
-        foreach ($this->byItem($order->items()->with('modifiers')->get()) as $line) {
+
+        foreach ($items as $line) {
             foreach ($line as $ingredientId => $quantity) {
                 $requirements[$ingredientId] = ($requirements[$ingredientId] ?? 0) + $quantity;
             }
         }
 
-        return collect($requirements)->filter()->map(fn (int $quantity): int => $quantity);
+        return [
+            'quantities' => collect($requirements)->filter()->map(fn (int $quantity): int => $quantity),
+            'complete' => $complete,
+        ];
     }
 
     /**
@@ -35,8 +46,17 @@ class ResolveOrderRequirements
      */
     public function byItem(Collection $items): array
     {
+        return $this->itemSnapshot($items)['items'];
+    }
+
+    /**
+     * @param  Collection<int, OrderItem>  $items
+     * @return array{items: array<int, array<int, int>>, complete: bool}
+     */
+    private function itemSnapshot(Collection $items): array
+    {
         if ($items->isEmpty()) {
-            return [];
+            return ['items' => [], 'complete' => false];
         }
 
         $targets = [];
@@ -53,22 +73,27 @@ class ResolveOrderRequirements
         $recipes = $this->recipesFor($targets);
 
         $byItem = [];
+        $complete = true;
         foreach ($items as $item) {
             $requirements = [];
             $base = $recipes[ProductVariant::class.':'.$item->variant_id]
                 ?? $recipes[Product::class.':'.$item->product_id]
                 ?? null;
 
-            $this->accumulate($requirements, $base, $item->quantity);
+            $complete = $this->accumulate($requirements, $base, $item->quantity) && $complete;
 
             foreach ($item->modifiers as $modifier) {
-                $this->accumulate($requirements, $recipes[Modifier::class.':'.$modifier->modifier_id] ?? null, $item->quantity);
+                $complete = $this->accumulate(
+                    $requirements,
+                    $recipes[Modifier::class.':'.$modifier->modifier_id] ?? null,
+                    $item->quantity,
+                ) && $complete;
             }
 
             $byItem[$item->id] = $requirements;
         }
 
-        return $byItem;
+        return ['items' => $byItem, 'complete' => $complete];
     }
 
     /**
@@ -89,15 +114,17 @@ class ResolveOrderRequirements
     /**
      * @param  array<int, int>  $requirements
      */
-    private function accumulate(array &$requirements, ?Recipe $recipe, int $lineQuantity): void
+    private function accumulate(array &$requirements, ?Recipe $recipe, int $lineQuantity): bool
     {
-        if ($recipe === null) {
-            return;
+        if ($recipe === null || $recipe->items->isEmpty()) {
+            return false;
         }
 
         foreach ($recipe->items as $recipeItem) {
             $ingredientId = (int) $recipeItem->ingredient_id;
             $requirements[$ingredientId] = ($requirements[$ingredientId] ?? 0) + $recipeItem->quantity * $lineQuantity;
         }
+
+        return true;
     }
 }

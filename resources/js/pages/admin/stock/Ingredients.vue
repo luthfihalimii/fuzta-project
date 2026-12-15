@@ -231,7 +231,7 @@ function submit(): void {
                                 type="checkbox"
                                 @change="form.opening_branch_id = branchId"
                             />
-                            Catat stok awal
+                            Ajukan stok awal
                         </label>
                         <div
                             v-if="showOpening"

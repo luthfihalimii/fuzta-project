@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Modules\Approvals\Models\Approval;
 use App\Modules\Branches\Models\Branch;
 use App\Modules\Inventory\Actions\RecordStockMovement;
 use App\Modules\Inventory\Enums\StockMovementType;
@@ -11,6 +12,7 @@ use App\Modules\Inventory\Models\StockBalance;
 use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Inventory\Models\Unit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia;
 use LogicException;
@@ -20,7 +22,7 @@ class StockLedgerTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_owner_can_create_an_ingredient_and_record_opening_stock_together(): void
+    public function test_owner_can_create_an_ingredient_and_approve_its_opening_stock(): void
     {
         $owner = User::factory()->owner()->create();
         $branch = Branch::factory()->create();
@@ -36,6 +38,13 @@ class StockLedgerTest extends TestCase
         ])->assertRedirect()->assertSessionHasNoErrors();
 
         $ingredient = Ingredient::query()->where('name', 'Mozzarella baru')->firstOrFail();
+        $this->assertDatabaseCount('stock_movements', 0);
+        $this->assertDatabaseCount('stock_balances', 0);
+        $approval = Approval::query()->sole();
+        $this->assertSame(Approval::PENDING, $approval->status);
+
+        $this->post("/admin/approvals/{$approval->id}/approve")->assertRedirect()->assertSessionHasNoErrors();
+
         $this->assertDatabaseHas('stock_movements', [
             'branch_id' => $branch->id,
             'ingredient_id' => $ingredient->id,
@@ -183,7 +192,7 @@ class StockLedgerTest extends TestCase
         $movement->delete();
     }
 
-    public function test_owner_can_record_receipt_via_admin_route(): void
+    public function test_owner_can_submit_and_approve_manual_receipt(): void
     {
         $branch = Branch::factory()->create();
         $owner = User::factory()->owner()->create();
@@ -191,6 +200,7 @@ class StockLedgerTest extends TestCase
 
         $this->actingAs($owner)
             ->post('/admin/stock/movements', [
+                'idempotency_key' => (string) Str::uuid(),
                 'branch_id' => $branch->id,
                 'ingredient_id' => $ingredient->id,
                 'quantity' => 100,
@@ -198,6 +208,12 @@ class StockLedgerTest extends TestCase
                 'reason' => 'Terima supplier',
             ])
             ->assertRedirect();
+
+        $this->assertDatabaseEmpty('stock_balances');
+        $approval = Approval::sole();
+        $this->actingAs($owner)->post("/admin/approvals/{$approval->id}/approve")
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('stock_balances', [
             'branch_id' => $branch->id,
@@ -214,6 +230,7 @@ class StockLedgerTest extends TestCase
 
         $this->actingAs($kitchen)
             ->post('/admin/stock/movements', [
+                'idempotency_key' => (string) Str::uuid(),
                 'branch_id' => $branch->id,
                 'ingredient_id' => $ingredient->id,
                 'quantity' => 100,

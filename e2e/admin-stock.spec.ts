@@ -1,8 +1,18 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { authFile, unique } from './helpers';
 
 test.use({ storageState: authFile('owner') });
 test.setTimeout(90_000);
+
+async function approveByDetail(page: Page, detail: string): Promise<void> {
+    await page.goto('/admin/approvals');
+    const request = page.getByRole('article').filter({ hasText: detail });
+    await expect(
+        request.getByText('Menunggu persetujuan', { exact: true }),
+    ).toBeVisible();
+    await request.getByRole('button', { name: 'Setujui', exact: true }).click();
+    await expect(request.getByText('Disetujui', { exact: true })).toBeVisible();
+}
 
 test.describe('stock and purchasing admin flows', () => {
     test('create an ingredient, record a movement, and run a stock count', async ({
@@ -24,10 +34,14 @@ test.describe('stock and purchasing admin flows', () => {
         await page.getByLabel('Bahan').selectOption({ label: `${name} (g)` });
         await page.getByLabel('Jumlah').fill('100');
         await page.getByLabel('Alasan').fill('Uji e2e stok masuk');
-        await page.getByRole('button', { name: 'Simpan pergerakan' }).click();
+        await page.getByRole('button', { name: 'Ajukan pergerakan' }).click();
         await expect(
-            page.getByText(/tercatat|tersimpan|berhasil/i).first(),
+            page.getByText(/Pengajuan #\d+ menunggu persetujuan owner/),
         ).toBeVisible();
+        await expect(
+            page.getByText('Uji e2e stok masuk', { exact: true }),
+        ).toHaveCount(0);
+        await approveByDetail(page, 'Uji e2e stok masuk');
 
         await page.goto('/admin/stock/counts');
         await page.getByLabel(`Hitung ${name}`).fill('95');
@@ -44,13 +58,20 @@ test.describe('stock and purchasing admin flows', () => {
         await page
             .getByLabel('Satuan dasar')
             .selectOption({ label: 'g — Gram' });
-        await page.getByLabel('Catat stok awal').check();
+        await page
+            .getByLabel(/stok awal/i)
+            .and(page.getByRole('checkbox'))
+            .check();
         await page
             .getByLabel('Cabang stok awal')
             .selectOption({ label: 'Pizza Fruzta Pusat' });
         await page.getByLabel('Jumlah stok awal').fill('125');
-        await page.getByLabel('Alasan stok awal').fill('Stok awal uji');
+        const reason = unique('Stok awal uji');
+        await page.getByLabel('Alasan stok awal').fill(reason);
         await page.getByRole('button', { name: 'Tambah bahan' }).click();
+        await expect(page.getByText(name, { exact: true })).toBeVisible();
+        await approveByDetail(page, reason);
+        await page.goto('/admin/stock/ingredients');
         const row = page.getByRole('listitem').filter({ hasText: name });
         await expect(row.getByText('125 g', { exact: true })).toBeVisible();
         const history = await row
@@ -64,9 +85,7 @@ test.describe('stock and purchasing admin flows', () => {
             .getAttribute('href');
 
         await page.goto(history!);
-        await expect(
-            page.getByText('Stok awal uji', { exact: true }),
-        ).toBeVisible();
+        await expect(page.getByText(reason, { exact: true })).toBeVisible();
         await page.goto(purchase!);
         await expect(
             page.getByLabel('Bahan').first().locator('option:checked'),
@@ -85,21 +104,27 @@ test.describe('stock and purchasing admin flows', () => {
     }) => {
         await page.goto('/admin/purchases/create');
 
+        const reference = unique('NOTA');
+        await page.getByLabel('No. referensi').fill(reference);
         await page.getByLabel('Pemasok').selectOption({ index: 1 });
-        await page.getByLabel('Bahan').first().selectOption({ index: 1 });
-        const unitSelect = page.getByLabel('Satuan').first();
-        await unitSelect.selectOption({ index: 1 });
+        await page
+            .getByLabel('Bahan')
+            .first()
+            .selectOption({ label: 'Tepung Terigu (g)' });
         await page.getByLabel('Jumlah').first().fill('5');
         await page.getByLabel('Harga satuan').first().fill('10000');
-        await page.getByRole('button', { name: 'Simpan penerimaan' }).click();
+        await page.getByRole('button', { name: 'Ajukan penerimaan' }).click();
 
         await expect(
-            page.getByText(/berhasil|penerimaan/i).first(),
+            page.getByText(/Pengajuan #\d+ menunggu persetujuan owner/),
         ).toBeVisible();
         await page.goto('/admin/purchases');
-        await expect(
-            page.locator('a[href^="/admin/purchases/"]').first(),
-        ).toBeVisible();
+        await expect(page.getByRole('link', { name: reference })).toHaveCount(
+            0,
+        );
+        await approveByDetail(page, reference);
+        await page.goto('/admin/purchases');
+        await expect(page.getByRole('link', { name: reference })).toBeVisible();
     });
 
     test('create, dispatch, and receive a stock transfer', async ({ page }) => {
@@ -120,8 +145,13 @@ test.describe('stock and purchasing admin flows', () => {
             .getByLabel('Bahan')
             .selectOption({ label: `${ingredient} (g)` });
         await page.getByLabel('Jumlah').fill('100');
-        await page.getByLabel('Alasan').fill('Stok awal uji transfer');
-        await page.getByRole('button', { name: 'Simpan pergerakan' }).click();
+        const reason = unique('Stok awal uji transfer');
+        await page.getByLabel('Alasan').fill(reason);
+        await page.getByRole('button', { name: 'Ajukan pergerakan' }).click();
+        await expect(
+            page.getByText(/Pengajuan #\d+ menunggu persetujuan owner/),
+        ).toBeVisible();
+        await approveByDetail(page, reason);
 
         await page.goto('/admin/stock/transfers');
         await page
@@ -183,7 +213,7 @@ test.describe('stock and purchasing admin flows', () => {
         await expect(page.getByText(/resep/i).first()).toBeVisible();
     });
 
-    test('cashier can open the POS purchase page and submit a receipt', async ({
+    test('cashier can submit a receipt to the approval queue', async ({
         browser,
     }) => {
         const context = await browser.newContext({
@@ -193,14 +223,16 @@ test.describe('stock and purchasing admin flows', () => {
 
         await page.goto('/pos/purchases');
         await page.getByLabel('Pemasok').selectOption({ index: 1 });
-        await page.getByLabel('Bahan').first().selectOption({ index: 1 });
-        await page.getByLabel('Satuan').first().selectOption({ index: 1 });
+        await page
+            .getByLabel('Bahan')
+            .first()
+            .selectOption({ label: 'Tepung Terigu (g)' });
         await page.getByLabel('Jumlah').first().fill('2');
         await page.getByLabel('Harga satuan').first().fill('5000');
-        await page.getByRole('button', { name: 'Simpan penerimaan' }).click();
+        await page.getByRole('button', { name: 'Ajukan penerimaan' }).click();
 
         await expect(
-            page.getByText(/berhasil|penerimaan/i).first(),
+            page.getByText(/Pengajuan #\d+ menunggu persetujuan owner/),
         ).toBeVisible();
         await context.close();
     });

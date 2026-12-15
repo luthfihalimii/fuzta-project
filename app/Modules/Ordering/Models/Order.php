@@ -74,6 +74,7 @@ class Order extends Model
             'subtotal' => 'integer',
             'total' => 'integer',
             'delivery_fee' => 'integer',
+            'complete_recipe_coverage' => 'boolean',
             'doku_requested_at' => 'immutable_datetime',
             'doku_claim_until' => 'immutable_datetime',
             'doku_due_minutes' => 'integer',

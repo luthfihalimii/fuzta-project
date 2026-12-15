@@ -5,10 +5,12 @@ namespace App\Modules\Reporting\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Branches\Support\BranchPresenter;
 use App\Modules\Reporting\Queries\DailySalesQuery;
+use App\Modules\Reporting\Queries\IngredientMarginQuery;
 use App\Modules\Reporting\Queries\ProductSalesQuery;
 use App\Modules\Reporting\Queries\StockReportQuery;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -19,21 +21,31 @@ class ReportController extends Controller
         Request $request,
         DailySalesQuery $dailySales,
         ProductSalesQuery $productSales,
+        IngredientMarginQuery $ingredientMargin,
     ): Response {
         [$from, $to, $branchId] = $this->dateRange($request);
-        $productReport = $productSales($from, $to, $branchId);
+        $report = DB::transaction(function () use ($from, $to, $branchId, $dailySales, $productSales, $ingredientMargin): array {
+            if (DB::transactionLevel() === 1) {
+                DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
+            }
 
-        return Inertia::render('admin/reports/Sales', [
-            'filters' => [
-                'from' => $from->toDateString(),
-                'to' => $to->toDateString(),
-                'branch' => $branchId,
-            ],
-            'branches' => BranchPresenter::options(),
-            'sales' => $dailySales($from, $to, $branchId),
-            'products' => $productReport['products'],
-            'modifiers' => $productReport['modifiers'],
-        ]);
+            $productReport = $productSales($from, $to, $branchId);
+
+            return [
+                'filters' => [
+                    'from' => $from->toDateString(),
+                    'to' => $to->toDateString(),
+                    'branch' => $branchId,
+                ],
+                'branches' => BranchPresenter::options(),
+                'sales' => $dailySales($from, $to, $branchId),
+                'ingredient_margin' => $ingredientMargin($from, $to, $branchId),
+                'products' => $productReport['products'],
+                'modifiers' => $productReport['modifiers'],
+            ];
+        });
+
+        return Inertia::render('admin/reports/Sales', $report);
     }
 
     public function stock(

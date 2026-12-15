@@ -364,7 +364,11 @@ Implemented in the current release: realtime broadcast to the kitchen display an
 - **P1** Purchase orders and supplier price history.
 - **P1** Approval thresholds for purchasing and stock adjustments.
 
-Implemented in the current release: supplier master data managed by the owner (editable, deactivatable, never deleted) and purchase receipts recorded per branch with per-line purchase prices in supplier units (e.g. kg, pack), converted to base stock units for the stock ledger via existing unit conversions. Purchase documents are immutable with server-calculated line totals, idempotent submission, audit logging, and branch-scoped authorization (kitchen and cashier receive for their own branch; owners across branches). Purchase history and price reporting remain P1. Detail: `docs/superpowers/specs/2026-10-30-purchasing-supplier-design.md`.
+Supplier purchase history shows the original price and a comparable base-unit price when the original receipt movement proves the conversion. The owner can filter by branch, ingredient, supplier, and receipt date. Deactivating a supplier or editing a conversion preserves past receipt values.
+
+Every purchase order, direct receipt, and manual stock change requires an explicit owner decision, including requests submitted by that same owner. Cashiers and kitchen staff can submit direct receipts for their own branch. A pending request makes no stock movement. Stock counts and waste retain their existing permissions. Approval records identify the requester, decision maker, and resulting receipt or stock movement. A new ingredient can be created with a pending opening balance request.
+
+The owner creates and approves purchase orders before receiving goods. The owner can receive all or part of the approved quantity and cancel the balance that has not arrived. An approved PO authorizes receipts within its approved quantities, units, and prices. Each receipt creates the associated immutable purchase and ledger entries once.
 
 ### 7.10 Reporting
 
@@ -377,7 +381,7 @@ Implemented in the current release: supplier master data managed by the owner (e
 - **P1** Waste, stock variance, and low-stock reporting.
 - **P1** Export permitted reports to CSV.
 
-Implemented in the current release: sales breakdown by order channel (dine-in / takeaway) alongside the existing payment-method breakdown on the Sales page, filtered by date range and branch; only paid, non-cancelled orders are counted, so channel row amounts sum to gross sales. Cost/margin, waste reporting, and CSV export remain P1. Detail: `docs/superpowers/specs/2026-10-31-sales-by-channel-design.md`.
+The Sales page separates the existing sales totals by order channel and payment method from its estimate of ingredient cost and gross margin. The estimate uses the supplying location's last provable receipt price before ingredient consumption, including the quantities actually used for modifiers. It treats costs without verifiable recipe coverage or a historical receipt as incomplete. The estimate uses net merchandise revenue after discounts and confirmed refunds, excluding delivery fees and taxes. Reversing consumption removes the corresponding estimated cost. A cancelled order can still have a cost if the ingredients were used and kept as consumption.
 
 Reports must clearly distinguish sales, discounts, refunds, tax/fees, payment receipts, and estimated costs. Revenue is not the same as profit; profit reporting requires validated cost and expense inputs.
 

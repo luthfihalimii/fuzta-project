@@ -57,8 +57,14 @@ class IngredientController extends Controller
 
     public function store(StoreIngredientRequest $request, CreateIngredient $createIngredient): RedirectResponse
     {
-        $ingredient = $createIngredient($request->user(), $request->validated());
+        $data = $request->validated();
+        $ingredient = $createIngredient($request->user(), $data);
+        $message = "Bahan {$ingredient->name} berhasil ditambahkan.";
 
-        return back()->with('success', "Bahan {$ingredient->name} berhasil ditambahkan.");
+        if (isset($data['opening_quantity'])) {
+            $message .= ' Stok awal menunggu persetujuan owner.';
+        }
+
+        return back()->with('success', $message);
     }
 }

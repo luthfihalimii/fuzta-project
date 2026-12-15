@@ -25,13 +25,16 @@ class ConsumeOrderIngredients
             throw new LogicException('Konsumsi bahan (Preparing) mensyaratkan aktor: staff yang mengaprovesi pesanan.');
         }
 
-        $requirements = $order->stock_reserved_at === null
-            ? ($this->resolveRequirements)($order)
-            : StockReservation::query()
+        if ($order->stock_reserved_at === null) {
+            ['quantities' => $requirements, 'complete' => $complete] = $this->resolveRequirements->forOrder($order);
+            $order->forceFill(['complete_recipe_coverage' => $complete])->save();
+        } else {
+            $requirements = StockReservation::query()
                 ->join('stock_balances', 'stock_balances.id', '=', 'stock_reservations.stock_balance_id')
                 ->where('stock_reservations.order_id', $order->id)
                 ->whereNull('stock_reservations.released_at')
                 ->pluck('stock_reservations.quantity', 'stock_balances.ingredient_id');
+        }
 
         if ($requirements->isEmpty()) {
             return;

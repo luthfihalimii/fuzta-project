@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Modules\Approvals\Models\Approval;
 use App\Modules\Branches\Models\Branch;
 use App\Modules\Inventory\Enums\StockMovementType;
 use App\Modules\Inventory\Models\Ingredient;
@@ -14,6 +15,7 @@ use App\Modules\Purchasing\Http\Controllers\PurchaseController;
 use App\Modules\Purchasing\Http\Controllers\SupplierController;
 use App\Modules\Purchasing\Models\Purchase;
 use App\Modules\Purchasing\Models\Supplier;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -115,11 +117,21 @@ class PurchaseHttpTest extends TestCase
         );
     }
 
-    public function test_kitchen_form_and_submit_records_purchase_with_ledger_and_audit(): void
+    public function test_owner_approves_kitchen_purchase_with_ledger_and_audit(): void
     {
         $this->actingAs($this->kitchen)
             ->post('/kitchen/purchases', $this->payload())
             ->assertRedirect();
+
+        $this->assertDatabaseEmpty('purchases');
+        $this->assertDatabaseEmpty('stock_movements');
+        $approval = $this->approvePurchase();
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'approval.approved',
+            'target_id' => $approval->id,
+            'actor_id' => $this->owner->id,
+            'branch_id' => $this->branchA->id,
+        ]);
 
         $purchase = Purchase::sole();
         $this->assertSame($this->branchA->id, $purchase->branch_id);
@@ -150,6 +162,8 @@ class PurchaseHttpTest extends TestCase
             ->post('/pos/purchases', $this->payload())
             ->assertRedirect();
 
+        $this->assertDatabaseEmpty('purchases');
+        $this->approvePurchase();
         $this->assertDatabaseHas('purchases', [
             'branch_id' => $this->branchA->id,
             'recorded_by' => $this->cashier->id,
@@ -162,6 +176,8 @@ class PurchaseHttpTest extends TestCase
             ->post('/admin/purchases', $this->payload())
             ->assertRedirect();
 
+        $this->assertDatabaseEmpty('purchases');
+        $this->approvePurchase();
         $this->assertDatabaseHas('purchases', [
             'branch_id' => $this->branchA->id,
             'recorded_by' => $this->owner->id,
@@ -234,13 +250,16 @@ class PurchaseHttpTest extends TestCase
 
     public function test_received_exactly_90_days_ago_is_accepted(): void
     {
+        $this->travelTo(CarbonImmutable::parse('2026-12-01 01:00:00', 'Asia/Jakarta'));
+
         $this->actingAs($this->kitchen)
             ->post('/kitchen/purchases', $this->payload([
-                'received_at' => now()->subDays(90)->toDateString(),
+                'received_at' => now('Asia/Jakarta')->subDays(90)->toDateString(),
             ]))
             ->assertRedirect();
 
-        $this->assertDatabaseCount('purchases', 1);
+        $this->assertDatabaseEmpty('purchases');
+        $this->assertDatabaseCount('approvals', 1);
     }
 
     public function test_missing_supplier_is_404(): void
@@ -259,14 +278,46 @@ class PurchaseHttpTest extends TestCase
         $this->actingAs($this->kitchen)->post('/kitchen/purchases', $payload)->assertRedirect();
         $this->actingAs($this->kitchen)->post('/kitchen/purchases', $payload)->assertRedirect();
 
+        $this->assertDatabaseEmpty('purchases');
+        $approval = $this->approvePurchase();
+
+        $this->actingAs($this->owner)->post("/admin/approvals/{$approval->id}/approve")->assertRedirect();
+        $this->actingAs($this->kitchen)->post('/kitchen/purchases', $payload)->assertRedirect();
+
+        $this->assertDatabaseCount('approvals', 1);
         $this->assertSame(1, Purchase::query()->count());
         $this->assertSame(1, StockMovement::query()->count());
         $this->assertSame(25000, StockBalance::sole()->quantity);
     }
 
+    public function test_approval_rejects_changed_conversion_without_posting_ledger(): void
+    {
+        $this->actingAs($this->cashier)->post('/pos/purchases', $this->payload())
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $approval = Approval::sole();
+
+        UnitConversion::query()->where('from_unit_id', $this->kg->id)->update(['to_quantity' => 500]);
+        $this->actingAs($this->owner)->postJson("/admin/approvals/{$approval->id}/approve")
+            ->assertUnprocessable()->assertJsonValidationErrors('approval');
+
+        $this->assertSame(Approval::PENDING, $approval->fresh()->status);
+        $this->assertDatabaseEmpty('purchases');
+        $this->assertDatabaseEmpty('stock_movements');
+    }
+
+    public function test_direct_receipt_cannot_use_reserved_po_key(): void
+    {
+        $this->actingAs($this->owner)->postJson('/admin/purchases', $this->payload([
+            'idempotency_key' => 'PO:12345678',
+        ]))->assertUnprocessable()->assertJsonValidationErrors('idempotency_key');
+
+        $this->assertDatabaseEmpty('approvals');
+    }
+
     public function test_manual_receipt_still_owner_only(): void
     {
         $payload = [
+            'idempotency_key' => (string) Str::uuid(),
             'ingredient_id' => $this->ingredient->id,
             'quantity' => 5,
             'type' => 'receipt',
@@ -275,6 +326,16 @@ class PurchaseHttpTest extends TestCase
 
         $this->actingAs($this->owner)->post('/admin/stock/movements', $payload)->assertRedirect();
         $this->actingAs($this->kitchen)->post('/admin/stock/movements', $payload)->assertForbidden();
+    }
+
+    private function approvePurchase(): Approval
+    {
+        $approval = Approval::sole();
+        $this->actingAs($this->owner)->post("/admin/approvals/{$approval->id}/approve")
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        return $approval;
     }
 
     /**
@@ -286,7 +347,7 @@ class PurchaseHttpTest extends TestCase
         return array_merge([
             'branch_id' => $this->branchA->id,
             'supplier_id' => $this->supplier->id,
-            'received_at' => now()->toDateString(),
+            'received_at' => now('Asia/Jakarta')->toDateString(),
             'reference' => 'INV-2026-001',
             'idempotency_key' => (string) Str::uuid(),
             'items' => [$this->line()],
@@ -321,8 +382,8 @@ class PurchaseHttpTest extends TestCase
             'inactive supplier' => $this->payload([
                 'supplier_id' => Supplier::factory()->create(['is_active' => false])->id,
             ]),
-            'received tomorrow' => $this->payload(['received_at' => now()->addDay()->toDateString()]),
-            'received 91 days ago' => $this->payload(['received_at' => now()->subDays(91)->toDateString()]),
+            'received tomorrow' => $this->payload(['received_at' => now('Asia/Jakarta')->addDay()->toDateString()]),
+            'received 91 days ago' => $this->payload(['received_at' => now('Asia/Jakarta')->subDays(91)->toDateString()]),
         };
     }
 }
