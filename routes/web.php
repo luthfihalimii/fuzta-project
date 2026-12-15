@@ -157,6 +157,9 @@ Route::middleware(['auth', 'role:owner'])->prefix('admin')->group(function () {
     Route::get('/branches', [BranchController::class, 'index'])->name('admin.branches.index');
     Route::post('/branches', [BranchController::class, 'store'])->name('admin.branches.store');
     Route::patch('/branches/{branch}', [BranchController::class, 'update'])->name('admin.branches.update');
+    Route::put('/branches/{branch}/schedule', [BranchController::class, 'saveSchedule'])->name('admin.branches.schedule.save');
+    Route::delete('/branches/{branch}/schedule/{schedule}', [BranchController::class, 'deleteSchedule'])
+        ->scopeBindings()->name('admin.branches.schedule.delete');
 
     Route::prefix('catalog')->name('admin.catalog.')->group(function () {
         Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');

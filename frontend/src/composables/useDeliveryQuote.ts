@@ -10,6 +10,7 @@ const SEARCH_DEBOUNCE_MS = 400
 
 interface UseDeliveryQuoteOptions {
   branchId: Ref<string>
+  branchOpen: Ref<boolean>
   fulfillment: Ref<Fulfillment>
   items: Ref<OrderItemPayload[]>
 }
@@ -22,7 +23,7 @@ interface UseDeliveryQuoteOptions {
  * dan supaya aturan "pickup selalu gratis, delivery butuh area" hanya ada di
  * satu tempat.
  */
-export function useDeliveryQuote({ branchId, fulfillment, items }: UseDeliveryQuoteOptions) {
+export function useDeliveryQuote({ branchId, branchOpen, fulfillment, items }: UseDeliveryQuoteOptions) {
   const areaQuery = ref('')
   const areas = ref<Area[]>([])
   const areasLoading = ref(false)
@@ -119,7 +120,7 @@ export function useDeliveryQuote({ branchId, fulfillment, items }: UseDeliveryQu
       return
     }
 
-    if (!branchId.value || !selectedArea.value) return
+    if (!branchOpen.value || !branchId.value || !selectedArea.value) return
 
     quoteLoading.value = true
     try {
@@ -145,7 +146,7 @@ export function useDeliveryQuote({ branchId, fulfillment, items }: UseDeliveryQu
     }
   }
 
-  watch([fulfillment, selectedArea, branchId, items], loadQuote, { immediate: true })
+  watch([fulfillment, selectedArea, branchId, branchOpen, items], loadQuote, { immediate: true })
 
   return {
     areaQuery,

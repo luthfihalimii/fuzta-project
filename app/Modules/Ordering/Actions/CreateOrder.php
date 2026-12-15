@@ -4,6 +4,7 @@ namespace App\Modules\Ordering\Actions;
 
 use App\Models\User;
 use App\Modules\Branches\Models\Branch;
+use App\Modules\Branches\Support\OpeningHours;
 use App\Modules\Catalog\Actions\PriceOrderItems;
 use App\Modules\Identity\Actions\WriteAuditLog;
 use App\Modules\Inventory\Actions\ReserveOrderIngredients;
@@ -14,6 +15,7 @@ use App\Modules\Ordering\Models\Order;
 use App\Modules\Ordering\Models\OrderItem;
 use App\Modules\Ordering\Models\OrderItemModifier;
 use App\Modules\Ordering\Support\OrderRequestFingerprint;
+use App\Modules\Ordering\Support\OrderRequestLock;
 use App\Modules\Payments\Enums\PaymentStatus;
 use App\Modules\Shifts\Actions\ResolveOpenShift;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -45,14 +47,6 @@ class CreateOrder
             return $existing;
         }
 
-        $branch = Branch::query()->find($data->branchId);
-
-        if ($branch === null || ! $branch->is_active) {
-            throw ValidationException::withMessages([
-                'branch_id' => 'Cabang tidak aktif.',
-            ]);
-        }
-
         if ($data->items === []) {
             throw ValidationException::withMessages([
                 'items' => 'Pesanan harus memiliki minimal satu item.',
@@ -60,12 +54,16 @@ class CreateOrder
         }
 
         try {
-            return DB::transaction(function () use ($actor, $data, $branch, $fingerprint): Order {
+            return DB::transaction(function () use ($actor, $data, $fingerprint): Order {
+                OrderRequestLock::acquire($data->branchId, $data->idempotencyKey);
+                $branch = Branch::query()->sharedLock()->find($data->branchId);
                 $existing = $this->findExisting($actor, $data, $fingerprint, lock: true);
 
                 if ($existing !== null) {
                     return $existing;
                 }
+
+                $branch = OpeningHours::ensureOrderable($branch);
 
                 $shift = ($this->resolveOpenShift)($actor, $data->branchId, lockForShare: true);
                 $cutoff = $shift->scheduled_end_at->addMinutes((int) config('shifts.auto_close_grace_minutes', 15));

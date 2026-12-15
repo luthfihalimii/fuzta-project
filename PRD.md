@@ -274,7 +274,7 @@ Implemented in the current release: customers sign in over `/api/v1` with a phon
 - **P0** Branch-specific availability and inventory are supported.
 - **P1** Temporary closures and special operating hours can be configured.
 
-Implemented in the current release: each branch stores a daily opening/closing time (`H:i`, default 09:00–21:00), editable by the owner on the branch page; the open/closed status is computed on the client (not the server) from the device time — opening inclusive, closing exclusive, and inverted ranges treated as closed — and shown as a chip on the POS and kitchen pages. The status never blocks order creation: the POS shows a soft warning when the active branch is outside its hours. Weekly schedules, temporary closures, and order blocking remain P1. Detail: `docs/superpowers/specs/2026-10-31-branch-opening-hours-design.md`.
+Each branch has regular opening hours and can have one owner-managed schedule per date in Asia/Jakarta. A dated schedule can close the branch all day or define special hours on that date. Closing blocks new customer web and POS orders. Existing orders remain available for fulfillment, payment under existing shift rules, and idempotent recovery. Dated schedule changes are audited.
 
 ### 7.3 Product Catalog and Pricing
 
@@ -300,6 +300,8 @@ Implemented in the current release: one photo per product, uploaded by the owner
 - **P1** Customer order history and reorder.
 - **P1** Scheduled pickup orders, if the business confirms this workflow.
 
+Signed-in customers can review a past order against the selected branch's current catalog and availability. After confirmation, eligible lines are added to the existing cart for the regular checkout flow.
+
 ### 7.5 Payments
 
 - **P0** Support cash payment at the branch or on collection, if enabled.
@@ -323,7 +325,7 @@ Payment provider, fees, settlement schedule, and supported methods must be confi
 - **P0** Receipt or order confirmation can be printed or displayed.
 - **P1** Cashier performance and shift discrepancy reports.
 
-Implemented in the current release: per-cashier shifts with windows, branch float, owner cash in/out, manual close with counted cash/deposit/variance/note, auto-close with cash reconciliation, immutable closed shifts, per-shift reports, and daily summary per branch and cashier. Cashier performance metrics remain open.
+The owner can inspect per-cashier shifts and summaries by cashier, branch, and WIB period. The performance report includes shift count, paid transactions, shifts with discrepancies, cash overages and shortages, and shifts pending reconciliation. Refunds completed after the shift that received payment closed are shown separately from the recorded cash discrepancy.
 
 ### 7.7 Kitchen Operations
 

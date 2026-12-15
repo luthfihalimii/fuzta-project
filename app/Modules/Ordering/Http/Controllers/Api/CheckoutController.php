@@ -5,6 +5,8 @@ namespace App\Modules\Ordering\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\QuoteCustomerOrderRequest;
 use App\Http\Requests\StoreCustomerOrderRequest;
+use App\Modules\Branches\Models\Branch;
+use App\Modules\Branches\Support\OpeningHours;
 use App\Modules\Catalog\Actions\PriceOrderItems;
 use App\Modules\Delivery\Actions\QuoteDelivery;
 use App\Modules\Ordering\Actions\CreateCustomerOrder;
@@ -31,6 +33,8 @@ class CheckoutController extends Controller
     public function quote(QuoteCustomerOrderRequest $request): JsonResponse
     {
         $branchId = (int) $request->validated('branch_id');
+        OpeningHours::ensureOrderable(Branch::query()->find($branchId));
+
         $items = $request->validated('items');
         $priced = ($this->priceOrderItems)($branchId, $items);
 
@@ -101,8 +105,8 @@ class CheckoutController extends Controller
 
         // Replay key yang sudah ada: langsung kembalikan order lama — tanpa harga/quote
         // (Biteship down pun tidak boleh menghalangi melihat order yang sudah dibuat).
-        // Key milik customer lain → 409 (guard di dalam findExistingByKey).
-        $order = $this->createCustomerOrder->findExistingByKey($data);
+        // Key milik customer lain → 409.
+        $order = $this->createCustomerOrder->preflight($data);
 
         if ($order === null) {
             // Harga dihitung ulang server; fee ongkir client (kalau dikirim) diabaikan total.

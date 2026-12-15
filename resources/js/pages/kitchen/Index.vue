@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, usePage, usePoll } from '@inertiajs/vue3';
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { realtimeEcho } from '@/bootstrap/echo';
 import { formatElapsed } from '@/lib/datetime';
 import { getJson, HttpError, patchJson } from '@/lib/http';
-import type { BranchOption, BranchSummary, PosOrder } from '@/lib/order';
-import { isOpenNow } from '@/lib/opening-hours';
+import type {
+    BranchOpeningStatus,
+    BranchOption,
+    BranchSummary,
+    PosOrder,
+} from '@/lib/order';
 import { isLate, shouldRing, type RealtimeNotification } from '@/lib/realtime';
 import { playBeep, unlockAudio } from '@/lib/sound';
 import { channelLabel } from '@/lib/status';
@@ -19,6 +23,7 @@ type KitchenStatus =
 
 const props = defineProps<{
     branch: BranchSummary | null;
+    branch_schedule: BranchOpeningStatus | null;
     branches: BranchOption[];
     canChooseBranch: boolean;
     kitchenLateMinutes: number;
@@ -104,16 +109,8 @@ const columns = computed(() =>
     })),
 );
 
-const isOpen = computed(
-    () =>
-        !!props.branch &&
-        props.branch.is_active &&
-        isOpenNow(
-            props.branch.opens_at,
-            props.branch.closes_at,
-            new Date(now.value),
-        ),
-);
+const isOpen = computed(() => props.branch_schedule?.is_open ?? false);
+usePoll(60_000, { only: ['branch_schedule'] });
 
 async function loadOrders(initial = false): Promise<void> {
     const currentRequest = ++requestId;
@@ -381,7 +378,17 @@ onUnmounted(() => {
                         class="shrink-0 text-xs font-semibold"
                     >
                         {{ isOpen ? 'Buka' : 'Tutup' }}
-                        {{ branch.opens_at }} –{{ branch.closes_at }}
+                        <template
+                            v-if="
+                                branch_schedule &&
+                                !branch_schedule.is_closed_all_day
+                            "
+                        >
+                            {{ branch_schedule.opens_at }}–{{
+                                branch_schedule.closes_at
+                            }}
+                            WIB
+                        </template>
                     </span>
                 </div>
 

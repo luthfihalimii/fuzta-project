@@ -25,7 +25,7 @@ class QuoteCustomerOrderRequest extends FormRequest
             'items.*.product_id' => ['required', 'integer', 'exists:products,id'],
             'items.*.variant_id' => ['nullable', 'integer', 'exists:product_variants,id'],
             'items.*.modifier_ids' => ['sometimes', 'array'],
-            'items.*.modifier_ids.*' => ['integer', 'distinct', 'exists:modifiers,id'],
+            'items.*.modifier_ids.*' => ['integer', 'exists:modifiers,id'],
             'items.*.quantity' => ['required', 'integer', 'between:1,99'],
             'items.*.note' => ['nullable', 'string', 'max:255'],
         ];

@@ -104,7 +104,7 @@ Auth opsional pada `POST /checkout/quote` / `POST /orders`: tanpa token tetap ja
 
 ## 1. `GET /branches`
 
-Cabang aktif, diurutkan nama. `is_open` dihitung server (zona `Asia/Jakarta`, batas tutup eksklusif). `supports_delivery` = `true` bila cabang sudah dikonfigurasi area Biteship (`delivery_area_id`); frontend bisa memangkas pilihan delivery berdasarkan field ini.
+Cabang aktif, diurutkan nama. `is_open` dihitung server dari jadwal efektif dalam `Asia/Jakarta`. Jam buka inklusif dan jam tutup eksklusif. `opens_at` dan `closes_at` memuat jam khusus pada tanggalnya. Jika tutup sepanjang hari, `is_closed_all_day` bernilai `true` dan `is_open` bernilai `false`. `supports_delivery` = `true` bila cabang sudah dikonfigurasi area Biteship (`delivery_area_id`); frontend bisa memangkas pilihan delivery berdasarkan field ini.
 
 Respons `200`:
 
@@ -120,6 +120,7 @@ Respons `200`:
             "opens_at": "10:00",
             "closes_at": "22:00",
             "is_open": true,
+            "is_closed_all_day": false,
             "supports_delivery": true
         }
     ]
@@ -733,7 +734,17 @@ Online order baru selalu masuk `queued`; dapur hanya memproses yang sudah `paid`
 - Katalog tidak memuat sisa stok; `weight_grams` produk dipakai untuk menghitung berat pengiriman (fallback 500 g bila belum diisi).
 - Order online tak bisa dibatalkan customer; pembatalan/refund via kasir/owner + dashboard DOKU.
 
+### `GET /me/orders/{token}/reorder?branch_id={id}`
+
+Pratinjau pesanan ulang memakai bearer akun pemilik pesanan. API mengembalikan `branch`, `original_branch`, dan `items`. Tiap item memuat nama dan harga satuan sebelumnya. `current` memuat item dan harga terkini, atau `null` dengan `unavailable_reason`. Cabang harus aktif. Token yang tidak terlihat oleh akun menghasilkan `404`. Pratinjau tidak menulis pesanan. Pelanggan mengonfirmasi penambahan item ke keranjang dan melanjutkan checkout biasa.
+
+Checkout web mengembalikan `422` dengan `errors.branch_id` saat cabang tidak menerima pesanan baru. Replay permintaan yang sudah tercatat masih dapat mengembalikan pesanan lama.
+
 ## Rute internal staf
+
+- `PUT /admin/branches/{branch}/schedule` menyimpan jadwal untuk satu cabang dan tanggal dengan `date` (`YYYY-MM-DD`), `is_closed` (boolean) dan jam khusus `opens_at` serta `closes_at` (`HH:mm`) pada tanggal yang sama jika cabang buka. Owner dapat menghapus jadwal melalui `DELETE /admin/branches/{branch}/schedule/{schedule}`. Perubahan dicatat di audit.
+- `POST /pos/orders` menghasilkan `422` dengan `errors.branch_id` untuk pesanan baru di cabang tutup. Pembayaran dan persiapan pesanan lama mengikuti aturan shift dan status yang berlaku.
+- `GET /admin/shifts?view=performance` menampilkan metrik per kasir dan cabang untuk filter `from`, `to`, `branch`, dan `user`. Periode memakai tanggal buka shift dalam WIB. Refund yang selesai setelah shift penerima pembayaran ditutup tampil terpisah dari nominal lebih atau kurang saat penutupan.
 
 - `GET /kitchen/orders?status=active` mengembalikan pesanan aktif yang sudah dibayar untuk cabang yang boleh diakses staf. Gunakan `status=completed` untuk riwayat terbaru. Perubahan status tetap melalui `PATCH /kitchen/orders/{order}/status`.
 - `POST /admin/stock/ingredients` dapat menerima `opening_quantity` sebagai bilangan bulat positif. Jika diisi, sertakan `opening_branch_id` dan `opening_reason`. Permintaan tetap khusus owner. Bahan, saldo awal, dan baris ledger bertipe `opening` disimpan dalam satu transaksi.

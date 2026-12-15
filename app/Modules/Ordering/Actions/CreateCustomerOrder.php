@@ -16,6 +16,7 @@ use App\Modules\Ordering\Models\Order;
 use App\Modules\Ordering\Models\OrderItem;
 use App\Modules\Ordering\Models\OrderItemModifier;
 use App\Modules\Ordering\Support\OrderRequestFingerprint;
+use App\Modules\Ordering\Support\OrderRequestLock;
 use App\Modules\Payments\Enums\PaymentStatus;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Arr;
@@ -44,20 +45,6 @@ class CreateCustomerOrder
             return $existing;
         }
 
-        $branch = Branch::query()->find($data->branchId);
-
-        if ($branch === null || ! $branch->is_active) {
-            throw ValidationException::withMessages([
-                'branch_id' => 'Cabang tidak aktif.',
-            ]);
-        }
-
-        if (! OpeningHours::isOpen($branch->opens_at, $branch->closes_at)) {
-            throw ValidationException::withMessages([
-                'branch_id' => 'Cabang sedang tutup.',
-            ]);
-        }
-
         if ($data->items === []) {
             throw ValidationException::withMessages([
                 'items' => 'Pesanan harus memiliki minimal satu item.',
@@ -65,12 +52,16 @@ class CreateCustomerOrder
         }
 
         try {
-            return DB::transaction(function () use ($data, $branch, $deliveryFee): Order {
+            return DB::transaction(function () use ($data, $deliveryFee): Order {
+                OrderRequestLock::acquire($data->branchId, $data->idempotencyKey);
+                $branch = Branch::query()->sharedLock()->find($data->branchId);
                 $existing = $this->findExistingByKey($data, lock: true);
 
                 if ($existing !== null) {
                     return $existing;
                 }
+
+                $branch = OpeningHours::ensureOrderable($branch);
 
                 $pricedItems = ($this->priceOrderItems)($data->branchId, $data->items);
                 $subtotal = array_sum(array_column($pricedItems, 'line_total'));
@@ -145,14 +136,28 @@ class CreateCustomerOrder
         }
     }
 
-    /**
-     * Cari order berdasarkan kunci idempoten per cabang (dipakai controller
-     * untuk replay cepat sebelum harga/quote; tetap dipanggil ulang di
-     * dalam transaksi sebagai pertahanan kedua). Kunci milik customer
-     * lain (termasuk tamu null vs customer) → 409; order lama tidak
-     * boleh disentuh.
-     */
-    public function findExistingByKey(CustomerOrderData $data, bool $lock = false): ?Order
+    public function preflight(CustomerOrderData $data): ?Order
+    {
+        $existing = $this->findExistingByKey($data);
+
+        if ($existing !== null) {
+            return $existing;
+        }
+
+        return DB::transaction(function () use ($data): ?Order {
+            OrderRequestLock::acquire($data->branchId, $data->idempotencyKey);
+            $branch = Branch::query()->sharedLock()->find($data->branchId);
+            $existing = $this->findExistingByKey($data);
+
+            if ($existing === null) {
+                OpeningHours::ensureOrderable($branch);
+            }
+
+            return $existing;
+        });
+    }
+
+    private function findExistingByKey(CustomerOrderData $data, bool $lock = false): ?Order
     {
         $query = Order::query()
             ->where('branch_id', $data->branchId)

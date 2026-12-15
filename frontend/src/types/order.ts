@@ -69,6 +69,25 @@ export interface ApiOrderSummary {
   total: number
 }
 
+export interface ApiReorderPreview {
+  branch: { id: number; name: string }
+  original_branch: { id: number; name: string | null }
+  items: {
+    product_name: string
+    variant_name: string | null
+    modifier_names: string[]
+    quantity: number
+    previous_unit_price: number
+    unavailable_reason: string | null
+    current: (Omit<ApiOrderItem, 'note' | 'modifiers'> & {
+      product_id: number
+      variant_id: number | null
+      image_url: string | null
+      modifiers: { modifier_id: number; modifier_name: string; price_delta: number }[]
+    }) | null
+  }[]
+}
+
 export interface ApiPageMeta {
   current_page: number
   last_page: number

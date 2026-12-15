@@ -163,7 +163,9 @@ const modeClass = (active: boolean): string =>
       class="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900"
       role="status"
     >
-      Cabang ini sedang tutup (buka {{ hours }} WIB). Pesanan baru belum bisa dibuat.
+      <template v-if="branch.selected.isClosedAllDay">Cabang tutup hari ini.</template>
+      <template v-else>Cabang sedang tutup. Jam operasional {{ hours }} WIB.</template>
+      Pesanan baru belum bisa dibuat.
     </p>
 
     <div v-if="open" class="mt-2 rounded-2xl bg-white p-1 shadow-soft ring-1 ring-neutral-200">

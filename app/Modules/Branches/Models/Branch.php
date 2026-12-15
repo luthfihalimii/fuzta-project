@@ -27,6 +27,14 @@ class Branch extends Model
     }
 
     /**
+     * @return HasMany<BranchSchedule, $this>
+     */
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(BranchSchedule::class);
+    }
+
+    /**
      * @return HasMany<User, $this>
      */
     public function users(): HasMany

@@ -3,7 +3,9 @@
 namespace App\Modules\Branches\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Branches\Http\Requests\SaveBranchScheduleRequest;
 use App\Modules\Branches\Models\Branch;
+use App\Modules\Branches\Models\BranchSchedule;
 use App\Modules\Identity\Actions\WriteAuditLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,9 +21,13 @@ class BranchController extends Controller
     {
         $this->authorize('viewAny', Branch::class);
 
+        $today = now('Asia/Jakarta')->toDateString();
+
         return Inertia::render('admin/branches/Index', [
+            'scheduleDate' => $today,
             'branches' => Branch::query()
                 ->withCount('users')
+                ->with(['schedules' => fn ($query) => $query->where('date', '>=', $today)->orderBy('date')])
                 ->orderBy('code')
                 ->get()
                 ->map(fn (Branch $branch) => [
@@ -36,6 +42,10 @@ class BranchController extends Controller
                     'opens_at' => $branch->opens_at,
                     'closes_at' => $branch->closes_at,
                     'users_count' => $branch->users_count,
+                    'schedules' => $branch->schedules->map(fn (BranchSchedule $schedule) => [
+                        'id' => $schedule->id,
+                        ...$this->scheduleSnapshot($schedule),
+                    ])->values(),
                 ]),
         ]);
     }
@@ -141,6 +151,49 @@ class BranchController extends Controller
         });
 
         return back()->with('success', 'Data cabang diperbarui.');
+    }
+
+    public function saveSchedule(SaveBranchScheduleRequest $request, Branch $branch, WriteAuditLog $audit): RedirectResponse
+    {
+        $data = $request->validated();
+
+        DB::transaction(function () use ($request, $branch, $data, $audit): void {
+            $branch = Branch::query()->lockForUpdate()->findOrFail($branch->id);
+            $schedule = $branch->schedules()->firstOrNew(['date' => $data['date']]);
+            $before = $schedule->exists ? $this->scheduleSnapshot($schedule) : [];
+
+            $schedule->fill([
+                'is_closed' => $request->boolean('is_closed'),
+                'opens_at' => $data['opens_at'] ?? null,
+                'closes_at' => $data['closes_at'] ?? null,
+            ])->save();
+
+            $audit($request->user(), 'branch.schedule_saved', $schedule, $before, $this->scheduleSnapshot($schedule));
+        });
+
+        return back()->with('success', 'Jadwal cabang disimpan.');
+    }
+
+    public function deleteSchedule(Request $request, Branch $branch, BranchSchedule $schedule, WriteAuditLog $audit): RedirectResponse
+    {
+        $this->authorize('update', $branch);
+
+        DB::transaction(function () use ($request, $branch, $schedule, $audit): void {
+            $branch = Branch::query()->lockForUpdate()->findOrFail($branch->id);
+            $schedule = $branch->schedules()->findOrFail($schedule->id);
+            $before = $this->scheduleSnapshot($schedule);
+            $schedule->delete();
+
+            $audit($request->user(), 'branch.schedule_removed', $schedule, $before, []);
+        });
+
+        return back()->with('success', 'Jadwal dihapus. Cabang kembali mengikuti jam harian pada tanggal itu.');
+    }
+
+    /** @return array<string, mixed> */
+    private function scheduleSnapshot(BranchSchedule $schedule): array
+    {
+        return $schedule->only(['date', 'is_closed', 'opens_at', 'closes_at']);
     }
 
     /**

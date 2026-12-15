@@ -42,6 +42,235 @@ async function givenCart(page: Page, supportsDelivery = false): Promise<void> {
     );
 }
 
+async function givenHistoryOrder(page: Page) {
+    await page.addInitScript(() => {
+        localStorage.setItem(
+            'pf_session',
+            JSON.stringify({
+                token: 'history-auth-token',
+                user: { id: '1', name: 'Pelanggan Uji', phone: '081234567890' },
+            }),
+        );
+    });
+    const previous = {
+        order_number: 'PF-OLD-001',
+        token: 'previous-order-token',
+        channel: 'takeaway',
+        status: 'completed',
+        payment_status: 'paid',
+        total: 100000,
+    };
+    await page.route('**/api/v1/me/orders?page=1', (route) =>
+        route.fulfill({
+            json: {
+                orders: [previous],
+                meta: { current_page: 1, last_page: 1, per_page: 10, total: 1 },
+            },
+        }),
+    );
+    return previous;
+}
+
+test('reorder reviews current availability and merges into the cart after confirmation', async ({
+    page,
+}) => {
+    await givenCart(page);
+    const previous = await givenHistoryOrder(page);
+
+    let previewAttempts = 0;
+    await page.route(
+        `**/api/v1/me/orders/${previous.token}/reorder?branch_id=1`,
+        (route) => {
+            expect(route.request().headers().authorization).toBe(
+                'Bearer history-auth-token',
+            );
+            if (++previewAttempts === 1) {
+                return route.fulfill({
+                    status: 503,
+                    json: { message: 'Gagal memeriksa katalog.' },
+                });
+            }
+            return route.fulfill({
+                json: {
+                    branch: { id: 1, name: 'Cabang Uji' },
+                    original_branch: { id: 2, name: 'Cabang Lama' },
+                    items: [
+                        {
+                            product_name: 'Pizza Margherita',
+                            variant_name: null,
+                            modifier_names: [],
+                            quantity: 2,
+                            previous_unit_price: 50000,
+                            unavailable_reason: null,
+                            current: {
+                                product_id: 1,
+                                product_name: 'Pizza Margherita',
+                                variant_id: null,
+                                variant_name: null,
+                                image_url: null,
+                                modifiers: [],
+                                quantity: 2,
+                                unit_price: 58000,
+                                line_total: 116000,
+                            },
+                        },
+                        {
+                            product_name: 'Pizza Jamur',
+                            variant_name: 'Jumbo',
+                            modifier_names: ['Keju'],
+                            quantity: 1,
+                            previous_unit_price: 41000,
+                            unavailable_reason:
+                                'Stok tidak cukup untuk jumlah ini di cabang pilihanmu.',
+                            current: null,
+                        },
+                    ],
+                },
+            });
+        },
+    );
+
+    const newOrder = {
+        ...previous,
+        order_number: 'PF-NEW-001',
+        token: 'new-order-token',
+        total: 174000,
+        items: [],
+    };
+    const checkout: Array<{ key: string; items: unknown }> = [];
+    await page.route('**/api/v1/orders', (route) => {
+        checkout.push({
+            key: route.request().headers()['idempotency-key'],
+            items: route.request().postDataJSON().items,
+        });
+        return route.fulfill({
+            json: { token: newOrder.token, order: newOrder },
+        });
+    });
+    await page.route(`**/api/v1/orders/${newOrder.token}`, (route) =>
+        route.fulfill({ json: { order: newOrder } }),
+    );
+
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto('/orders');
+    const reorder = page.getByRole('button', { name: 'Pesan lagi' });
+    await expect(
+        page.getByRole('link', { name: 'Lihat detail' }),
+    ).toHaveAttribute('href', `/orders/${previous.token}`);
+    await reorder.press('Enter');
+    const preview = page.getByRole('region', { name: 'Tinjau pesanan ulang' });
+    await expect(preview.getByRole('alert')).toHaveText(
+        'Gagal memeriksa katalog.',
+    );
+    await preview.getByRole('button', { name: 'Coba lagi' }).click();
+    await expect(preview.getByText('Cabang Lama')).toBeVisible();
+    await expect(preview.getByText('Cabang Uji')).toBeVisible();
+    await expect(preview.getByText(/Harga sekarang.*58\.000/)).toBeVisible();
+    await expect(preview.getByText(/Sebelumnya.*50\.000/)).toBeVisible();
+    await expect(
+        preview.getByText(
+            'Stok tidak cukup untuk jumlah ini di cabang pilihanmu.',
+        ),
+    ).toBeVisible();
+    await expect(
+        preview.getByText('1 × Pizza Jamur · Jumbo · Keju'),
+    ).toBeVisible();
+    await expect(
+        preview.getByText(/ditambahkan ke 1 item di keranjangmu/),
+    ).toBeVisible();
+    await preview.getByRole('button', { name: 'Batal' }).press('Escape');
+    await expect(preview).toHaveCount(0);
+    await expect(reorder).toBeFocused();
+    const readCart = () =>
+        page.evaluate(() =>
+            JSON.parse(localStorage.getItem('pf_cart') ?? '[]'),
+        );
+    expect(await readCart()).toMatchObject([{ quantity: 1, price: 50000 }]);
+
+    await reorder.click();
+    await preview.getByRole('button', { name: 'Batal' }).click();
+    expect(await readCart()).toMatchObject([{ quantity: 1, price: 50000 }]);
+    await reorder.click();
+    await preview
+        .getByRole('button', { name: 'Tambahkan ke keranjang' })
+        .click();
+    await expect(page.getByRole('status')).toHaveText(
+        'Item tersedia sudah masuk keranjang.',
+    );
+    expect(await readCart()).toMatchObject([{ quantity: 3, price: 58000 }]);
+    expect(checkout).toHaveLength(0);
+
+    await page.getByRole('link', { name: 'Lihat keranjang' }).click();
+    await expect(page).toHaveURL('/checkout');
+    expect(checkout).toHaveLength(0);
+    await page.getByRole('button', { name: 'Buat pesanan' }).click();
+    await expect(page).toHaveURL(`/orders/${newOrder.token}?new=1`);
+    expect(checkout).toEqual([
+        {
+            key: expect.stringMatching(/^[\da-f-]{36}$/i),
+            items: [{ product_id: 1, quantity: 3 }],
+        },
+    ]);
+    expect(errors).toEqual([]);
+});
+
+test('reorder keeps the cart when its saved branch is no longer active', async ({
+    page,
+}) => {
+    await givenCart(page);
+    const previous = await givenHistoryOrder(page);
+    await page.route('**/api/v1/branches', (route) =>
+        route.fulfill({
+            json: {
+                branches: [
+                    {
+                        id: 2,
+                        code: 'PF-02',
+                        name: 'Cabang Baru',
+                        opens_at: '09:00',
+                        closes_at: '21:00',
+                        is_open: true,
+                    },
+                ],
+            },
+        }),
+    );
+    await page.route('**/api/v1/products?branch_id=1', (route) =>
+        route.fulfill({ json: { products: [] } }),
+    );
+
+    const previewRequests: string[] = [];
+    page.on('request', (request) => {
+        if (request.url().includes(`/me/orders/${previous.token}/reorder`))
+            previewRequests.push(request.url());
+    });
+
+    await page.goto('/orders');
+    await page.getByRole('button', { name: 'Pesan lagi' }).click();
+    const preview = page.getByRole('region', { name: 'Tinjau pesanan ulang' });
+    await expect(preview.getByRole('alert')).toHaveText(
+        'Cabang yang tersimpan sudah tidak aktif.',
+    );
+    await preview.getByRole('link', { name: 'Pilih cabang di menu' }).click();
+    await expect(page).toHaveURL('/menu');
+    await page.getByRole('button', { name: 'Pilih cabang' }).click();
+    await page.getByRole('option', { name: /Cabang Baru/ }).click();
+    await expect(
+        page.getByRole('button', { name: 'Ya, pindah cabang' }),
+    ).toBeVisible();
+
+    const saved = await page.evaluate(() => ({
+        branch: localStorage.getItem('pf_branch'),
+        cart: JSON.parse(localStorage.getItem('pf_cart') ?? '[]'),
+    }));
+    expect(saved).toMatchObject({
+        branch: '1',
+        cart: [{ quantity: 1, price: 50000 }],
+    });
+    expect(previewRequests).toEqual([]);
+});
+
 test('customer recovers the original cart and resumes invoice creation', async ({
     page,
 }) => {
@@ -305,5 +534,48 @@ test('delivery uses the saved address and quotes the cheapest courier without an
     await expect(page.getByLabel('Nama penerima')).toHaveValue('Penerima Uji');
     await expect(
         page.getByText('Kurir A · Instan', { exact: true }),
+    ).toBeVisible();
+});
+
+test('checkout refreshes a branch that reopens without losing the cart', async ({
+    page,
+}) => {
+    await page.clock.install();
+    await givenCart(page);
+
+    let open = false;
+    await page.route('**/api/v1/branches', (route) =>
+        route.fulfill({
+            json: {
+                branches: [
+                    {
+                        id: 1,
+                        code: 'PF-01',
+                        name: 'Cabang Uji',
+                        opens_at: '09:00',
+                        closes_at: '21:00',
+                        is_open: open,
+                        is_closed_all_day: !open,
+                        supports_delivery: false,
+                    },
+                ],
+            },
+        }),
+    );
+
+    await page.goto('/checkout');
+    await expect(page.getByText('Cabang tutup hari ini.')).toBeVisible();
+    await page.getByLabel('Nama', { exact: true }).fill('Pelanggan Uji');
+    await page.getByLabel('Nomor HP').fill('081234567890');
+    await expect(
+        page.getByRole('button', { name: /^Cabang (sedang )?tutup$/ }),
+    ).toBeDisabled();
+    open = true;
+    await page.clock.fastForward(31_000);
+    await expect(
+        page.getByRole('button', { name: 'Buat pesanan' }),
+    ).toBeEnabled();
+    await expect(
+        page.getByText('Pizza Margherita', { exact: true }),
     ).toBeVisible();
 });

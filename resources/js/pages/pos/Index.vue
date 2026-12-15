@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { Head, Link, router, usePage, usePoll } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 import Button from '@/components/Button.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import Input from '@/components/Input.vue';
@@ -14,9 +14,13 @@ import ShiftSummary from '@/components/shifts/ShiftSummary.vue';
 import ReceiptPreview from '@/components/pos/ReceiptPreview.vue';
 import StaffLayout from '@/layouts/StaffLayout.vue';
 import { HttpError, postJson } from '@/lib/http';
-import type { BranchOption, BranchSummary, PosOrder } from '@/lib/order';
+import type {
+    BranchOpeningStatus,
+    BranchOption,
+    BranchSummary,
+    PosOrder,
+} from '@/lib/order';
 import { formatRupiah, formatSignedRupiah } from '@/lib/money';
-import { isOpenNow } from '@/lib/opening-hours';
 import type { ShiftReminder, ShiftSummaryData, ShiftWindow } from '@/lib/shift';
 
 type PosVariant = {
@@ -68,6 +72,7 @@ type CartLine = {
 
 const props = defineProps<{
     branch: BranchSummary | null;
+    branch_schedule: BranchOpeningStatus | null;
     branches: BranchOption[];
     canChooseBranch: boolean;
     categories: PosCategory[];
@@ -486,7 +491,9 @@ async function submitOrder(): Promise<void> {
     }
 
     if (!recovering && !props.can_create_orders) {
-        orderError.value = 'Shift sudah melewati batas pesanan. Tutup shift.';
+        orderError.value = props.branch_schedule?.is_open
+            ? 'Shift sudah melewati batas pesanan. Tutup shift.'
+            : 'Cabang sedang tutup. Pesanan baru belum bisa dibuat.';
 
         return;
     }
@@ -553,32 +560,8 @@ function switchBranch(): void {
     );
 }
 
-const now = ref(Date.now());
-
-let hoursTimer: number | null = null;
-
-onMounted(() => {
-    hoursTimer = window.setInterval(() => {
-        now.value = Date.now();
-    }, 60_000);
-});
-
-onUnmounted(() => {
-    if (hoursTimer !== null) {
-        window.clearInterval(hoursTimer);
-    }
-});
-
-const isOpen = computed(
-    () =>
-        !!props.branch &&
-        props.branch.is_active &&
-        isOpenNow(
-            props.branch.opens_at,
-            props.branch.closes_at,
-            new Date(now.value),
-        ),
-);
+const isOpen = computed(() => props.branch_schedule?.is_open ?? false);
+usePoll(30_000, { only: ['branch', 'branch_schedule', 'can_create_orders'] });
 </script>
 
 <template>
@@ -597,9 +580,17 @@ const isOpen = computed(
                                 class="ml-2 font-semibold"
                             >
                                 {{ isOpen ? 'Buka' : 'Tutup' }}
-                                {{ props.branch.opens_at }}–{{
-                                    props.branch.closes_at
-                                }}
+                                <template
+                                    v-if="
+                                        props.branch_schedule &&
+                                        !props.branch_schedule.is_closed_all_day
+                                    "
+                                >
+                                    {{ props.branch_schedule.opens_at }}–{{
+                                        props.branch_schedule.closes_at
+                                    }}
+                                    WIB
+                                </template>
                             </span>
                         </template>
                         <template v-else-if="props.canChooseBranch">
@@ -722,9 +713,12 @@ const isOpen = computed(
                 v-if="props.branch && props.branch.is_active && !isOpen"
                 class="rounded-xl border border-warning/20 bg-warning/10 px-4 py-3 text-sm text-warning"
             >
-                Di luar jam operasional ({{ props.branch.opens_at }}–{{
-                    props.branch.closes_at
-                }}). Pesanan tetap bisa dibuat.
+                {{
+                    props.branch_schedule?.is_closed_all_day
+                        ? 'Cabang tutup hari ini.'
+                        : 'Di luar jam operasional.'
+                }}
+                Pesanan baru belum bisa dibuat.
             </div>
 
             <div

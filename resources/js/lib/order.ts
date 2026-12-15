@@ -79,3 +79,10 @@ export type OrderRow = PosOrder & {
         void: boolean;
     };
 };
+
+export type BranchOpeningStatus = {
+    opens_at: string;
+    closes_at: string;
+    is_open: boolean;
+    is_closed_all_day: boolean;
+};

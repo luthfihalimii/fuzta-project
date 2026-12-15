@@ -7,6 +7,7 @@ use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Inventory\Models\Recipe;
 use App\Modules\Ordering\Models\Order;
+use App\Modules\Ordering\Models\OrderItem;
 use Illuminate\Support\Collection;
 
 class ResolveOrderRequirements
@@ -18,7 +19,25 @@ class ResolveOrderRequirements
      */
     public function __invoke(Order $order): Collection
     {
-        $items = $order->items()->with('modifiers')->get();
+        $requirements = [];
+        foreach ($this->byItem($order->items()->with('modifiers')->get()) as $line) {
+            foreach ($line as $ingredientId => $quantity) {
+                $requirements[$ingredientId] = ($requirements[$ingredientId] ?? 0) + $quantity;
+            }
+        }
+
+        return collect($requirements)->filter()->map(fn (int $quantity): int => $quantity);
+    }
+
+    /**
+     * @param  Collection<int, OrderItem>  $items
+     * @return array<int, array<int, int>> order item ID => ingredient ID => base-unit quantity
+     */
+    public function byItem(Collection $items): array
+    {
+        if ($items->isEmpty()) {
+            return [];
+        }
 
         $targets = [];
         foreach ($items as $item) {
@@ -33,8 +52,9 @@ class ResolveOrderRequirements
 
         $recipes = $this->recipesFor($targets);
 
-        $requirements = [];
+        $byItem = [];
         foreach ($items as $item) {
+            $requirements = [];
             $base = $recipes[ProductVariant::class.':'.$item->variant_id]
                 ?? $recipes[Product::class.':'.$item->product_id]
                 ?? null;
@@ -44,9 +64,11 @@ class ResolveOrderRequirements
             foreach ($item->modifiers as $modifier) {
                 $this->accumulate($requirements, $recipes[Modifier::class.':'.$modifier->modifier_id] ?? null, $item->quantity);
             }
+
+            $byItem[$item->id] = $requirements;
         }
 
-        return collect($requirements)->filter()->map(fn (int $quantity): int => $quantity);
+        return $byItem;
     }
 
     /**

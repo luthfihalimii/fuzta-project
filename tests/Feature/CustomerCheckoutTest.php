@@ -358,6 +358,8 @@ class CustomerCheckoutTest extends TestCase
             ->postJson('/api/v1/orders', $payload)
             ->assertCreated();
 
+        $branch->schedules()->create(['date' => now('Asia/Jakarta')->toDateString(), 'is_closed' => true]);
+
         // Biteship down saat retry key sama: harus tetap 200 + order yang sama, tanpa order baru.
         Http::fake(['api.biteship.com/*' => Http::response(['error' => 'down'], 500)]);
 

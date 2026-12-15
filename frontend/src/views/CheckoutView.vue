@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import { ApiError } from '@/api/client'
@@ -61,7 +61,8 @@ const itemsPayload = computed<OrderItemPayload[]>(() =>
 )
 
 /* ---------- pengiriman (composable) ---------- */
-const quote = useDeliveryQuote({ branchId, fulfillment, items: itemsPayload })
+const branchOpen = computed(() => branch.selected?.isOpen === true)
+const quote = useDeliveryQuote({ branchId, branchOpen, fulfillment, items: itemsPayload })
 const {
   areaQuery,
   areas,
@@ -108,8 +109,19 @@ async function loadSavedAddresses(): Promise<void> {
   }
 }
 
+let branchAvailabilityTimer: number | undefined
+
+function refreshBranchAvailability(): void {
+  if (document.visibilityState === 'visible') {
+    void branch.load(true, { preserveSelection: true })
+  }
+}
+
+onBeforeUnmount(() => window.clearInterval(branchAvailabilityTimer))
+
 onMounted(() => {
-  void branch.load()
+  refreshBranchAvailability()
+  branchAvailabilityTimer = window.setInterval(refreshBranchAvailability, 30_000)
   void loadSavedAddresses()
 })
 watch(fulfillment, () => void loadSavedAddresses())
@@ -145,7 +157,7 @@ const inputClass = (field: Field): string => `field${showError(field) ? ' field-
 const total = computed(() => cart.subtotal + deliveryFee.value)
 const isDelivery = computed(() => fulfillment.value === 'delivery')
 /** Cabang tutup: tombol dinonaktifkan karena backend pasti menolak. Info jam buka ada di bar cabang. */
-const branchClosed = computed(() => branch.selected !== null && !branch.selected.isOpen)
+const branchClosed = computed(() => branch.loaded && !branchOpen.value)
 
 /** Validasi tingkat halaman sebelum memanggil API. */
 function validateBeforeSubmit(): string | null {

@@ -89,6 +89,7 @@ Always run the relevant tests and linters for the code you changed before declar
 - **One business-logic layer.** Put logic in services/actions inside the module. Inertia controllers and `/api/v1` controllers must both call the same actions. Never duplicate checkout, pricing, or stock logic across web and API.
 - **Controllers stay thin:** validate (Form Requests), authorize (Policies/permissions), call an action, return a response.
 - **Laravel is authoritative.** Never trust client-provided prices, discounts, totals, payment state, or stock availability (web or Flutter).
+- Web and POS use the same effective branch schedule in `Asia/Jakarta`. Closing blocks new orders and preserves idempotent recovery and processing of existing orders. Shift performance reports keep refunds after the payment shift closed separate from recorded cash discrepancies.
 - API: consistent JSON and validation-error format, pagination on lists, filters by branch/status/date, no internal DB IDs used as authorization.
 
 ## Non-negotiable business rules

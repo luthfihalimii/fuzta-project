@@ -29,16 +29,25 @@ class AdminShiftController extends Controller
         ShiftDailySummaryQuery $dailySummary,
     ): Response {
         $this->authorize('viewAny', CashierShift::class);
+        $request->validate([
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', ...($request->filled('from') ? ['after_or_equal:from'] : [])],
+        ]);
+
+        $view = match ($request->string('view')->toString()) {
+            'daily' => 'daily',
+            'performance' => 'performance',
+            default => 'shifts',
+        };
 
         $filters = [
             'from' => $request->string('from')->toString(),
             'to' => $request->string('to')->toString(),
             'branch' => $request->integer('branch') ?: null,
             'user' => $request->integer('user') ?: null,
-            'status' => $request->string('status')->toString() ?: null,
+            'status' => $view === 'shifts' ? ($request->string('status')->toString() ?: null) : null,
         ];
 
-        $view = $request->string('view')->toString() === 'daily' ? 'daily' : 'shifts';
         $users = User::query()
             ->whereIn('role', [Role::Cashier, Role::Owner])
             ->orderBy('name')
@@ -51,6 +60,7 @@ class AdminShiftController extends Controller
             'users' => $users,
             'shifts' => $view === 'shifts' ? $report->list($filters) : null,
             'daily' => $view === 'daily' ? ['rows' => $dailySummary($filters)] : null,
+            'performance' => $view === 'performance' ? $report->performance($filters) : null,
         ]);
     }
 
