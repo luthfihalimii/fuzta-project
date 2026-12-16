@@ -23,6 +23,10 @@ use Throwable;
  */
 class HandleBiteshipWebhook
 {
+    private const TERMINAL_STATUSES = ['delivered', 'cancelled', 'returned', 'rejected', 'disposed'];
+
+    private const FORWARD_STATUSES = ['requested', 'confirmed', 'scheduled', 'allocated', 'picking_up', 'picked', 'in_transit', 'dropping_off'];
+
     public function __construct(
         private readonly TransitionOrderStatus $transition,
     ) {}
@@ -48,6 +52,7 @@ class HandleBiteshipWebhook
                 ->first();
 
             if ($order === null) {
+                abort_if(Order::query()->where('shipment_claim_until', '>', now())->exists(), 503, 'Booking pengiriman sedang diproses.');
                 abort(404, 'Order Biteship tidak ditemukan.');
             }
 
@@ -55,6 +60,12 @@ class HandleBiteshipWebhook
 
             if ($raw !== '') {
                 $storedStatus = $this->normalizeStatus($raw, (int) $order->id);
+                if (! $this->acceptsStatus($order->delivery_status, $storedStatus)) {
+                    Log::info('Status Biteship diabaikan.', ['order_id' => $order->id, 'current_status' => $order->delivery_status]);
+                    $storedStatus = '';
+
+                    return;
+                }
                 $order->forceFill(['delivery_status' => $storedStatus])->save();
             }
 
@@ -85,6 +96,22 @@ class HandleBiteshipWebhook
                 'exception' => $e::class,
             ]);
         }
+    }
+
+    private function acceptsStatus(?string $current, string $next): bool
+    {
+        if ($current === $next) {
+            return true;
+        }
+
+        if (in_array($current, self::TERMINAL_STATUSES, true)) {
+            return false;
+        }
+
+        $currentStep = array_search($current, self::FORWARD_STATUSES, true);
+        $nextStep = array_search($next, self::FORWARD_STATUSES, true);
+
+        return $currentStep === false || $nextStep === false || $nextStep >= $currentStep;
     }
 
     /**

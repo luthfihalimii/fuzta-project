@@ -70,10 +70,11 @@ class PriceOrderItems
                 $unitPrice = $product->base_price;
             }
 
-            $modifierIds = array_values(array_unique(array_map(
-                'intval',
-                $item['modifier_ids'] ?? [],
-            )));
+            $modifierIds = array_map('intval', $item['modifier_ids'] ?? []);
+
+            if (count($modifierIds) !== count(array_unique($modifierIds))) {
+                $this->fail($index, 'modifier_ids', 'Satu topping hanya boleh dipilih sekali per item.');
+            }
 
             /** @var Collection<int, Modifier> $modifiers */
             $modifiers = Modifier::query()
@@ -82,7 +83,7 @@ class PriceOrderItems
                 ->keyBy('id');
 
             if ($modifiers->count() !== count($modifierIds)) {
-                $this->fail($index, 'modifier_ids', 'Modifier tidak tersedia untuk produk ini.');
+                $this->fail($index, 'modifier_ids', 'Topping tidak tersedia untuk produk ini.');
             }
 
             $attachedGroups = $product->modifierGroups->keyBy('id');
@@ -93,14 +94,14 @@ class PriceOrderItems
             foreach ($modifierIds as $modifierId) {
                 $modifier = $modifiers->get($modifierId);
 
-                if ($modifier === null || ! $modifier->is_active) {
-                    $this->fail($index, 'modifier_ids', 'Modifier tidak tersedia untuk produk ini.');
+                if ($modifier === null) {
+                    $this->fail($index, 'modifier_ids', 'Topping tidak tersedia untuk produk ini.');
                 }
 
                 $group = $attachedGroups->get($modifier->modifier_group_id);
 
-                if ($group === null) {
-                    $this->fail($index, 'modifier_ids', 'Modifier tidak tersedia untuk produk ini.');
+                if (! $modifier->is_active || $group === null) {
+                    $this->fail($index, 'modifier_ids', 'Topping tidak tersedia untuk produk ini.');
                 }
 
                 $selectedByGroup[$group->id][] = $modifier;

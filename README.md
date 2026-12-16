@@ -1,8 +1,8 @@
 # Pizza Fruzta
 
-Digital ordering and branch operations for two Pizza Fruzta branches: POS with cashier shifts, kitchen display, catalog, inventory ledger, reports, and audit. One Laravel application serves the Inertia/Vue staff UI; the same domain actions are intended to back the future `/api/v1` and mobile clients.
+Digital ordering and branch operations for two Pizza Fruzta branches. Laravel serves the Inertia/Vue staff UI and the `/api/v1` customer API. The separate Vue app in `frontend/` uses that API for customer ordering.
 
-This repository is the first-release MVP. The staff UI records payments in the app (cash or static QRIS); the public customer API (`/api/v1`) adds online QRIS payment via DOKU and delivery via Biteship. There is no loyalty feature or customer mobile app yet.
+The staff UI records cash and static QRIS payments. Customer ordering uses DOKU QRIS and Biteship delivery. The repository does not yet include a Flutter app.
 
 ## Requirements
 

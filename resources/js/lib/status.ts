@@ -84,6 +84,8 @@ export function deliveryStatusLabel(status: string | null): string {
             courier_not_found: 'Kurir tidak ditemukan',
             cancelled: 'Pengiriman dibatalkan',
             failed: 'Gagal dikirim',
+            booking_unknown: 'Booking belum terkonfirmasi',
+            status_unknown: 'Status kurir belum terkonfirmasi',
         }[status] ?? status
     );
 }
@@ -106,6 +108,8 @@ export function deliveryStatusTone(status: string | null): Tone {
 
     if (
         status === 'requested' ||
+        status === 'booking_unknown' ||
+        status === 'status_unknown' ||
         status === 'on_hold' ||
         status === 'return_in_transit'
     ) {

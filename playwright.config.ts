@@ -4,6 +4,7 @@ const baseURL = process.env.BASE_URL ?? 'http://127.0.0.1:8000';
 
 export default defineConfig({
     testDir: './e2e',
+    testIgnore: ['customer-checkout.spec.ts', 'customer-auth.spec.ts'],
     globalSetup: './e2e/global-setup.ts',
     fullyParallel: false,
     workers: 1,

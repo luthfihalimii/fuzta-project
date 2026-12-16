@@ -63,6 +63,7 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/me/devices', [DeviceController::class, 'store']);
         Route::delete('/me/devices/{device}', [DeviceController::class, 'destroy'])->whereNumber('device');
         Route::get('/me/orders', OrderHistoryController::class);
+        Route::get('/me/orders/{token}/reorder', [OrderHistoryController::class, 'reorder']);
     });
 
     // Webhook DOKU: tanpa throttle/auth — verifikasi signature HMAC (di

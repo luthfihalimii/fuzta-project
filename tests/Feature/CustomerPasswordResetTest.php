@@ -7,8 +7,10 @@ use App\Modules\Customers\Models\CustomerPasswordResetCode;
 use App\Modules\Customers\Models\CustomerToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 
 class CustomerPasswordResetTest extends TestCase
@@ -85,14 +87,21 @@ class CustomerPasswordResetTest extends TestCase
 
     public function test_forgot_password_still_returns_generic_response_when_provider_fails(): void
     {
+        Log::spy();
+        config(['services.mailketing.base_url' => 'https://failed-mailer.example.test/api/v2']);
         Http::fake([
-            'https://api.mailketing.co.id/*' => Http::response(['success' => false], 500),
+            'https://failed-mailer.example.test/*' => fn (Request $request) => Http::response(['echo' => $request['content']], 500),
         ]);
 
-        Customer::factory()->create(['email' => 'budi@example.com']);
+        $customer = Customer::factory()->create(['email' => 'budi@example.com']);
 
         $this->postJson('/api/v1/auth/forgot-password', ['email' => 'budi@example.com'])
             ->assertStatus(202);
+
+        Log::shouldHaveReceived('warning')->once()->with('Pengiriman kode reset customer gagal.', [
+            'customer_id' => $customer->id,
+            'error_type' => RequestException::class,
+        ]);
     }
 
     public function test_forgot_password_validates_email_format(): void
@@ -121,6 +130,13 @@ class CustomerPasswordResetTest extends TestCase
 
         $this->getJson('/api/v1/me', ['Authorization' => 'Bearer '.$oldToken])
             ->assertUnauthorized();
+
+        $this->postJson('/api/v1/auth/reset-password', [
+            'email' => $customer->email,
+            'code' => $code,
+            'password' => 'passwordlain123',
+            'password_confirmation' => 'passwordlain123',
+        ])->assertUnprocessable()->assertJsonValidationErrors('code');
     }
 
     public function test_reset_password_rejects_wrong_code_without_changing_password(): void

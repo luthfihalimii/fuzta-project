@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, router, useForm, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import Badge from '@/components/Badge.vue';
 import Button from '@/components/Button.vue';
@@ -37,6 +37,12 @@ const props = defineProps<{
 }>();
 
 const page = usePage();
+const requestedIngredient = Number(
+    new URLSearchParams(page.url.split('?')[1]).get('ingredient'),
+);
+const historyIngredient = props.ingredients.find(
+    (ingredient) => ingredient.id === requestedIngredient,
+);
 const branchSelect = ref<number | null>(props.branch?.id ?? null);
 
 const typeOptions = [
@@ -51,8 +57,9 @@ const ingredientOptions = props.ingredients.map((ingredient) => ({
 }));
 
 const form = useForm({
+    idempotency_key: crypto.randomUUID(),
     branch_id: props.branch?.id ?? null,
-    ingredient_id: null as number | null,
+    ingredient_id: historyIngredient?.id ?? null,
     quantity: 1,
     type: 'receipt',
     reason: '',
@@ -65,7 +72,10 @@ function changeBranch(): void {
 
     router.get(
         '/admin/stock/movements',
-        { branch: branchSelect.value },
+        {
+            branch: branchSelect.value,
+            ...(historyIngredient ? { ingredient: historyIngredient.id } : {}),
+        },
         { preserveState: false, preserveScroll: true, replace: true },
     );
 }
@@ -77,6 +87,7 @@ function submit(): void {
         onSuccess: () => {
             form.reset('quantity', 'reason');
             form.quantity = 1;
+            form.idempotency_key = crypto.randomUUID();
         },
     });
 }
@@ -107,10 +118,16 @@ function signed(value: number): string {
                 <div>
                     <h1 class="text-2xl font-bold text-ink">Pergerakan stok</h1>
                     <p class="mt-1 text-sm text-muted">
-                        Catat stok awal, penerimaan, dan koreksi. Ledger tidak
-                        dapat diubah atau dihapus.
+                        Ajukan stok awal, penerimaan, atau koreksi untuk
+                        persetujuan owner.
                     </p>
                 </div>
+                <Link
+                    href="/admin/approvals"
+                    class="inline-flex min-h-12 items-center rounded-xl border border-line px-4 text-sm font-semibold text-ink hover:bg-canvas"
+                >
+                    Lihat pengajuan
+                </Link>
             </div>
 
             <div
@@ -164,7 +181,7 @@ function signed(value: number): string {
 
             <template v-else>
                 <section class="rounded-2xl border border-line bg-white p-5">
-                    <h2 class="font-semibold text-ink">Catat pergerakan</h2>
+                    <h2 class="font-semibold text-ink">Ajukan pergerakan</h2>
                     <p class="mt-1 text-sm text-muted">
                         Gunakan angka negatif hanya untuk koreksi pengurangan.
                     </p>
@@ -207,6 +224,13 @@ function signed(value: number): string {
                         />
 
                         <div class="sm:col-span-2 lg:col-span-5">
+                            <p
+                                v-if="form.errors.idempotency_key"
+                                role="alert"
+                                class="mb-2 text-sm text-danger"
+                            >
+                                {{ form.errors.idempotency_key }}
+                            </p>
                             <Button
                                 type="submit"
                                 :disabled="
@@ -216,8 +240,8 @@ function signed(value: number): string {
                             >
                                 {{
                                     form.processing
-                                        ? 'Menyimpan...'
-                                        : 'Simpan pergerakan'
+                                        ? 'Mengirim…'
+                                        : 'Ajukan pergerakan'
                                 }}
                             </Button>
                         </div>
@@ -231,7 +255,21 @@ function signed(value: number): string {
                     </p>
                 </section>
 
-                <section class="rounded-2xl border border-line bg-white">
+                <section
+                    id="riwayat"
+                    class="scroll-mt-20 rounded-2xl border border-line bg-white"
+                >
+                    <div
+                        v-if="historyIngredient"
+                        class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3 text-sm"
+                    >
+                        <span>{{ historyIngredient.name }}</span>
+                        <Link
+                            :href="`/admin/stock/movements?branch=${branch?.id}#riwayat`"
+                            class="font-semibold text-brand underline"
+                            >Lihat semua bahan</Link
+                        >
+                    </div>
                     <div
                         class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-4"
                     >

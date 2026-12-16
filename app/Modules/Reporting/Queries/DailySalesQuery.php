@@ -4,6 +4,7 @@ namespace App\Modules\Reporting\Queries;
 
 use App\Modules\Ordering\Enums\OrderChannel;
 use App\Modules\Ordering\Enums\OrderStatus;
+use App\Modules\Payments\Enums\PaymentEventType;
 use App\Modules\Payments\Enums\PaymentMethod;
 use App\Modules\Payments\Enums\PaymentStatus;
 use Carbon\CarbonImmutable;
@@ -16,6 +17,11 @@ class DailySalesQuery
      *     order_count: int,
      *     gross_sales: int,
      *     average_order_value: int,
+     *     product_sales: int,
+     *     delivery_fees: int,
+     *     payments_received: int,
+     *     refunds_recorded: int,
+     *     voided_payments: int,
      *     by_payment_method: list<array{method: string, label: string, order_count: int, amount: int}>,
      *     by_channel: list<array{channel: string, label: string, order_count: int, amount: int}>
      * }
@@ -33,7 +39,7 @@ class DailySalesQuery
             ->where('status', '!=', OrderStatus::Cancelled->value)
             ->whereBetween('created_at', [$fromUtc, $toUtc])
             ->when($branchId !== null, fn ($query) => $query->where('branch_id', $branchId))
-            ->selectRaw('COUNT(*) as order_count, COALESCE(SUM(total), 0) as gross_sales')
+            ->selectRaw('COUNT(*) as order_count, COALESCE(SUM(total), 0) as gross_sales, COALESCE(SUM(subtotal), 0) as product_sales, COALESCE(SUM(delivery_fee), 0) as delivery_fees')
             ->first();
 
         $orderCount = (int) $summary->order_count;
@@ -77,10 +83,26 @@ class DailySalesQuery
             ->values()
             ->all();
 
+        $payments = DB::table('payments')->join('orders', 'orders.id', '=', 'payments.order_id')
+            ->when($branchId !== null, fn ($query) => $query->where('orders.branch_id', $branchId));
+        $received = (int) (clone $payments)->whereBetween('payments.paid_at', [$fromUtc, $toUtc])->sum('payments.amount');
+        $late = (int) (clone $payments)->join('payment_events', 'payment_events.payment_id', '=', 'payments.id')
+            ->where('payment_events.type', PaymentEventType::LatePaid->value)
+            ->whereBetween('payment_events.created_at', [$fromUtc, $toUtc])->sum('payment_events.amount');
+        $refunds = (int) (clone $payments)->join('refunds', 'refunds.payment_id', '=', 'payments.id')
+            ->whereBetween('refunds.refunded_at', [$fromUtc, $toUtc])->sum('refunds.amount');
+        $voided = (int) $payments->whereNotNull('payments.paid_at')
+            ->whereBetween('payments.voided_at', [$fromUtc, $toUtc])->sum('payments.amount');
+
         return [
             'order_count' => $orderCount,
             'gross_sales' => $grossSales,
             'average_order_value' => $orderCount > 0 ? intdiv($grossSales, $orderCount) : 0,
+            'product_sales' => (int) $summary->product_sales,
+            'delivery_fees' => (int) $summary->delivery_fees,
+            'payments_received' => $received + $late,
+            'refunds_recorded' => $refunds,
+            'voided_payments' => $voided,
             'by_payment_method' => array_values($byPaymentMethod),
             'by_channel' => array_values($byChannel),
         ];

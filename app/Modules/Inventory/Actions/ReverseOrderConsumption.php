@@ -11,13 +11,10 @@ use Illuminate\Support\Facades\DB;
 
 class ReverseOrderConsumption
 {
-    public function __invoke(Order $order, User $actor): void
+    public function __invoke(Order $order, User $actor, string $reason): void
     {
-        DB::transaction(function () use ($order, $actor): void {
-            $movements = StockMovement::query()
-                ->where('reference_type', Order::class)
-                ->where('reference_id', $order->id)
-                ->where('type', StockMovementType::Consumption)
+        DB::transaction(function () use ($order, $actor, $reason): void {
+            $movements = $order->stockConsumptions()
                 ->orderBy('ingredient_id')
                 ->orderBy('id')
                 ->get();
@@ -48,7 +45,7 @@ class ReverseOrderConsumption
                     'unit_id' => $movement->unit_id,
                     'quantity' => $quantity,
                     'type' => StockMovementType::ConsumptionReversal,
-                    'reason' => "Pembalikan konsumsi pesanan {$order->order_number} (void)",
+                    'reason' => "Pembalikan konsumsi pesanan {$order->order_number} (void): {$reason}",
                     'reference_type' => Order::class,
                     'reference_id' => $order->id,
                     'actor_id' => $actor->id,

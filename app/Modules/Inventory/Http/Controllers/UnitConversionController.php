@@ -10,6 +10,8 @@ use App\Modules\Inventory\Models\Ingredient;
 use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Inventory\Models\Unit;
 use App\Modules\Inventory\Models\UnitConversion;
+use App\Modules\Purchasing\Models\PurchaseItem;
+use App\Modules\Purchasing\Models\PurchaseOrderItem;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -85,20 +87,20 @@ class UnitConversionController extends Controller
 
     public function destroyUnit(Request $request, Unit $unit, WriteAuditLog $audit): RedirectResponse
     {
-        $used = Ingredient::query()->where('base_unit_id', $unit->id)->exists()
-            || StockMovement::query()->where('unit_id', $unit->id)->exists()
-            || UnitConversion::query()
-                ->where('from_unit_id', $unit->id)
-                ->orWhere('to_unit_id', $unit->id)
-                ->exists();
-
-        if ($used) {
-            throw ValidationException::withMessages([
-                'unit' => 'Satuan sudah terpakai.',
-            ]);
-        }
-
         DB::transaction(function () use ($request, $unit, $audit): void {
+            $unit = Unit::query()->lockForUpdate()->findOrFail($unit->id);
+            $used = Ingredient::query()->where('base_unit_id', $unit->id)->exists()
+                || StockMovement::query()->where('unit_id', $unit->id)->exists()
+                || PurchaseItem::query()->where('unit_id', $unit->id)->exists()
+                || PurchaseOrderItem::query()->where('unit_id', $unit->id)->orWhere('base_unit_id', $unit->id)->exists()
+                || UnitConversion::query()->where('from_unit_id', $unit->id)->orWhere('to_unit_id', $unit->id)->exists();
+
+            if ($used) {
+                throw ValidationException::withMessages([
+                    'unit' => 'Satuan sudah terpakai.',
+                ]);
+            }
+
             $audit(
                 $request->user(),
                 'unit.deleted',

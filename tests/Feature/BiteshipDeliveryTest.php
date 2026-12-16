@@ -17,6 +17,7 @@ use App\Modules\Ordering\Models\Order;
 use App\Modules\Payments\Enums\PaymentMethod;
 use App\Modules\Payments\Enums\PaymentStatus;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
@@ -169,8 +170,7 @@ class BiteshipDeliveryTest extends TestCase
 
     public function test_shipment_failure_marks_failed_without_corrupting_order(): void
     {
-        // 500 (provider down) lalu 400 (payload salah): keduanya → failed,
-        // order tetap paid/ready, tanpa exception yang lolos ke queue.
+        // 500 menyisakan hasil booking tak pasti. Penolakan 400 memastikan booking gagal.
         Http::fake(['api.biteship.com/v1/orders' => Http::sequence()
             ->push(['error' => 'down'], 500)
             ->push(['error' => 'bad area'], 400)]);
@@ -179,7 +179,7 @@ class BiteshipDeliveryTest extends TestCase
         $action = app(CreateBiteshipShipment::class);
 
         $job->handle($action);
-        $this->assertSame('failed', $order->fresh()->delivery_status);
+        $this->assertSame('booking_unknown', $order->fresh()->delivery_status);
         $this->assertNull($order->fresh()->biteship_order_id);
 
         $job->handle($action);
@@ -194,28 +194,57 @@ class BiteshipDeliveryTest extends TestCase
 
     public function test_duplicate_reference_adopted_on_retry_after_provider_error(): void
     {
-        // 500 (provider down) → failed; retry dapat 400 duplicate
-        // reference (40002060) → adopsi order kurir yang sudah ada.
-        Http::fake(['api.biteship.com/v1/orders' => Http::sequence()
-            ->push(['error' => 'down'], 500)
-            ->push([
-                'error_code' => 40002060,
-                'details' => ['order_id' => 'BIT-9', 'waybill_id' => 'WB9', 'reference_id' => 'PF-0001'],
-            ], 400)]);
         $order = $this->deliveryOrder(['status' => OrderStatus::Ready]);
+        Http::fake([
+            'api.biteship.com/v1/orders/BIT-9' => Http::response([
+                'id' => 'BIT-9', 'reference_id' => $order->order_number, 'status' => 'delivered', 'courier' => ['waybill_id' => 'WB9-FINAL'],
+            ]),
+            'api.biteship.com/v1/orders' => Http::sequence()
+                ->push(['error' => 'down'], 500)
+                ->push([
+                    'error_code' => 40002060,
+                    'details' => ['order_id' => 'BIT-9', 'waybill_id' => 'WB9', 'reference_id' => $order->order_number],
+                ], 400),
+        ]);
         $job = new CreateShipmentJob($order->id);
         $action = app(CreateBiteshipShipment::class);
 
         $job->handle($action);
-        $this->assertSame('failed', $order->fresh()->delivery_status);
+        $this->assertSame('booking_unknown', $order->fresh()->delivery_status);
 
         $job->handle($action);
 
         $fresh = $order->fresh();
         $this->assertSame('BIT-9', $fresh->biteship_order_id);
-        $this->assertSame('https://track.biteship.com/WB9', $fresh->tracking_url);
-        $this->assertSame('requested', $fresh->delivery_status);
-        Http::assertSentCount(2);
+        $this->assertSame('https://track.biteship.com/WB9-FINAL', $fresh->tracking_url);
+        $this->assertSame('delivered', $fresh->delivery_status);
+        $this->assertSame(OrderStatus::Completed, $fresh->status);
+        Http::assertSentCount(3);
+    }
+
+    public function test_retry_with_known_booking_only_fetches_status_after_lookup_failure(): void
+    {
+        $order = $this->deliveryOrder(['status' => OrderStatus::Ready, 'delivery_status' => 'booking_unknown']);
+        Http::fake([
+            'api.biteship.com/v1/orders/BIT-RECOVERED' => Http::sequence()
+                ->push(['error' => 'down'], 503)
+                ->push(['id' => 'BIT-RECOVERED', 'reference_id' => $order->order_number, 'status' => 'picked']),
+            'api.biteship.com/v1/orders' => Http::sequence()->push([
+                'code' => 40002060,
+                'details' => ['order_id' => 'BIT-RECOVERED', 'reference_id' => $order->order_number],
+            ], 400),
+        ]);
+        $action = app(CreateBiteshipShipment::class);
+        $action($order);
+        $this->assertSame('BIT-RECOVERED', $order->fresh()->biteship_order_id);
+        $this->assertSame('status_unknown', $order->fresh()->delivery_status);
+        $this->assertTrue(CreateBiteshipShipment::canRetry($order->fresh()));
+
+        $action($order);
+        $this->assertSame('picked', $order->fresh()->delivery_status);
+        $this->assertFalse(CreateBiteshipShipment::canRetry($order->fresh()));
+        $this->assertCount(1, Http::recorded(fn (Request $request) => $request->method() === 'POST'));
+        Http::assertSentCount(3);
     }
 
     public function test_4xx_other_than_duplicate_reference_stays_failed(): void
@@ -325,6 +354,46 @@ class BiteshipDeliveryTest extends TestCase
         $this->assertSame(OrderStatus::Completed, $order->fresh()->status);
         $this->assertSame(1, $order->fresh()->statusEvents()->count());
         Event::assertDispatchedTimes(OrderStatusChanged::class, 1);
+    }
+
+    public function test_old_webhook_cannot_replace_delivered_status_or_tracking(): void
+    {
+        $order = $this->deliveryOrder([
+            'status' => OrderStatus::Completed,
+            'biteship_order_id' => 'BIT-1',
+            'delivery_status' => 'delivered',
+            'tracking_url' => 'https://track.biteship.com/WB-NEW',
+        ]);
+
+        $this->postJson('/api/v1/webhooks/biteship', [
+            'event' => 'order.status',
+            'order_id' => 'BIT-1',
+            'status' => 'picked',
+            'courier_waybill_id' => 'WB-OLD',
+        ], ['X-Biteship-Signature' => self::BITESHIP['webhook_secret']])->assertOk();
+
+        $this->assertSame('delivered', $order->fresh()->delivery_status);
+        $this->assertSame('https://track.biteship.com/WB-NEW', $order->fresh()->tracking_url);
+    }
+
+    public function test_second_booking_while_first_is_in_flight_does_not_call_provider(): void
+    {
+        $order = $this->deliveryOrder(['status' => OrderStatus::Ready]);
+        $retried = false;
+        $action = app(CreateBiteshipShipment::class);
+        Http::fake(['api.biteship.com/v1/orders' => function () use ($order, $action, &$retried) {
+            if (! $retried) {
+                $retried = true;
+                $action($order->fresh());
+            }
+
+            return Http::response(['id' => 'BIT-NEW']);
+        }]);
+
+        $action($order);
+
+        Http::assertSentCount(1);
+        $this->assertSame('BIT-NEW', $order->fresh()->biteship_order_id);
     }
 
     public function test_webhook_cancelled_maps_delivery_status_without_completing_order(): void

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import { ApiError } from '@/api/client'
@@ -16,6 +16,7 @@ import type { Address } from '@/types/address'
 import type { CreateOrderPayload, OrderItemPayload } from '@/types/order'
 import { loadContact, saveContact } from '@/utils/contact'
 import { formatRupiah } from '@/utils/format'
+import { securePaymentUrl } from '@/utils/paymentUrl'
 import { isValidPhone, normalizePhone } from '@/utils/phone'
 import { uuid } from '@/utils/uuid'
 
@@ -60,7 +61,8 @@ const itemsPayload = computed<OrderItemPayload[]>(() =>
 )
 
 /* ---------- pengiriman (composable) ---------- */
-const quote = useDeliveryQuote({ branchId, fulfillment, items: itemsPayload })
+const branchOpen = computed(() => branch.selected?.isOpen === true)
+const quote = useDeliveryQuote({ branchId, branchOpen, fulfillment, items: itemsPayload })
 const {
   areaQuery,
   areas,
@@ -92,7 +94,7 @@ function applySavedAddress(id: string): void {
   form.recipientName = saved.recipientName
   form.phone = saved.phone
   form.address = saved.address
-  setAreaById(saved.areaId)
+  setAreaById(saved.areaId, saved.label)
 }
 
 async function loadSavedAddresses(): Promise<void> {
@@ -107,8 +109,19 @@ async function loadSavedAddresses(): Promise<void> {
   }
 }
 
+let branchAvailabilityTimer: number | undefined
+
+function refreshBranchAvailability(): void {
+  if (document.visibilityState === 'visible') {
+    void branch.load(true, { preserveSelection: true })
+  }
+}
+
+onBeforeUnmount(() => window.clearInterval(branchAvailabilityTimer))
+
 onMounted(() => {
-  void branch.load()
+  refreshBranchAvailability()
+  branchAvailabilityTimer = window.setInterval(refreshBranchAvailability, 30_000)
   void loadSavedAddresses()
 })
 watch(fulfillment, () => void loadSavedAddresses())
@@ -118,16 +131,8 @@ const submitting = ref(false)
 const submitError = ref<string | null>(null)
 const fieldErrors = ref<Record<string, string[]>>({})
 
-/**
- * Idempotency-Key: dibuat sekali per percobaan checkout, DIPAKAI ULANG saat
- * retry (mis. gagal jaringan) agar backend tidak membuat order kedua, lalu
- * diperbarui hanya setelah sukses.
- */
-let attemptKey: string | null = null
-function ensureAttemptKey(): string {
-  if (!attemptKey) attemptKey = uuid()
-  return attemptKey
-}
+const pending = computed(() => orderStore.pendingCheckout(auth.user?.id ?? null))
+const needsSignIn = ref(false)
 
 /* ---------- validasi (samakan dengan backend) ---------- */
 const errors = computed<Record<Field, string>>(() => {
@@ -152,7 +157,7 @@ const inputClass = (field: Field): string => `field${showError(field) ? ' field-
 const total = computed(() => cart.subtotal + deliveryFee.value)
 const isDelivery = computed(() => fulfillment.value === 'delivery')
 /** Cabang tutup: tombol dinonaktifkan karena backend pasti menolak. Info jam buka ada di bar cabang. */
-const branchClosed = computed(() => branch.selected !== null && !branch.selected.isOpen)
+const branchClosed = computed(() => branch.loaded && !branchOpen.value)
 
 /** Validasi tingkat halaman sebelum memanggil API. */
 function validateBeforeSubmit(): string | null {
@@ -166,52 +171,68 @@ function validateBeforeSubmit(): string | null {
 }
 
 async function submit(): Promise<void> {
-  if (submitting.value) return
+  if (submitting.value || needsSignIn.value) return
   ;(Object.keys(touched) as Field[]).forEach((field) => (touched[field] = true))
   submitError.value = null
   fieldErrors.value = {}
 
-  if (!isValid.value) {
+  if (pending.value?.token) {
+    await router.push({ name: 'order-status', params: { token: pending.value.token }, query: { payment: 'unavailable' } })
+    return
+  }
+
+  if (!pending.value && !isValid.value) {
     const firstInvalid = (Object.keys(errors.value) as Field[]).find((field) => errors.value[field])
     if (firstInvalid === 'note') showNote.value = true
     if (firstInvalid) document.getElementById(firstInvalid)?.focus()
     return
   }
 
-  const blocked = validateBeforeSubmit()
+  const blocked = pending.value ? null : validateBeforeSubmit()
   if (blocked) {
     submitError.value = blocked
     return
   }
 
-  const payload: CreateOrderPayload = {
+  const payload = (): CreateOrderPayload => ({
     branch_id: Number(branchId.value),
     fulfillment: fulfillment.value,
     customer_name: form.recipientName.trim(),
     customer_phone: normalizePhone(form.phone),
     items: itemsPayload.value,
     ...(form.note.trim() ? { note: form.note.trim() } : {}),
-    ...(isDelivery.value
+    ...(isDelivery.value && selectedArea.value && selectedOption.value
       ? {
           delivery_address: form.address.trim(),
-          delivery_area_id: selectedArea.value!.id,
-          courier_name: selectedOption.value!.courierName,
-          courier_service: selectedOption.value!.courierService,
+          delivery_area_id: selectedArea.value.id,
+          courier_name: selectedOption.value.courierName,
+          courier_service: selectedOption.value.courierService,
         }
       : {}),
-  }
+  })
 
   submitting.value = true
-  const key = ensureAttemptKey()
+  const attempt = pending.value ?? { key: uuid(), payload: payload(), customerId: auth.user?.id ?? null }
+  orderStore.setPendingCheckout(attempt.customerId, attempt)
+
+  const clearSubmittedCart = (): void => {
+    if (JSON.stringify(payload()) === JSON.stringify(attempt.payload)) cart.clearCart()
+  }
 
   try {
-    const placed = await orderService.createOrder(payload, key)
-    attemptKey = null
-    saveContact({ name: form.recipientName.trim(), phone: normalizePhone(form.phone) })
+    const placed = await orderService.createOrder(attempt.payload, attempt.key)
+    orderStore.setPendingCheckout(attempt.customerId, null)
+    if (placed.paymentUrl) orderStore.setInvoiceCheckout(placed.token, attempt)
+    saveContact({ name: attempt.payload.customer_name, phone: attempt.payload.customer_phone })
     orderStore.setLastOrder(placed)
-    // Sukses + lacak = SATU layar. `new=1` memunculkan banner "Pesanan diterima".
+    clearSubmittedCart()
     await router.replace({ name: 'order-status', params: { token: placed.token }, query: { new: '1' } })
-    cart.clearCart()
+    const paymentUrl = securePaymentUrl(placed.paymentUrl)
+    const expiry = Date.parse(placed.paymentExpiresAt ?? '')
+    if (paymentUrl && !(expiry <= Date.now()) &&
+        placed.order.paymentStatus !== 'paid' && placed.order.status !== 'cancelled') {
+      window.location.assign(paymentUrl)
+    }
   } catch (e) {
     if (e instanceof ApiError) {
       fieldErrors.value = e.errors ?? {}
@@ -220,16 +241,18 @@ async function submit(): Promise<void> {
       if (e.status === 502) {
         const token = (e.data as { token?: unknown } | undefined)?.token
         if (typeof token === 'string' && token !== '') {
-          attemptKey = null
-          cart.clearCart()
+          orderStore.setPendingCheckout(attempt.customerId, { ...attempt, token })
+          clearSubmittedCart()
           await router.replace({ name: 'order-status', params: { token }, query: { payment: 'unavailable' } })
           return
         }
       }
 
-      // Sesi login kedaluwarsa: user sudah otomatis keluar (jadi tamu). Kunci dipertahankan.
+      if (e.status === 409 || e.status === 422) orderStore.setPendingCheckout(attempt.customerId, null)
+      if (e.status === 401) needsSignIn.value = true
       submitError.value =
-        e.status === 401 ? 'Sesi login berakhir. Tekan "Buat pesanan" sekali lagi untuk lanjut sebagai tamu.' : e.message
+        e.status === 401 ? 'Sesi berakhir. Masuk kembali dengan akun yang sama untuk memulihkan pesanan.' :
+          e.status === 0 ? 'Status pesanan belum diketahui. Pulihkan pesanan untuk melihat hasilnya.' : e.message
     } else {
       // Gagal jaringan (status 0): kunci DIPERTAHANKAN untuk retry.
       submitError.value = e instanceof Error ? e.message : 'Pesanan gagal dikirim. Coba lagi.'
@@ -243,6 +266,23 @@ async function submit(): Promise<void> {
 <template>
   <section class="container-page max-w-5xl py-6 pb-40 sm:py-10 lg:pb-10">
     <h1 class="page-title">Pesanan kamu</h1>
+
+    <section v-if="pending || needsSignIn" class="mt-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-900" aria-label="Pemulihan pesanan">
+      <p role="status">
+        {{ needsSignIn ? 'Sesi berakhir. Masuk kembali dengan akun yang sama.' : pending?.token ? 'Pesanan sudah tercatat. Pembayaran belum tersedia.' : 'Status pesanan belum diketahui. Pulihkan pesanan sebelum mengirim perubahan.' }}
+      </p>
+      <RouterLink
+        v-if="needsSignIn"
+        :to="{ name: 'login', query: { redirect: '/checkout' } }"
+        class="btn-primary mt-3"
+      >
+        Masuk untuk memulihkan pesanan
+      </RouterLink>
+      <button v-else type="button" class="btn-primary mt-3 enabled:cursor-pointer" :disabled="submitting" @click="submit">
+        {{ submitting ? 'Memulihkan…' : pending?.token ? 'Lihat pesanan' : 'Pulihkan pesanan' }}
+      </button>
+      <p v-if="submitError && cart.items.length === 0" class="mt-2" role="alert">{{ submitError }}</p>
+    </section>
 
     <EmptyState
       v-if="cart.items.length === 0"
@@ -308,8 +348,7 @@ async function submit(): Promise<void> {
 
         <!-- 2. Ambil / diantar + cabang -->
         <section class="card p-4 sm:p-5" aria-label="Cara pengambilan">
-          <h2 class="mb-3 text-base font-bold text-emerald-950">Ambil sendiri atau diantar?</h2>
-          <OrderModeBar />
+          <OrderModeBar compact />
         </section>
 
         <!-- 3. Alamat (hanya bila diantar) -->
@@ -375,7 +414,7 @@ async function submit(): Promise<void> {
               aria-describedby="address-error"
               @blur="touched.address = true"
             />
-            <p id="address-error" class="min-h-4 text-xs text-red-600" role="alert">{{ showError('address') }}</p>
+            <p id="address-error" class="empty:hidden text-xs text-red-600" role="alert">{{ showError('address') }}</p>
           </div>
 
           <!-- Kurir: termurah dipilih otomatis -->
@@ -431,10 +470,9 @@ async function submit(): Promise<void> {
 
         <!-- 4. Data pembeli -->
         <fieldset class="card p-4 sm:p-5">
-          <legend class="sr-only">Data kamu</legend>
-          <h2 class="text-base font-bold text-emerald-950">Data kamu</h2>
+          <legend class="sr-only">Data pembeli</legend>
           <p v-if="!auth.isAuthenticated" class="mt-1 text-xs text-neutral-500">
-            Tidak perlu daftar akun.
+            Pesan tanpa akun.
             <RouterLink
               :to="{ name: 'login', query: { redirect: '/checkout' } }"
               class="font-semibold text-emerald-700 underline underline-offset-2"
@@ -456,7 +494,7 @@ async function submit(): Promise<void> {
                 aria-describedby="recipientName-error"
                 @blur="touched.recipientName = true"
               />
-              <p id="recipientName-error" class="min-h-4 text-xs text-red-600" role="alert">{{ showError('recipientName') }}</p>
+              <p id="recipientName-error" class="empty:hidden text-xs text-red-600" role="alert">{{ showError('recipientName') }}</p>
             </div>
 
             <div class="grid gap-1.5">
@@ -473,7 +511,7 @@ async function submit(): Promise<void> {
                 aria-describedby="phone-error"
                 @blur="touched.phone = true"
               />
-              <p id="phone-error" class="min-h-4 text-xs text-red-600" role="alert">{{ showError('phone') }}</p>
+              <p id="phone-error" class="empty:hidden text-xs text-red-600" role="alert">{{ showError('phone') }}</p>
             </div>
 
             <div v-if="showNote || form.note" class="grid gap-1.5">
@@ -491,7 +529,7 @@ async function submit(): Promise<void> {
                 aria-describedby="note-error"
                 @blur="touched.note = true"
               />
-              <p id="note-error" class="min-h-4 text-xs text-red-600" role="alert">{{ showError('note') }}</p>
+              <p id="note-error" class="empty:hidden text-xs text-red-600" role="alert">{{ showError('note') }}</p>
             </div>
             <button
               v-else
@@ -531,7 +569,7 @@ async function submit(): Promise<void> {
 
         <p v-if="submitError" class="mt-4 rounded-xl bg-red-50 px-3 py-2.5 text-sm text-red-700" role="alert">{{ submitError }}</p>
 
-        <button type="button" class="btn-primary mt-5 w-full" :disabled="submitting || branchClosed" @click="submit">
+        <button type="button" class="btn-primary mt-5 w-full" :disabled="submitting || branchClosed || !!pending || needsSignIn" @click="submit">
           <span v-if="submitting" class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />
           {{ submitting ? 'Memproses pesanan…' : branchClosed ? 'Cabang sedang tutup' : 'Buat pesanan' }}
         </button>
@@ -550,7 +588,7 @@ async function submit(): Promise<void> {
           </p>
           <p class="text-xl font-extrabold leading-tight text-tomato" aria-live="polite">{{ formatRupiah(total) }}</p>
         </div>
-        <button type="button" class="btn-primary shrink-0 px-7" :disabled="submitting || branchClosed" @click="submit">
+        <button type="button" class="btn-primary shrink-0 px-7" :disabled="submitting || branchClosed || !!pending || needsSignIn" @click="submit">
           <span v-if="submitting" class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />
           {{ submitting ? 'Memproses…' : branchClosed ? 'Cabang tutup' : 'Buat pesanan' }}
         </button>

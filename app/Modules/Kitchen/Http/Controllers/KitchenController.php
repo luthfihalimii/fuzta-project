@@ -5,6 +5,7 @@ namespace App\Modules\Kitchen\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateOrderStatusRequest;
 use App\Modules\Branches\Support\BranchPresenter;
+use App\Modules\Branches\Support\OpeningHours;
 use App\Modules\Kitchen\Actions\TransitionOrderStatus;
 use App\Modules\Ordering\Actions\ResolvePosBranch;
 use App\Modules\Ordering\Enums\OrderStatus;
@@ -31,6 +32,7 @@ class KitchenController extends Controller
 
         return Inertia::render('kitchen/Index', [
             'branch' => $branch ? BranchPresenter::summary($branch) : null,
+            'branch_schedule' => $branch ? OpeningHours::schedule($branch) : null,
             'branches' => $user->isOwner() ? BranchPresenter::options() : [],
             'canChooseBranch' => $user->isOwner(),
             'kitchenLateMinutes' => (int) config('kitchen.late_minutes', 15),
@@ -51,7 +53,9 @@ class KitchenController extends Controller
 
         $status = null;
 
-        if ($request->filled('status')) {
+        $activeOnly = $request->query('status') === 'active';
+
+        if (! $activeOnly && $request->filled('status')) {
             $rawStatus = $request->query('status');
             $status = is_string($rawStatus)
                 ? OrderStatus::tryFrom($rawStatus)
@@ -67,6 +71,7 @@ class KitchenController extends Controller
         $orders = Order::query()
             ->with(['branch', 'items.modifiers', 'payment'])
             ->visibleToKitchen($branch->id)
+            ->when($activeOnly, fn ($query) => $query->where('status', '!=', OrderStatus::Completed))
             ->when($status !== null, fn ($query) => $query->where('status', $status))
             ->when(
                 $status === OrderStatus::Completed,

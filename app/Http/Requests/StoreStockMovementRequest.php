@@ -20,6 +20,7 @@ class StoreStockMovementRequest extends FormRequest
     {
         return [
             'branch_id' => ['nullable', 'integer', 'exists:branches,id'],
+            'idempotency_key' => ['required', 'uuid'],
             'ingredient_id' => ['required', 'integer', 'exists:ingredients,id'],
             'quantity' => ['required', 'integer', 'not_in:0'],
             'type' => ['required', Rule::in([

@@ -2,7 +2,10 @@
 
 namespace App\Modules\Shifts\Queries;
 
+use App\Modules\Payments\Enums\PaymentStatus;
+use App\Modules\Payments\Models\Refund;
 use App\Modules\Shifts\Actions\CalculateShiftTotals;
+use App\Modules\Shifts\Enums\ShiftCloseType;
 use App\Modules\Shifts\Models\CashierShift;
 use App\Modules\Shifts\Support\ShiftPresenter;
 use Carbon\CarbonImmutable;
@@ -27,6 +30,59 @@ class ShiftReportQuery
             ->paginate(25)
             ->withQueryString()
             ->through(fn (CashierShift $shift) => $this->row($shift));
+    }
+
+    /**
+     * @param  array{from?: string, to?: string, branch?: int|null, user?: int|null}  $filters
+     * @return list<array<string, mixed>>
+     */
+    public function performance(array $filters): array
+    {
+        $refunds = Refund::query()
+            ->join('payments', 'payments.id', '=', 'refunds.payment_id')
+            ->whereColumn('payments.shift_id', 'cashier_shifts.id')
+            ->whereColumn('refunds.refunded_at', '>', 'cashier_shifts.closed_at')
+            ->selectRaw('COALESCE(SUM(refunds.amount), 0)');
+
+        $shifts = $this->query($filters)
+            ->select('branch_id', 'user_id', 'closed_at', 'close_type', 'reconciled_at', 'variance')
+            ->withCount(['payments as paid_transaction_count' => fn (Builder $query) => $query
+                ->where('status', PaymentStatus::Paid->value)])
+            ->selectSub($refunds, 'post_close_refund_total');
+
+        $rows = CashierShift::query()
+            ->fromSub($shifts, 'cashier_shifts')
+            ->with(['branch:id,name', 'user:id,name'])
+            ->select('branch_id', 'user_id')
+            ->selectRaw(<<<'SQL'
+                COUNT(*) AS shift_count,
+                SUM(paid_transaction_count) AS paid_transaction_count,
+                COUNT(*) FILTER (WHERE closed_at IS NOT NULL AND variance <> 0) AS variance_shift_count,
+                SUM(variance) FILTER (WHERE closed_at IS NOT NULL AND variance > 0) AS cash_over_total,
+                SUM(-variance) FILTER (WHERE closed_at IS NOT NULL AND variance < 0) AS cash_short_total,
+                COUNT(*) FILTER (WHERE closed_at IS NOT NULL AND close_type = ? AND reconciled_at IS NULL) AS unreconciled_count,
+                SUM(post_close_refund_total) AS post_close_refund_total
+                SQL, [ShiftCloseType::Auto->value])
+            ->groupBy('branch_id', 'user_id')
+            ->orderBy('branch_id')
+            ->orderBy('user_id')
+            ->get()
+            ->map(fn (CashierShift $row) => [
+                'branch_id' => $row->branch_id,
+                'branch_name' => $row->branch?->name,
+                'user_id' => $row->user_id,
+                'cashier_name' => $row->user?->name,
+                'shift_count' => (int) $row->getAttribute('shift_count'),
+                'paid_transaction_count' => (int) $row->getAttribute('paid_transaction_count'),
+                'variance_shift_count' => (int) $row->getAttribute('variance_shift_count'),
+                'cash_over_total' => (int) $row->getAttribute('cash_over_total'),
+                'cash_short_total' => (int) $row->getAttribute('cash_short_total'),
+                'unreconciled_count' => (int) $row->getAttribute('unreconciled_count'),
+                'post_close_refund_total' => (int) $row->getAttribute('post_close_refund_total'),
+            ])
+            ->all();
+
+        return array_values($rows);
     }
 
     /**

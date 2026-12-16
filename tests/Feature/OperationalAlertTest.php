@@ -115,6 +115,24 @@ class OperationalAlertTest extends TestCase
         Http::assertSentCount(1);
     }
 
+    public function test_uncertain_invoice_is_alerted_without_customer_details(): void
+    {
+        User::factory()->owner()->create(['email' => 'owner@example.com']);
+        $order = Order::factory()->unpaid()->create();
+        $order->forceFill([
+            'doku_request_id' => (string) Str::uuid(),
+            'doku_requested_at' => now()->subMinutes(3),
+            'customer_phone' => '081245612345',
+        ])->save();
+
+        $this->artisan('operations:alert-failures')->assertSuccessful();
+        $this->artisan('operations:alert-failures')->assertSuccessful();
+
+        Http::assertSent(fn (Request $request): bool => str_contains((string) $request['content'], $order->order_number)
+            && ! str_contains((string) $request['content'], '081245612345'));
+        Http::assertSentCount(1);
+    }
+
     public function test_cancelled_failed_delivery_is_not_alerted(): void
     {
         User::factory()->owner()->create(['email' => 'owner@example.com']);

@@ -7,7 +7,7 @@ const ownerPages: Array<[string, string]> = [
     ['/admin/catalog/products', 'Produk'],
     ['/admin/catalog/products/create', 'Tambah produk'],
     ['/admin/catalog/modifier-groups', 'Modifier'],
-    ['/admin/stock/ingredients', 'Bahan'],
+    ['/admin/stock/ingredients', 'Stok bahan'],
     ['/admin/stock/units', 'Satuan & konversi'],
     ['/admin/stock/recipes', 'Resep'],
     ['/admin/stock/movements', 'Pergerakan stok'],

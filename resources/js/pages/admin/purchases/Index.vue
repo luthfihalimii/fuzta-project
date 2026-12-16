@@ -72,6 +72,24 @@ function formatDate(value: string | null): string {
                         Terima barang
                     </Link>
                     <Link
+                        v-for="action in [
+                            {
+                                href: '/admin/purchases/prices',
+                                label: 'Riwayat harga',
+                            },
+                            {
+                                href: '/admin/purchase-orders',
+                                label: 'Pesanan pembelian',
+                            },
+                            { href: '/admin/approvals', label: 'Persetujuan' },
+                        ]"
+                        :key="action.href"
+                        :href="action.href"
+                        class="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
+                    >
+                        {{ action.label }}
+                    </Link>
+                    <Link
                         href="/admin/suppliers"
                         class="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
                     >

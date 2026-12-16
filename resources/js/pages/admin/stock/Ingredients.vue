@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Head, useForm, usePage } from '@inertiajs/vue3';
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 import Badge from '@/components/Badge.vue';
 import Button from '@/components/Button.vue';
 import EmptyState from '@/components/EmptyState.vue';
@@ -13,39 +14,84 @@ type UnitRow = {
     name: string;
 };
 
-type BalanceRow = {
-    branch_id: number;
-    branch_code: string | null;
-    branch_name: string | null;
-    quantity: number;
-    is_low_stock: boolean;
+type BranchRow = {
+    id: number;
+    name: string;
+    code: string;
+    is_active: boolean;
 };
 
 type IngredientRow = {
     id: number;
     name: string;
-    base_unit_id: number;
-    unit: {
-        id: number | null;
-        code: string | null;
-        name: string | null;
-    };
+    unit: { code: string | null };
     low_stock_threshold: number;
-    total_quantity: number;
-    balances: BalanceRow[];
+    balances: { branch_id: number; quantity: number }[];
 };
 
 const props = defineProps<{
     units: UnitRow[];
+    branches: BranchRow[];
     ingredients: IngredientRow[];
 }>();
 
 const page = usePage();
+const query = new URLSearchParams(page.url.split('?')[1]);
+const queryBranch = props.branches.find(
+    (branch) => branch.id === Number(query.get('branch')),
+);
+const queryIngredient = props.ingredients.find(
+    (ingredient) => ingredient.id === Number(query.get('ingredient')),
+);
+const branchId = ref(
+    queryBranch?.id ??
+        props.branches.find((branch) => branch.is_active)?.id ??
+        props.branches[0]?.id ??
+        null,
+);
+const search = ref(queryIngredient?.name ?? '');
+const filters = ['Semua', 'Menipis', 'Habis'] as const;
+const filter = ref<(typeof filters)[number]>('Semua');
+const showOpening = ref(false);
+const branchOptions = props.branches.map((branch) => ({
+    value: branch.id,
+    label: `${branch.name}${branch.is_active ? '' : ' (nonaktif)'}`,
+}));
+const visibleIngredients = computed(() =>
+    props.ingredients
+        .map((ingredient) => ({
+            ...ingredient,
+            quantity:
+                ingredient.balances.find(
+                    (balance) => balance.branch_id === branchId.value,
+                )?.quantity ?? 0,
+        }))
+        .filter(
+            (ingredient) =>
+                ingredient.name
+                    .toLowerCase()
+                    .includes(search.value.trim().toLowerCase()) &&
+                (filter.value === 'Semua' ||
+                    (filter.value === 'Habis'
+                        ? ingredient.quantity === 0
+                        : ingredient.quantity > 0 &&
+                          ingredient.quantity <=
+                              ingredient.low_stock_threshold)),
+        ),
+);
+const branchIsActive = computed(() =>
+    props.branches.some(
+        (branch) => branch.id === branchId.value && branch.is_active,
+    ),
+);
 
 const form = useForm({
     name: '',
     base_unit_id: null as number | null,
     low_stock_threshold: 0,
+    opening_quantity: '' as string | number,
+    opening_branch_id: branchId.value,
+    opening_reason: '',
 });
 
 const unitOptions = props.units.map((unit) => ({
@@ -54,25 +100,56 @@ const unitOptions = props.units.map((unit) => ({
 }));
 
 function submit(): void {
-    form.post('/admin/stock/ingredients', {
+    form.transform((fields) => ({
+        ...fields,
+        opening_quantity: showOpening.value ? fields.opening_quantity : null,
+        opening_branch_id: showOpening.value ? fields.opening_branch_id : null,
+        opening_reason: showOpening.value ? fields.opening_reason : null,
+    })).post('/admin/stock/ingredients', {
         preserveScroll: true,
-        onSuccess: () => form.reset(),
+        onSuccess: () => {
+            form.reset();
+            showOpening.value = false;
+        },
     });
 }
 </script>
 
 <template>
-    <Head title="Bahan" />
+    <Head title="Stok bahan" />
 
     <StaffLayout>
         <div class="space-y-6">
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <h1 class="text-2xl font-bold text-ink">Bahan</h1>
+                    <h1 class="text-2xl font-bold text-ink">Stok bahan</h1>
                     <p class="mt-1 text-sm text-muted">
                         Kelola bahan, satuan dasar, dan ambang stok menipis.
                     </p>
                 </div>
+                <nav
+                    class="flex flex-wrap gap-3 text-sm font-semibold text-brand"
+                    aria-label="Pekerjaan stok"
+                >
+                    <Link href="/admin/purchases/create">Terima barang</Link>
+                    <Link href="/admin/stock/transfers">Transfer</Link>
+                    <Link
+                        :href="
+                            branchId
+                                ? `/admin/stock/counts?branch=${branchId}`
+                                : '/admin/stock/counts'
+                        "
+                        >Opname</Link
+                    >
+                    <Link
+                        :href="
+                            branchId
+                                ? `/admin/stock/movements?branch=${branchId}`
+                                : '/admin/stock/movements'
+                        "
+                        >Riwayat</Link
+                    >
+                </nav>
             </div>
 
             <div
@@ -87,6 +164,24 @@ function submit(): void {
             >
                 {{ page.props.flash.error }}
             </div>
+
+            <details class="rounded-2xl border border-line bg-white px-5">
+                <summary
+                    class="cursor-pointer py-3 text-sm font-semibold text-ink"
+                >
+                    Pengaturan dan laporan persediaan
+                </summary>
+                <nav
+                    class="flex flex-wrap gap-4 pb-4 text-sm font-semibold text-brand"
+                    aria-label="Pengaturan persediaan"
+                >
+                    <Link href="/admin/stock/units">Satuan &amp; konversi</Link>
+                    <Link href="/admin/stock/recipes">Resep</Link>
+                    <Link href="/admin/purchases">Pembelian</Link>
+                    <Link href="/admin/suppliers">Pemasok</Link>
+                    <Link href="/admin/reports/stock">Laporan stok</Link>
+                </nav>
+            </details>
 
             <section class="rounded-2xl border border-line bg-white p-5">
                 <h2 class="font-semibold text-ink">Tambah bahan</h2>
@@ -127,6 +222,46 @@ function submit(): void {
                         required
                     />
 
+                    <div v-if="branches.length > 0" class="sm:col-span-3">
+                        <label
+                            class="inline-flex min-h-11 items-center gap-2 text-sm font-semibold"
+                        >
+                            <input
+                                v-model="showOpening"
+                                type="checkbox"
+                                @change="form.opening_branch_id = branchId"
+                            />
+                            Ajukan stok awal
+                        </label>
+                        <div
+                            v-if="showOpening"
+                            class="grid gap-4 sm:grid-cols-3"
+                        >
+                            <Select
+                                v-model="form.opening_branch_id"
+                                label="Cabang stok awal"
+                                :options="branchOptions"
+                                :error="form.errors.opening_branch_id"
+                                required
+                            />
+                            <Input
+                                v-model="form.opening_quantity"
+                                type="number"
+                                min="1"
+                                inputmode="numeric"
+                                label="Jumlah stok awal"
+                                :error="form.errors.opening_quantity"
+                                required
+                            />
+                            <Input
+                                v-model="form.opening_reason"
+                                label="Alasan stok awal"
+                                :error="form.errors.opening_reason"
+                                maxlength="1000"
+                                required
+                            />
+                        </div>
+                    </div>
                     <div class="sm:col-span-3">
                         <Button
                             type="submit"
@@ -145,85 +280,108 @@ function submit(): void {
             </section>
 
             <section class="rounded-2xl border border-line bg-white">
-                <div
-                    class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-4"
-                >
-                    <h2 class="font-semibold text-ink">Daftar bahan</h2>
-                    <Badge tone="info"
-                        >{{ props.ingredients.length }} bahan</Badge
+                <div class="space-y-3 border-b border-line p-5">
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <Select
+                            v-model="branchId"
+                            label="Cabang"
+                            :options="branchOptions"
+                        />
+                        <Input
+                            v-model="search"
+                            type="search"
+                            label="Cari bahan"
+                        />
+                    </div>
+                    <div
+                        class="flex flex-wrap gap-2"
+                        role="group"
+                        aria-label="Filter stok"
                     >
+                        <button
+                            v-for="option in filters"
+                            :key="option"
+                            type="button"
+                            class="min-h-11 rounded-xl border border-line px-3 text-sm font-semibold"
+                            :class="
+                                filter === option
+                                    ? 'bg-brand text-white'
+                                    : 'hover:bg-canvas'
+                            "
+                            :aria-pressed="filter === option"
+                            @click="filter = option"
+                        >
+                            {{ option }}
+                        </button>
+                    </div>
                 </div>
-
-                <div v-if="props.ingredients.length === 0" class="p-5">
+                <div
+                    v-if="!branchId || visibleIngredients.length === 0"
+                    class="p-5"
+                >
                     <EmptyState
-                        title="Belum ada bahan"
-                        description="Tambahkan bahan pertama lewat formulir di atas."
+                        :title="
+                            !branchId
+                                ? 'Belum ada cabang'
+                                : 'Tidak ada bahan yang cocok'
+                        "
                     />
                 </div>
-
-                <div v-else class="overflow-x-auto">
-                    <table class="w-full min-w-[760px] text-left text-sm">
-                        <thead
-                            class="bg-canvas text-xs tracking-wide text-muted uppercase"
-                        >
-                            <tr>
-                                <th class="px-5 py-3">Bahan</th>
-                                <th class="px-5 py-3">Satuan</th>
-                                <th class="px-5 py-3">Ambang</th>
-                                <th class="px-5 py-3">Stok per cabang</th>
-                                <th class="px-5 py-3">Total</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-line">
-                            <tr
-                                v-for="ingredient in props.ingredients"
-                                :key="ingredient.id"
-                            >
-                                <td class="px-5 py-4 font-medium text-ink">
-                                    {{ ingredient.name }}
-                                </td>
-                                <td class="px-5 py-4 text-muted">
-                                    {{ ingredient.unit.code ?? '—' }}
-                                </td>
-                                <td class="px-5 py-4 text-muted tabular-nums">
-                                    {{ ingredient.low_stock_threshold }}
-                                </td>
-                                <td class="px-5 py-4">
-                                    <div class="flex flex-wrap gap-2">
-                                        <span
-                                            v-for="balance in ingredient.balances"
-                                            :key="balance.branch_id"
-                                            class="inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-semibold"
-                                            :class="
-                                                balance.is_low_stock
-                                                    ? 'border-warning/30 bg-warning/10 text-warning'
-                                                    : 'border-line bg-canvas text-muted'
-                                            "
-                                        >
-                                            {{ balance.branch_code ?? '—' }}
-                                            <span class="text-ink tabular-nums">
-                                                {{ balance.quantity }}
-                                            </span>
-                                        </span>
-                                        <span
-                                            v-if="
-                                                ingredient.balances.length === 0
-                                            "
-                                            class="text-muted"
-                                        >
-                                            Belum ada stok
-                                        </span>
-                                    </div>
-                                </td>
-                                <td
-                                    class="px-5 py-4 font-semibold text-ink tabular-nums"
+                <ul v-else class="divide-y divide-line">
+                    <li
+                        v-for="ingredient in visibleIngredients"
+                        :key="ingredient.id"
+                        class="flex flex-wrap items-center justify-between gap-3 px-5 py-4"
+                    >
+                        <div>
+                            <p class="font-semibold text-ink">
+                                {{ ingredient.name }}
+                            </p>
+                            <p class="mt-1 text-sm text-muted">
+                                <strong class="text-ink"
+                                    >{{ ingredient.quantity }}
+                                    {{ ingredient.unit.code }}</strong
                                 >
-                                    {{ ingredient.total_quantity }}
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+                                · Minimum {{ ingredient.low_stock_threshold }}
+                            </p>
+                        </div>
+                        <div
+                            class="flex flex-wrap items-center gap-3 text-sm font-semibold"
+                        >
+                            <Badge
+                                v-if="ingredient.quantity === 0"
+                                tone="danger"
+                                >Habis</Badge
+                            >
+                            <Badge
+                                v-else-if="
+                                    ingredient.quantity <=
+                                    ingredient.low_stock_threshold
+                                "
+                                tone="warning"
+                                >Menipis</Badge
+                            >
+                            <Link
+                                v-if="branchIsActive"
+                                class="text-brand underline underline-offset-2"
+                                :href="`/admin/purchases/create?branch=${branchId}&ingredient=${ingredient.id}`"
+                                >Terima stok</Link
+                            >
+                            <Link
+                                v-if="branchIsActive && branches.length > 1"
+                                class="text-brand underline underline-offset-2"
+                                :href="`/admin/stock/transfers?origin=${branchId}&ingredient=${ingredient.id}`"
+                                >Transfer</Link
+                            >
+                            <Link
+                                v-if="branchIsActive"
+                                class="text-brand underline underline-offset-2"
+                                :href="`/admin/stock/movements?branch=${branchId}&ingredient=${ingredient.id}#riwayat`"
+                                >Riwayat</Link
+                            >
+                        </div>
+                    </li>
+                </ul>
             </section>
         </div>
     </StaffLayout>

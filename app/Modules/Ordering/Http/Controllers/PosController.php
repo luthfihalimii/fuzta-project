@@ -4,7 +4,9 @@ namespace App\Modules\Ordering\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreOrderRequest;
+use App\Modules\Branches\Models\Branch;
 use App\Modules\Branches\Support\BranchPresenter;
+use App\Modules\Branches\Support\OpeningHours;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Modifier;
 use App\Modules\Catalog\Models\ModifierGroup;
@@ -38,6 +40,64 @@ class PosController extends Controller
         $requestedBranchId = $request->integer('branch');
         $branch = $resolveBranch($user, $requestedBranchId > 0 ? $requestedBranchId : null);
 
+        $catalog = null;
+        $loadCatalog = function () use ($branch, &$catalog): array {
+            return $catalog ??= $this->catalog($branch);
+        };
+
+        $shift = $branch === null ? null : CashierShift::query()
+            ->where('user_id', $user->id)
+            ->where('branch_id', $branch->id)
+            ->whereNull('closed_at')
+            ->first();
+
+        $cutoff = $shift?->scheduled_end_at?->copy()->addMinutes(
+            (int) config('shifts.auto_close_grace_minutes', 15),
+        );
+
+        $staleUnpaidCount = $branch === null ? 0 : Order::query()
+            ->where('branch_id', $branch->id)
+            ->whereNotNull('shift_id')
+            ->where('payment_status', 'unpaid')
+            ->where('status', '!=', 'cancelled')
+            ->count();
+
+        $unreconciled = CashierShift::query()
+            ->where('user_id', $user->id)
+            ->where('close_type', 'auto')
+            ->whereNull('reconciled_at')
+            ->latest('closed_at')
+            ->first();
+
+        $window = ($resolveWindow)();
+        $schedule = $branch ? OpeningHours::schedule($branch) : null;
+
+        return Inertia::render('pos/Index', [
+            'branch' => $branch ? BranchPresenter::summary($branch) : null,
+            'branch_schedule' => $schedule,
+            'branches' => $user->isOwner() ? BranchPresenter::options() : [],
+            'canChooseBranch' => $user->isOwner(),
+            'categories' => fn () => $loadCatalog()['categories'],
+            'products' => fn () => $loadCatalog()['products'],
+            'ordersUrl' => $branch ? '/pos/orders?branch='.$branch->id : '/pos/orders',
+            'shift' => $shift ? ShiftPresenter::summary($shift) : null,
+            'shift_window' => $window === null ? null : [
+                'key' => $window->key,
+                'label' => $window->label,
+                'start' => $window->startUtc->setTimezone(config('shifts.timezone'))->format('H:i'),
+                'end' => $window->endUtc->setTimezone(config('shifts.timezone'))->format('H:i'),
+            ],
+            'shift_reminder' => ($buildReminder)($shift),
+            'unreconciled_shift' => $unreconciled ? ShiftPresenter::summary($unreconciled) : null,
+            'orders_cutoff_at' => $cutoff?->toIso8601String(),
+            'can_create_orders' => ($schedule['is_open'] ?? false) && $shift !== null && ($cutoff === null || now()->lessThan($cutoff)),
+            'stale_unpaid_count' => $staleUnpaidCount,
+        ]);
+    }
+
+    /** @return array{categories: list<array<string, mixed>>, products: list<array<string, mixed>>} */
+    private function catalog(?Branch $branch): array
+    {
         $categories = [];
         $products = [];
 
@@ -116,52 +176,7 @@ class PosController extends Controller
                 ->all();
         }
 
-        $shift = $branch === null ? null : CashierShift::query()
-            ->where('user_id', $user->id)
-            ->where('branch_id', $branch->id)
-            ->whereNull('closed_at')
-            ->first();
-
-        $cutoff = $shift?->scheduled_end_at?->copy()->addMinutes(
-            (int) config('shifts.auto_close_grace_minutes', 15),
-        );
-
-        $staleUnpaidCount = $branch === null ? 0 : Order::query()
-            ->where('branch_id', $branch->id)
-            ->whereNotNull('shift_id')
-            ->where('payment_status', 'unpaid')
-            ->where('status', '!=', 'cancelled')
-            ->count();
-
-        $unreconciled = CashierShift::query()
-            ->where('user_id', $user->id)
-            ->where('close_type', 'auto')
-            ->whereNull('reconciled_at')
-            ->latest('closed_at')
-            ->first();
-
-        $window = ($resolveWindow)();
-
-        return Inertia::render('pos/Index', [
-            'branch' => $branch ? BranchPresenter::summary($branch) : null,
-            'branches' => $user->isOwner() ? BranchPresenter::options() : [],
-            'canChooseBranch' => $user->isOwner(),
-            'categories' => $categories,
-            'products' => $products,
-            'ordersUrl' => $branch ? '/pos/orders?branch='.$branch->id : '/pos/orders',
-            'shift' => $shift ? ShiftPresenter::summary($shift) : null,
-            'shift_window' => $window === null ? null : [
-                'key' => $window->key,
-                'label' => $window->label,
-                'start' => $window->startUtc->setTimezone(config('shifts.timezone'))->format('H:i'),
-                'end' => $window->endUtc->setTimezone(config('shifts.timezone'))->format('H:i'),
-            ],
-            'shift_reminder' => ($buildReminder)($shift),
-            'unreconciled_shift' => $unreconciled ? ShiftPresenter::summary($unreconciled) : null,
-            'orders_cutoff_at' => $cutoff?->toIso8601String(),
-            'can_create_orders' => $shift !== null && ($cutoff === null || now()->lessThan($cutoff)),
-            'stale_unpaid_count' => $staleUnpaidCount,
-        ]);
+        return ['categories' => array_values($categories), 'products' => array_values($products)];
     }
 
     public function store(

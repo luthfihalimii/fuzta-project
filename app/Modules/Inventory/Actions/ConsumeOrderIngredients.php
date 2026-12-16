@@ -7,6 +7,7 @@ use App\Modules\Inventory\Enums\StockMovementType;
 use App\Modules\Inventory\Models\Ingredient;
 use App\Modules\Inventory\Models\StockBalance;
 use App\Modules\Inventory\Models\StockMovement;
+use App\Modules\Inventory\Models\StockReservation;
 use App\Modules\Ordering\Models\Order;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -24,7 +25,16 @@ class ConsumeOrderIngredients
             throw new LogicException('Konsumsi bahan (Preparing) mensyaratkan aktor: staff yang mengaprovesi pesanan.');
         }
 
-        $requirements = ($this->resolveRequirements)($order->loadMissing(['items.modifiers']));
+        if ($order->stock_reserved_at === null) {
+            ['quantities' => $requirements, 'complete' => $complete] = $this->resolveRequirements->forOrder($order);
+            $order->forceFill(['complete_recipe_coverage' => $complete])->save();
+        } else {
+            $requirements = StockReservation::query()
+                ->join('stock_balances', 'stock_balances.id', '=', 'stock_reservations.stock_balance_id')
+                ->where('stock_reservations.order_id', $order->id)
+                ->whereNull('stock_reservations.released_at')
+                ->pluck('stock_reservations.quantity', 'stock_balances.ingredient_id');
+        }
 
         if ($requirements->isEmpty()) {
             return;
@@ -56,7 +66,7 @@ class ConsumeOrderIngredients
 
                 $after = (int) $balance->quantity - $quantity;
 
-                if ($after < 0) {
+                if ($balance->availableQuantity(excludingOrder: $order->id) < $quantity) {
                     throw ValidationException::withMessages([
                         'stock' => "Stok {$ingredient->name} tidak cukup untuk memulai pesanan.",
                     ]);
@@ -76,6 +86,8 @@ class ConsumeOrderIngredients
                     'actor_id' => $actor->id,
                 ]);
             }
+
+            StockReservation::releaseFor($order);
         });
     }
 }

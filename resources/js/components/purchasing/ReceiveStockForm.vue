@@ -54,26 +54,29 @@ function emptyRow(): FormRow {
     };
 }
 
-function toDateString(date: Date): string {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-
-    return `${year}-${month}-${day}`;
-}
-
-const now = new Date();
-const maxDate = toDateString(now);
-const minDate = toDateString(
-    new Date(now.getFullYear(), now.getMonth(), now.getDate() - 90),
-);
+const maxDate = props.defaultDate;
+const earliestDate = new Date(`${maxDate}T00:00:00Z`);
+earliestDate.setUTCDate(earliestDate.getUTCDate() - 90);
+const minDate = earliestDate.toISOString().slice(0, 10);
 
 const branchId = ref<number | null>(props.branch?.id ?? null);
 const supplierId = ref<number | null>(null);
 const receivedAt = ref(props.defaultDate);
 const reference = ref('');
 const idempotencyKey = ref<string>(crypto.randomUUID());
-const rows = ref<FormRow[]>([emptyRow()]);
+const requestedIngredient = Number(
+    new URLSearchParams(page.url.split('?')[1]).get('ingredient'),
+);
+const initialIngredient = props.ingredients.find(
+    (ingredient) => ingredient.id === requestedIngredient,
+);
+const rows = ref<FormRow[]>([
+    {
+        ...emptyRow(),
+        ingredient_id: initialIngredient?.id ?? null,
+        unit_id: initialIngredient?.base_unit_id ?? null,
+    },
+]);
 const submitting = ref(false);
 const localError = ref('');
 
@@ -124,11 +127,9 @@ function setIngredient(row: FormRow, value: string | number | null): void {
     const id = value === null ? null : Number(value);
     row.ingredient_id = id;
 
-    if (id !== null) {
-        row.unit_id =
-            props.ingredients.find((ingredient) => ingredient.id === id)
-                ?.base_unit_id ?? null;
-    }
+    row.unit_id =
+        props.ingredients.find((ingredient) => ingredient.id === id)
+            ?.base_unit_id ?? null;
 }
 
 function addRow(): void {
@@ -195,9 +196,9 @@ function submit(): void {
 
 <template>
     <section class="rounded-2xl border border-line bg-white p-5">
-        <h2 class="font-semibold text-ink">Catat penerimaan barang</h2>
+        <h2 class="font-semibold text-ink">Ajukan penerimaan barang</h2>
         <p class="mt-1 text-sm text-muted">
-            Total dihitung ulang oleh server saat disimpan.
+            Stok bertambah setelah owner menyetujui pengajuan.
         </p>
 
         <form class="mt-4 space-y-4" @submit.prevent="submit">
@@ -324,12 +325,16 @@ function submit(): void {
             >
                 {{ localError }}
             </p>
-            <p v-if="errors.items" class="text-sm text-danger">
-                {{ errors.items }}
+            <p
+                v-if="errors.items || errors.idempotency_key"
+                role="alert"
+                class="text-sm text-danger"
+            >
+                {{ errors.items || errors.idempotency_key }}
             </p>
 
             <Button type="submit" :disabled="!canSubmit">
-                {{ submitting ? 'Menyimpan...' : 'Simpan penerimaan' }}
+                {{ submitting ? 'Mengirim…' : 'Ajukan penerimaan' }}
             </Button>
         </form>
     </section>

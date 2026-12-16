@@ -24,12 +24,9 @@ onMounted(async () => {
 </script>
 
 <template>
-  <section class="container-page pb-20">
-    <div class="mb-8 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <p class="eyebrow">Paling dicari</p>
-        <h2 class="section-title mt-1">Menu Terlaris</h2>
-      </div>
+  <section class="container-page py-6 sm:py-10">
+    <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+      <h2 class="section-title">Menu terlaris</h2>
       <RouterLink :to="{ name: 'menu' }" class="btn-ghost">
         Lihat semua menu
         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

@@ -135,21 +135,21 @@ Access must be enforced on the server, not only by hiding UI elements.
 
 1. Public brand website and digital menu.
 2. Customer ordering website.
-3. Flutter customer app for Android; iOS readiness should be maintained if cross-platform launch is approved.
-4. Shared catalog, pricing, and product customization.
-5. Branch selection and pickup/delivery configuration.
-6. POS for in-store orders.
-7. Kitchen order queue and status updates.
-8. Order and payment status management.
-9. Branch, user, and role management.
-10. Ingredient inventory, recipe/BOM, and stock movements.
-11. Goods receiving, stock adjustments, and stock transfers.
-12. Sales and inventory reports.
-13. Audit trail and automatic backups.
-14. Responsive interfaces and basic accessibility.
+3. Shared catalog, pricing, and product customization.
+4. Branch selection and pickup/delivery configuration.
+5. POS for in-store orders.
+6. Kitchen order queue and status updates.
+7. Order and payment status management.
+8. Branch, user, and role management.
+9. Ingredient inventory, recipe/BOM, and stock movements.
+10. Goods receiving, stock adjustments, and stock transfers.
+11. Sales and inventory reports.
+12. Audit trail and automatic backups.
+13. Responsive interfaces and basic accessibility.
 
 ### 5.2 Later Phases
 
+- Flutter customer app for Android in a release after the website and branch operations. iOS is subject to separate approval.
 - Loyalty points, referral codes, and customer membership tiers.
 - Advanced CRM and segmented campaigns.
 - Delivery-driver app and live GPS tracking.
@@ -209,7 +209,7 @@ Requirements:
 
 ### 6.3 Flutter Customer App
 
-Target: Android first; architecture should remain suitable for iOS if included in the launch plan.
+The initial public release covers the customer website and branch operations. The Flutter app follows in a later release, starting with Android.
 
 Features:
 
@@ -264,7 +264,7 @@ Priority labels:
 - **P1** Customers can sign in to view saved details and order history.
 - **P1** Password reset and account recovery are available.
 
-Implemented in the current release: customers sign in over `/api/v1` with a phone number + password (separate `customers` table, opaque bearer token hashed in the database, 30-day validity) and can view their profile, order history (orders placed while signed in), and saved addresses (max 10, one default). Checkout remains optional-auth: the guest flow is unchanged, and a signed-in checkout uses the profile contact details and attaches the order to the account; cross-customer `Idempotency-Key` replay is rejected. Self-service password reset/recovery and phone verification remain P1 (they require an SMS/email channel). Detail: `docs/superpowers/specs/2026-11-01-customer-accounts-design.md`.
+Customers register on the web with name, email, phone number, and password. They sign in over `/api/v1` with their phone number and password and can view their profile, order history for signed-in orders, and up to 10 saved addresses with one default. Checkout supports guests and attaches signed-in orders to the customer's account. The reset page sends an OTP to the registered email through Mailketing. Customers with legacy accounts without an email can call an official branch number for manual verification. A successful reset revokes existing customer sessions. Phone verification remains open.
 
 ### 7.2 Branch Management
 
@@ -274,7 +274,7 @@ Implemented in the current release: customers sign in over `/api/v1` with a phon
 - **P0** Branch-specific availability and inventory are supported.
 - **P1** Temporary closures and special operating hours can be configured.
 
-Implemented in the current release: each branch stores a daily opening/closing time (`H:i`, default 09:00–21:00), editable by the owner on the branch page; the open/closed status is computed on the client (not the server) from the device time — opening inclusive, closing exclusive, and inverted ranges treated as closed — and shown as a chip on the POS and kitchen pages. The status never blocks order creation: the POS shows a soft warning when the active branch is outside its hours. Weekly schedules, temporary closures, and order blocking remain P1. Detail: `docs/superpowers/specs/2026-10-31-branch-opening-hours-design.md`.
+Each branch has regular opening hours and can have one owner-managed schedule per date in Asia/Jakarta. A dated schedule can close the branch all day or define special hours on that date. Closing blocks new customer web and POS orders. Existing orders remain available for fulfillment, payment under existing shift rules, and idempotent recovery. Dated schedule changes are audited.
 
 ### 7.3 Product Catalog and Pricing
 
@@ -290,7 +290,7 @@ Implemented in the current release: one photo per product, uploaded by the owner
 
 ### 7.4 Ordering
 
-- **P0** A customer can create an order from the website or app.
+- **P0** A customer can create an order from the website.
 - **P0** An order includes a unique human-readable order number.
 - **P0** Checkout validates branch, availability, product options, prices, fees, and promotion rules.
 - **P0** Repeated checkout requests are handled idempotently.
@@ -300,6 +300,8 @@ Implemented in the current release: one photo per product, uploaded by the owner
 - **P1** Customer order history and reorder.
 - **P1** Scheduled pickup orders, if the business confirms this workflow.
 
+Signed-in customers can review a past order against the selected branch's current catalog and availability. After confirmation, eligible lines are added to the existing cart for the regular checkout flow.
+
 ### 7.5 Payments
 
 - **P0** Support cash payment at the branch or on collection, if enabled.
@@ -308,7 +310,9 @@ Implemented in the current release: one photo per product, uploaded by the owner
 - **P0** Webhook processing is idempotent and validates authenticity.
 - **P0** Do not store card credentials or sensitive payment authentication data.
 - **P1** Online payment/QRIS integration with a selected provider.
-- **P1** Authorized refund recording and reconciliation.
+- **P0** Owner can record a confirmed full or partial refund with amount, reason, external evidence reference, and completion time. Recording keeps the original payment and shift history and does not issue funds.
+- **P0** A full refund before preparation cancels the order and releases reserved ingredients. Stock treatment after preparation remains subject to the approved void and waste policy.
+- **P0** Only the owner can void a POS sale before completion. If ingredients have already been deducted, the owner explicitly keeps the consumption or confirms that all deducted ingredients can be returned and records a reason. Completed orders use documented full or partial refunds.
 
 Payment provider, fees, settlement schedule, and supported methods must be confirmed before implementation.
 
@@ -321,7 +325,7 @@ Payment provider, fees, settlement schedule, and supported methods must be confi
 - **P0** Receipt or order confirmation can be printed or displayed.
 - **P1** Cashier performance and shift discrepancy reports.
 
-Implemented in the current release: per-cashier shifts with windows, branch float, owner cash in/out, manual close with counted cash/deposit/variance/note, auto-close with cash reconciliation, immutable closed shifts, per-shift reports, and daily summary per branch and cashier. Cashier performance metrics remain open.
+The owner can inspect per-cashier shifts and summaries by cashier, branch, and WIB period. The performance report includes shift count, paid transactions, shifts with discrepancies, cash overages and shortages, and shifts pending reconciliation. Refunds completed after the shift that received payment closed are shown separately from the recorded cash discrepancy.
 
 ### 7.7 Kitchen Operations
 
@@ -343,6 +347,7 @@ Implemented in the current release: realtime broadcast to the kitchen display an
 - **P0** Stock balances are derived from or reconciled against a traceable stock movement ledger.
 - **P0** Prevent negative stock by default, with any override restricted and audited.
 - **P0** Order-driven ingredient consumption follows an explicitly configured business event, with reversals for cancellations/refunds where applicable.
+- **P0** POS and web orders reserve available ingredients at order creation. Cancellation or online payment expiry releases the reservation. Preparation records consumption against the reserved recipe quantities. Waste and stock counts still record physical stock reality, including shortages that require staff follow-up.
 - **P1** Low-stock alerts.
 - **P1** Lot, expiry, and FEFO tracking if required by actual food handling procedures.
 - **P1** Waste and variance reports.
@@ -359,7 +364,11 @@ Implemented in the current release: realtime broadcast to the kitchen display an
 - **P1** Purchase orders and supplier price history.
 - **P1** Approval thresholds for purchasing and stock adjustments.
 
-Implemented in the current release: supplier master data managed by the owner (editable, deactivatable, never deleted) and purchase receipts recorded per branch with per-line purchase prices in supplier units (e.g. kg, pack), converted to base stock units for the stock ledger via existing unit conversions. Purchase documents are immutable with server-calculated line totals, idempotent submission, audit logging, and branch-scoped authorization (kitchen and cashier receive for their own branch; owners across branches). Purchase history and price reporting remain P1. Detail: `docs/superpowers/specs/2026-10-30-purchasing-supplier-design.md`.
+Supplier purchase history shows the original price and a comparable base-unit price when the original receipt movement proves the conversion. The owner can filter by branch, ingredient, supplier, and receipt date. Deactivating a supplier or editing a conversion preserves past receipt values.
+
+Every purchase order, direct receipt, and manual stock change requires an explicit owner decision, including requests submitted by that same owner. Cashiers and kitchen staff can submit direct receipts for their own branch. A pending request makes no stock movement. Stock counts and waste retain their existing permissions. Approval records identify the requester, decision maker, and resulting receipt or stock movement. A new ingredient can be created with a pending opening balance request.
+
+The owner creates and approves purchase orders before receiving goods. The owner can receive all or part of the approved quantity and cancel the balance that has not arrived. An approved PO authorizes receipts within its approved quantities, units, and prices. Each receipt creates the associated immutable purchase and ledger entries once.
 
 ### 7.10 Reporting
 
@@ -372,13 +381,15 @@ Implemented in the current release: supplier master data managed by the owner (e
 - **P1** Waste, stock variance, and low-stock reporting.
 - **P1** Export permitted reports to CSV.
 
-Implemented in the current release: sales breakdown by order channel (dine-in / takeaway) alongside the existing payment-method breakdown on the Sales page, filtered by date range and branch; only paid, non-cancelled orders are counted, so channel row amounts sum to gross sales. Cost/margin, waste reporting, and CSV export remain P1. Detail: `docs/superpowers/specs/2026-10-31-sales-by-channel-design.md`.
+The Sales page separates the existing sales totals by order channel and payment method from its estimate of ingredient cost and gross margin. The estimate uses the supplying location's last provable receipt price before ingredient consumption, including the quantities actually used for modifiers. It treats costs without verifiable recipe coverage or a historical receipt as incomplete. The estimate uses net merchandise revenue after discounts and confirmed refunds, excluding delivery fees and taxes. Reversing consumption removes the corresponding estimated cost. A cancelled order can still have a cost if the ingredients were used and kept as consumption.
+
+The owner Stock report shows current physical balances and low stock, plus waste and stock-count discrepancies filtered by branch, ingredient, and WIB period. A zero threshold still shows depleted balances in the report. Email alerts require a positive threshold. The owner can export balances, waste and discrepancy summaries, and their source references to CSV using the same report filters. Exports for other reports remain P1.
 
 Reports must clearly distinguish sales, discounts, refunds, tax/fees, payment receipts, and estimated costs. Revenue is not the same as profit; profit reporting requires validated cost and expense inputs.
 
 ### 7.11 Notifications
 
-- **P0** Show order confirmation and current status in the app/website.
+- **P0** Show order confirmation and current status on the website.
 - **P1** Push notification for accepted, ready, cancelled, or other configured important status changes.
 - **P1** Operational alerts for low stock or failed integrations.
 - Notifications must not be the only source of truth; the user can refresh and retrieve current status from the backend.
@@ -617,6 +628,8 @@ The brand should feel appetizing, friendly, modern, and easy to recognize. The e
 - Branch and fulfillment choices are clear.
 - Customization is understandable and does not overwhelm the user.
 - Cart totals and fees are transparent before payment.
+- Checkout keeps the selected branch and fulfillment method visible in a compact summary. Customers can change either from checkout.
+- A valid online invoice opens after checkout. Customers can return to the order status page and resume payment if needed.
 - Order confirmation includes the order number and next step.
 
 ### POS experience
@@ -625,13 +638,20 @@ The brand should feel appetizing, friendly, modern, and easy to recognize. The e
 - Fast access to popular items and categories.
 - Clear distinction between unpaid, paid, preparing, ready, and completed orders.
 - Minimize steps for repeatable cashier workflows.
+- On small screens, cashiers can add multiple items before opening the cart. Sizes that do not require modifier selection can be added directly from the product card. The POS shows the payment total before opening payment confirmation.
 - Confirmation for destructive or sensitive actions.
+
+### Kitchen experience
+
+- The active board shows new, cooking, and ready orders together. Each card presents the next authorized status transition. Completed orders have a separate history view.
 
 ### Admin experience
 
 - Branch filter visible on reports and stock screens.
 - Search, filters, pagination, and useful empty states.
 - Clear warnings for low stock, discrepancies, failed payments, and pending transfers.
+- The stock list and owner dashboard link to the appropriate receipt, transfer, or history with the ingredient and branch filled in where applicable.
+- An owner can record an optional opening balance when adding an ingredient. The ingredient, stock balance, and opening ledger entry are saved together.
 
 ---
 
@@ -641,7 +661,7 @@ The MVP is ready for controlled pilot use when all applicable criteria below pas
 
 ### Ordering
 
-- A customer can browse the menu and submit a valid order from web and Flutter.
+- A customer can browse the menu and submit a valid order from the website.
 - Server-calculated totals match the displayed checkout total.
 - Invalid options, unavailable products, and unauthorized discounts are rejected.
 - Repeated requests do not create duplicate orders or duplicate payment processing.
@@ -724,7 +744,7 @@ These items require confirmation from Pizza Fruzta before the relevant feature i
 
 ### Product Launch
 
-- Android only or Android + iOS on day one.
+- Android release date and whether to add iOS to the later mobile release.
 - Whether customers can order without creating an account.
 - Whether offline POS is mandatory for the initial launch.
 - Brand logo, colors, typography, and approved product photography.
@@ -740,7 +760,7 @@ A proposed solo-developer sequence; timeline depends on confirmed scope, hardwar
 | -------------------- | ------------------------------------------------------------------- | ------------------- |
 | 0. Discovery         | Interview owner/staff, map workflows, validate recipes and hardware | 1–2 weeks           |
 | 1. Foundation        | Repo, environments, auth, roles, branches, catalog, design system   | 1–2 weeks           |
-| 2. Ordering          | Website ordering, Flutter app basics, checkout, order state         | 2–3 weeks           |
+| 2. Ordering          | Website ordering, checkout, order state                              | 2–3 weeks           |
 | 3. POS/Kitchen       | Sales, shift handling, receipts, kitchen queue                      | 2–3 weeks           |
 | 4. Inventory         | Recipes, stock ledger, receipts, transfers, counts                  | 2–4 weeks           |
 | 5. Reports/Hardening | Reports, security review, backups, tests, pilot training            | 1–2 weeks           |
@@ -755,6 +775,7 @@ Indicative total: **9–16 weeks** for a focused MVP with one developer, subject
 4. Pilot in the second branch and reconcile reports.
 5. Limited customer launch.
 6. Monitor errors, stock variance, support requests, and order completion before expanding scope.
+7. Release the Flutter Android customer app separately.
 
 ---
 

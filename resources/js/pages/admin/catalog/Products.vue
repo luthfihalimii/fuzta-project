@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 import Badge from '@/components/Badge.vue';
 import EmptyState from '@/components/EmptyState.vue';
+import Input from '@/components/Input.vue';
 import Money from '@/components/Money.vue';
 import StaffLayout from '@/layouts/StaffLayout.vue';
 
@@ -33,6 +35,15 @@ const props = defineProps<{
 }>();
 
 const page = usePage();
+const search = ref('');
+const visibleProducts = computed(() => {
+    const query = search.value.trim().toLowerCase();
+    return props.products.filter((product) =>
+        `${product.name} ${product.category_name ?? ''}`
+            .toLowerCase()
+            .includes(query),
+    );
+});
 
 function isAvailable(product: ProductRow, branchId: number): boolean {
     return product.branch_availability.some(
@@ -118,10 +129,20 @@ function toggleBranch(
                 >
                     <h2 class="font-semibold text-ink">Daftar produk</h2>
                     <Badge tone="info"
-                        >{{ props.products.length }} produk</Badge
+                        >{{ visibleProducts.length }} produk</Badge
                     >
                 </div>
 
+                <div
+                    v-if="props.products.length > 0"
+                    class="max-w-md px-5 py-3"
+                >
+                    <Input
+                        v-model="search"
+                        type="search"
+                        label="Cari produk atau kategori"
+                    />
+                </div>
                 <div v-if="props.products.length === 0" class="p-5">
                     <EmptyState
                         title="Belum ada produk"
@@ -136,6 +157,9 @@ function toggleBranch(
                     </EmptyState>
                 </div>
 
+                <div v-else-if="visibleProducts.length === 0" class="p-5">
+                    <EmptyState title="Tidak ada produk yang cocok" />
+                </div>
                 <template v-else>
                     <p class="px-5 pb-2 text-xs text-muted sm:hidden">
                         Geser tabel untuk melihat kolom lainnya.
@@ -157,7 +181,7 @@ function toggleBranch(
                             </thead>
                             <tbody class="divide-y divide-line">
                                 <tr
-                                    v-for="product in props.products"
+                                    v-for="product in visibleProducts"
                                     :key="product.id"
                                 >
                                     <td class="px-5 py-4">
@@ -183,10 +207,12 @@ function toggleBranch(
                                                         .toUpperCase()
                                                 }}
                                             </span>
-                                            <span
-                                                class="font-medium text-ink"
-                                                >{{ product.name }}</span
+                                            <Link
+                                                :href="`/admin/catalog/products/${product.id}/edit`"
+                                                class="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-2"
                                             >
+                                                {{ product.name }}
+                                            </Link>
                                         </div>
                                     </td>
                                     <td class="px-5 py-4 text-muted">
