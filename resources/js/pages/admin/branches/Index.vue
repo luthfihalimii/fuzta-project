@@ -9,6 +9,14 @@ import Input from '@/components/Input.vue';
 import { formatRupiah } from '@/lib/money';
 import StaffLayout from '@/layouts/StaffLayout.vue';
 
+type ScheduleRow = {
+    id: number;
+    date: string;
+    is_closed: boolean;
+    opens_at: string | null;
+    closes_at: string | null;
+};
+
 type BranchRow = {
     id: number;
     name: string;
@@ -21,10 +29,12 @@ type BranchRow = {
     opens_at: string;
     closes_at: string;
     users_count: number;
+    schedules: ScheduleRow[];
 };
 
 const props = defineProps<{
     branches: BranchRow[];
+    scheduleDate: string;
 }>();
 
 const page = usePage();
@@ -85,6 +95,53 @@ function submit(): void {
     }
 
     form.post('/admin/branches', options);
+}
+
+const scheduleBranchId = ref(props.branches[0]?.id ?? null);
+const scheduleBranch = computed(() =>
+    props.branches.find((branch) => branch.id === scheduleBranchId.value),
+);
+const scheduleForm = useForm({
+    date: props.scheduleDate,
+    is_closed: true,
+    opens_at: '09:00',
+    closes_at: '21:00',
+});
+const removingSchedule = ref<{
+    branch: BranchRow;
+    schedule: ScheduleRow;
+} | null>(null);
+
+function editSchedule(schedule: ScheduleRow): void {
+    scheduleForm.date = schedule.date;
+    scheduleForm.is_closed = schedule.is_closed;
+    scheduleForm.opens_at = schedule.opens_at ?? '09:00';
+    scheduleForm.closes_at = schedule.closes_at ?? '21:00';
+    scheduleForm.clearErrors();
+}
+
+function saveSchedule(): void {
+    if (scheduleBranch.value) {
+        scheduleForm.put(
+            `/admin/branches/${scheduleBranch.value.id}/schedule`,
+            { preserveScroll: true },
+        );
+    }
+}
+
+function deleteSchedule(): void {
+    const removal = removingSchedule.value;
+    if (removal) {
+        router.delete(
+            `/admin/branches/${removal.branch.id}/schedule/${removal.schedule.id}`,
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    removingSchedule.value = null;
+                },
+            },
+        );
+    }
 }
 
 const deactivating = ref<BranchRow | null>(null);
@@ -346,6 +403,141 @@ function toggleActive(branch: BranchRow): void {
                     </table>
                 </div>
             </section>
+
+            <section
+                v-if="props.branches.length"
+                class="rounded-2xl border border-line bg-white"
+            >
+                <div class="border-b border-line px-5 py-4">
+                    <h2 class="font-semibold text-ink">Jadwal khusus cabang</h2>
+                    <p class="mt-1 text-sm text-muted">
+                        Satu jadwal per tanggal dalam WIB.
+                    </p>
+                </div>
+                <form
+                    class="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3"
+                    @submit.prevent="saveSchedule"
+                >
+                    <label class="block">
+                        <span class="mb-1.5 block text-sm font-medium text-ink"
+                            >Cabang untuk jadwal</span
+                        >
+                        <select
+                            v-model="scheduleBranchId"
+                            class="min-h-12 w-full rounded-xl border border-field-line bg-white px-3 text-ink"
+                            @change="
+                                scheduleForm.reset();
+                                scheduleForm.clearErrors();
+                            "
+                        >
+                            <option
+                                v-for="branch in props.branches"
+                                :key="branch.id"
+                                :value="branch.id"
+                            >
+                                {{ branch.name }}
+                            </option>
+                        </select>
+                    </label>
+                    <Input
+                        v-model="scheduleForm.date"
+                        type="date"
+                        label="Tanggal jadwal"
+                        :min="props.scheduleDate"
+                        :error="scheduleForm.errors.date"
+                        required
+                    />
+                    <label
+                        class="flex min-h-12 items-center gap-2 self-end text-sm font-medium text-ink"
+                    >
+                        <input
+                            v-model="scheduleForm.is_closed"
+                            type="checkbox"
+                        />
+                        Tutup sepanjang hari
+                    </label>
+                    <template v-if="!scheduleForm.is_closed">
+                        <Input
+                            v-model="scheduleForm.opens_at"
+                            type="time"
+                            label="Jam buka khusus"
+                            :error="scheduleForm.errors.opens_at"
+                            required
+                        />
+                        <Input
+                            v-model="scheduleForm.closes_at"
+                            type="time"
+                            label="Jam tutup khusus"
+                            :error="scheduleForm.errors.closes_at"
+                            required
+                        />
+                    </template>
+                    <div class="flex items-end">
+                        <Button
+                            type="submit"
+                            :disabled="scheduleForm.processing"
+                            >Simpan jadwal</Button
+                        >
+                    </div>
+                </form>
+                <ul
+                    v-if="scheduleBranch?.schedules.length"
+                    class="divide-y divide-line border-t border-line"
+                >
+                    <li
+                        v-for="schedule in scheduleBranch.schedules"
+                        :key="schedule.id"
+                        class="flex flex-wrap items-center justify-between gap-3 px-5 py-3"
+                    >
+                        <div>
+                            <time
+                                :datetime="schedule.date"
+                                class="font-medium text-ink"
+                                >{{ schedule.date }}</time
+                            >
+                            <p class="text-sm text-muted">
+                                {{
+                                    schedule.is_closed
+                                        ? 'Tutup sepanjang hari'
+                                        : `${schedule.opens_at}–${schedule.closes_at} WIB`
+                                }}
+                            </p>
+                        </div>
+                        <div class="flex gap-2">
+                            <Button
+                                variant="secondary"
+                                @click="editSchedule(schedule)"
+                                >Ubah jadwal</Button
+                            >
+                            <Button
+                                variant="secondary"
+                                @click="
+                                    removingSchedule = {
+                                        branch: scheduleBranch,
+                                        schedule,
+                                    }
+                                "
+                                >Hapus jadwal</Button
+                            >
+                        </div>
+                    </li>
+                </ul>
+                <p
+                    v-else
+                    class="border-t border-line px-5 py-4 text-sm text-muted"
+                >
+                    Cabang ini mengikuti jam harian.
+                </p>
+            </section>
+
+            <ConfirmDialog
+                :open="removingSchedule !== null"
+                title="Hapus jadwal khusus"
+                message="Cabang akan mengikuti jam harian pada tanggal ini."
+                confirm-label="Hapus jadwal"
+                @confirm="deleteSchedule"
+                @cancel="removingSchedule = null"
+            />
 
             <ConfirmDialog
                 :open="deactivating !== null"

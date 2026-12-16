@@ -15,7 +15,6 @@ readonly class CustomerOrderData
         public ?string $note,
         public ?string $deliveryAddress,
         public ?string $deliveryAreaId,
-        public int $deliveryFee,
         public ?string $courierName,
         public ?string $courierService,
         public array $items,

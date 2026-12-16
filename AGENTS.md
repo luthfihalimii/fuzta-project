@@ -61,13 +61,20 @@ bun run build
 bun run test:js
 bun run lint && bun run typecheck
 bun run check                # format + lint + types; drift format lolos commit karena baris ini dulu tak dijalankan
+bun run test:e2e e2e/order-flow.spec.ts # gunakan database fixture lokal dengan seed dan shift kasir aktif
+
+# Customer web
+npm --prefix frontend ci
+npm --prefix frontend run build
+bun run test:e2e --config playwright.customer.config.ts # API disimulasikan dari browser
 
 # Gerbang otoritatif — sama persis dengan CI (format, types, vitest, build, pint, phpunit):
 composer ci:check
 
 # Graph knowledge (graphify; artefak di graphify-out/, data inti = graph.json):
 graphify query "<question>"   # tanya struktur sistem dari graph.json
-graphify --update .           # rebuild inkremental setelah mengubah kode/dokumen
+graphify update .             # perbarui graph kode setelah mengubah implementasi
+./node_modules/.bin/vp fmt graphify-out/{.graphify_labels.json,GRAPH_REPORT.md,graph.json,manifest.json}
 
 # Mobile
 cd mobile && flutter pub get
@@ -80,9 +87,12 @@ Always run the relevant tests and linters for the code you changed before declar
 
 - **Modular monolith.** Keep modules separated by responsibility: Identity & Access, Branches, Catalog & Pricing, Ordering & Checkout, Payments, POS & Shifts, Kitchen, Inventory & Recipes, Purchasing & Warehouse, Reporting, Notifications, Audit. No microservices.
 - **One business-logic layer.** Put logic in services/actions inside the module. Inertia controllers and `/api/v1` controllers must both call the same actions. Never duplicate checkout, pricing, or stock logic across web and API.
+- Direct purchase receipts and manual stock movements, including opening balances, wait for an owner decision before writing stock. A purchase order authorizes receipt within its approved scope. Use the receipt ledger snapshot when comparing historical supplier prices.
 - **Controllers stay thin:** validate (Form Requests), authorize (Policies/permissions), call an action, return a response.
 - **Laravel is authoritative.** Never trust client-provided prices, discounts, totals, payment state, or stock availability (web or Flutter).
+- Web and POS use the same effective branch schedule in `Asia/Jakarta`. Closing blocks new orders and preserves idempotent recovery and processing of existing orders. Shift performance reports keep refunds after the payment shift closed separate from recorded cash discrepancies.
 - API: consistent JSON and validation-error format, pagination on lists, filters by branch/status/date, no internal DB IDs used as authorization.
+- Stock report CSV uses the report's owner-only authorization, branch and ingredient filters, and `Asia/Jakarta` date range. The date range applies to recorded activity. Physical balances reflect current stock.
 
 ## Non-negotiable business rules
 
@@ -152,6 +162,7 @@ MVP only unless told otherwise. The following are **out of scope** for the MVP: 
 - Make small, focused changes. One concern per commit/PR.
 - Follow existing conventions in the surrounding code before introducing new patterns.
 - Prefer clarity over cleverness; restaurant staff-facing flows should need minimal steps.
+- Keep POS item entry on the catalog until the cashier opens the cart. Keep active kitchen orders visible together and retain each server-side status transition.
 - If requirements are ambiguous or a change affects money, stock, or permissions, state your assumption explicitly or ask before proceeding.
 - Never run destructive commands (dropping databases, `migrate:fresh`, force-push) against any shared or production environment.
 - Update `PRD.md`, this file, and API docs when behavior or conventions change.

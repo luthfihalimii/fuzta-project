@@ -104,7 +104,7 @@ Auth opsional pada `POST /checkout/quote` / `POST /orders`: tanpa token tetap ja
 
 ## 1. `GET /branches`
 
-Cabang aktif, diurutkan nama. `is_open` dihitung server (zona `Asia/Jakarta`, batas tutup eksklusif). `supports_delivery` = `true` bila cabang sudah dikonfigurasi area Biteship (`delivery_area_id`); frontend bisa memangkas pilihan delivery berdasarkan field ini.
+Cabang aktif, diurutkan nama. `is_open` dihitung server dari jadwal efektif dalam `Asia/Jakarta`. Jam buka inklusif dan jam tutup eksklusif. `opens_at` dan `closes_at` memuat jam khusus pada tanggalnya. Jika tutup sepanjang hari, `is_closed_all_day` bernilai `true` dan `is_open` bernilai `false`. `supports_delivery` = `true` bila cabang sudah dikonfigurasi area Biteship (`delivery_area_id`); frontend bisa memangkas pilihan delivery berdasarkan field ini.
 
 Respons `200`:
 
@@ -120,6 +120,7 @@ Respons `200`:
             "opens_at": "10:00",
             "closes_at": "22:00",
             "is_open": true,
+            "is_closed_all_day": false,
             "supports_delivery": true
         }
     ]
@@ -263,14 +264,17 @@ Error: `422` — "Cabang tidak aktif." / "Cabang ini tidak melayani pengiriman."
 
 Buat order customer (tamu: nama + HP) + invoice DOKU. **Header `Idempotency-Key` wajib** (lihat aturan di bawah).
 
+Website menyimpan informasi pemulihan dan membuka halaman status pesanan sebelum meneruskan pelanggan ke invoice HTTPS yang masih berlaku. Pelanggan dapat kembali ke halaman status untuk memantau pesanan. Tombol pemulihan tetap memakai payload dan kunci idempotensi semula.
+
 ### Aturan `Idempotency-Key`
 
 - Header `Idempotency-Key`, string non-kosong, maks 100 karakter. Kosong/terlalu panjang → `422`.
 - Kunci unik per `(branch_id, idempotency_key)` — **bukan global**: key yang sama di cabang berbeda membuat order berbeda (legal).
 - Request pertama dengan key baru → `201` + order baru.
-- Request ulang dengan key yang sama di cabang yang sama → `200` + **order yang sama** (tidak ada order ke-2; harga/ongkir tidak dihitung ulang lagi untuk order lama).
-- Bila respons pertama `502` (DOKU down), **retry dengan key yang sama** — order lama dikembalikan dan invoice dicoba lagi, tidak ada order/invoice dobel.
-- Saran frontend: pakai UUID yang di-generate sekali per checkout, simpan di sesi keranjang.
+- Replay oleh pemilik yang sama dengan key, cabang, dan isi checkout yang sama mengembalikan order awal. Harga dan ongkir untuk order tersebut tetap. Jika pemilik atau isi checkout berbeda, server mengembalikan `409` tanpa token order.
+- Order yang tercatat sebelum fingerprint diperkenalkan masih dapat dipulihkan oleh pemiliknya. Server tidak memiliki fingerprint asli untuk memverifikasi isi request lama.
+- Respons `502` dengan `token` berarti order sudah tercatat. Buka status order dan coba lagi dengan key serta payload awal. DOKU memakai Request ID yang sama jika hasil penerbitan sebelumnya belum pasti. Jika waktu invoice sudah lewat, tim operasional perlu memeriksa referensinya sebelum tindak lanjut.
+- Buat satu UUID per checkout dan simpan bersama snapshot request selama pemulihan. Jangan kirim perubahan keranjang sebagai replay.
 
 Request:
 
@@ -367,6 +371,8 @@ Respons `201` (baru) / `200` (replay key):
 
 - `token` = `public_token` order. Frontend menyimpannya (mis. di sesi keranjang) dan memakainya di `GET /orders/{token}`. Token = akses baca order — jangan tampilkan ke publik di luar layar status milik customer.
 - `payment_url` = halaman bayar DOKU (redirect customer). `payment_expires_at` = batas bayar (default 30 menit, env `DOKU_PAYMENT_DUE_MINUTES`).
+- Setelah aplikasi melihat invoice kedaluwarsa, server memeriksa referensi invoice lama ke DOKU. Hasil `SUCCESS` dengan nominal yang cocok melunasi pesanan tanpa menerbitkan invoice pengganti. Hasil `EXPIRED` membuka penerbitan referensi baru. Hasil lain atau pemeriksaan yang gagal mengembalikan `502` dengan token pesanan untuk pemulihan.
+- Server mencatat referensi setiap percobaan penerbitan dan mengenali callback lama setelah penerbitan ulang. Penerimaan dari invoice berbeda setelah pesanan lunas masuk rekonsiliasi, tanpa memperbarui status order untuk kedua kalinya.
 - Bila DOKU down saat itu → `502`:
 
 ```json
@@ -480,6 +486,7 @@ Publik (limiter `customer-auth`). Request:
 - Bila email terdaftar dan akun aktif: kode OTP 6 digit dibuat (berlaku 10 menit) dan dikirim ke email lewat Mailketing.
 - Kirim ulang dalam 60 detik untuk akun yang sama tidak mengirim email baru (tetap `202`).
 - Format email tidak valid → `422` pada `email`.
+- Web pelanggan menyediakan alur ini di `/reset-password`. Akun lama tanpa email diarahkan ke nomor cabang publik dari `GET /api/v1/branches` untuk verifikasi manual. Pengujian lokal dapat menggunakan fixture OTP pada database terisolasi. Pengiriman email nyata membutuhkan Mailketing yang dikonfigurasi.
 
 ### `POST /auth/reset-password`
 
@@ -613,7 +620,7 @@ Field:
 
 - Default yang dihapus → alamat terlama dari sisa menjadi default (bila masih ada).
 
-Catatan frontend: alamat tersimpan **tidak** otomatis terisi ke checkout — `POST /orders` tetap perlu `delivery_address`/`delivery_area_id`/kurir (frontend boleh prefill dari alamat tersimpan).
+Website mengisi alamat default saat pelanggan yang sudah masuk memilih pengiriman. `POST /orders` tetap memerlukan `delivery_address`, `delivery_area_id`, dan layanan kurir.
 
 ### Device FCM `/me/devices` — bearer
 
@@ -727,3 +734,34 @@ Online order baru selalu masuk `queued`; dapur hanya memproses yang sudah `paid`
 - Service instan (Gojek/Grab) membutuhkan koordinat asal/tujuan yang **tidak** dikirim aplikasi ini (cukup area id Biteship); bila provider menolak service instan untuk wilayah tertentu, opsi itu tidak akan muncul di quote/checkout — ops/owner akan memverifikasi saat pilot.
 - Katalog tidak memuat sisa stok; `weight_grams` produk dipakai untuk menghitung berat pengiriman (fallback 500 g bila belum diisi).
 - Order online tak bisa dibatalkan customer; pembatalan/refund via kasir/owner + dashboard DOKU.
+
+### `GET /me/orders/{token}/reorder?branch_id={id}`
+
+Pratinjau pesanan ulang memakai bearer akun pemilik pesanan. API mengembalikan `branch`, `original_branch`, dan `items`. Tiap item memuat nama dan harga satuan sebelumnya. `current` memuat item dan harga terkini, atau `null` dengan `unavailable_reason`. Cabang harus aktif. Token yang tidak terlihat oleh akun menghasilkan `404`. Pratinjau tidak menulis pesanan. Pelanggan mengonfirmasi penambahan item ke keranjang dan melanjutkan checkout biasa.
+
+Checkout web mengembalikan `422` dengan `errors.branch_id` saat cabang tidak menerima pesanan baru. Replay permintaan yang sudah tercatat masih dapat mengembalikan pesanan lama.
+
+## Rute internal staf
+
+- `PUT /admin/branches/{branch}/schedule` menyimpan jadwal untuk satu cabang dan tanggal dengan `date` (`YYYY-MM-DD`), `is_closed` (boolean) dan jam khusus `opens_at` serta `closes_at` (`HH:mm`) pada tanggal yang sama jika cabang buka. Owner dapat menghapus jadwal melalui `DELETE /admin/branches/{branch}/schedule/{schedule}`. Perubahan dicatat di audit.
+- `POST /pos/orders` menghasilkan `422` dengan `errors.branch_id` untuk pesanan baru di cabang tutup. Pembayaran dan persiapan pesanan lama mengikuti aturan shift dan status yang berlaku.
+- `GET /admin/shifts?view=performance` menampilkan metrik per kasir dan cabang untuk filter `from`, `to`, `branch`, dan `user`. Periode memakai tanggal buka shift dalam WIB. Refund yang selesai setelah shift penerima pembayaran ditutup tampil terpisah dari nominal lebih atau kurang saat penutupan.
+
+- `GET /kitchen/orders?status=active` mengembalikan pesanan aktif yang sudah dibayar untuk cabang yang boleh diakses staf. Gunakan `status=completed` untuk riwayat terbaru. Perubahan status tetap melalui `PATCH /kitchen/orders/{order}/status`.
+- `POST /admin/stock/ingredients` dapat menerima `opening_quantity` sebagai bilangan bulat positif. Jika diisi, sertakan `opening_branch_id` dan `opening_reason`. Permintaan khusus owner menyimpan bahan dan pengajuan saldo awal dalam satu transaksi. Saldo dan ledger `opening` baru ditulis saat pengajuan disetujui.
+- `GET /admin/stock/movements?branch={id}&ingredient={id}` memfilter ledger per bahan pada cabang terpilih. Tanpa `ingredient`, halaman menampilkan ledger cabang seperti biasa.
+
+
+### Pembelian, persetujuan, dan HPP
+
+- `GET /admin/purchases/prices` membuka riwayat harga owner dengan filter `branch`, `ingredient`, `supplier`, `from`, dan `to`. Filter periode memakai tanggal penerimaan WIB. Pemasok nonaktif tetap terlihat. Harga satuan dasar memakai kuantitas pada ledger penerimaan terkait. Baris yang tidak memiliki bukti konversi tetap menampilkan harga asli.
+- `POST /admin/purchases`, `POST /pos/purchases`, dan `POST /kitchen/purchases` mengajukan penerimaan langsung memakai kontrak penerimaan dan `idempotency_key` yang sama. Staf hanya dapat mengajukan untuk cabangnya. Saldo stok dan nota penerimaan dibuat saat owner menyetujui pengajuan.
+- `POST /admin/stock/movements` mengajukan mutasi manual bertipe `opening`, `receipt`, atau `adjustment`. Formulir mengirim `idempotency_key`. Opname dan waste mengikuti jalur yang sudah ada.
+- `GET /admin/approvals` dan `POST /admin/approvals/{approval}/approve` atau `/reject` hanya tersedia bagi owner. Penolakan membutuhkan alasan. Karena stok dan konversi bisa berubah selama antrean, persetujuan memvalidasi ulang pengajuan sebelum menulis mutasi.
+- `GET /admin/purchase-orders` menampilkan daftar PO. Owner membuat draf dengan `POST /admin/purchase-orders`, membuka detail di `GET /admin/purchase-orders/{purchaseOrder}`, lalu menggunakan `POST` ke `/approve`, `/receive`, atau `/cancel` pada PO tersebut. Penerimaan sebagian hanya memakai kuantitas yang benar-benar diterima. Pembatalan mempertahankan dokumen dan stok dari penerimaan sebelumnya.
+- Estimasi HPP di laporan penjualan owner memakai harga penerimaan yang sudah tercatat sebelum konsumsi, dalam satuan yang terbukti dari ledger. Jika bukti cakupan resep atau riwayat harga yang sesuai belum tersedia, laporan menandai biaya belum lengkap. Margin memakai pendapatan produk setelah diskon dan refund terkonfirmasi, tanpa ongkir dan pajak. Pembulatan dilakukan setelah agregasi.
+
+## Laporan stok owner
+
+- `GET /admin/reports/stock` dan `GET /admin/reports/stock.csv` memakai sesi owner dan filter opsional `branch`, `ingredient`, `from`, dan `to`. Tanggal berbentuk `YYYY-MM-DD`, inklusif dalam zona `Asia/Jakarta`, dengan periode default 30 hari sampai hari ini. Periode berlaku untuk bahan terbuang, selisih opname, dan riwayat mutasi. Saldo serta stok rendah menunjukkan kondisi saat ini. Ambang 0 masih menampilkan bahan yang habis di laporan. Email alert memakai ambang positif.
+- CSV berisi saldo fisik, ringkasan, dan rincian bahan terbuang atau selisih opname beserta referensi sumbernya. Satuan diambil dari catatan terkait. Nama staf dan catatan bebas hanya ada pada layar yang relevan.

@@ -31,8 +31,21 @@ type SalesSummary = {
     order_count: number;
     gross_sales: number;
     average_order_value: number;
+    product_sales: number;
+    delivery_fees: number;
+    payments_received: number;
+    refunds_recorded: number;
+    voided_payments: number;
     by_payment_method: PaymentSplit[];
     by_channel: ChannelSplit[];
+};
+
+type IngredientMargin = {
+    order_count: number;
+    net_revenue: number;
+    known_ingredient_cost: number;
+    gross_margin: number | null;
+    incomplete_orders: number;
 };
 
 type ProductRow = {
@@ -56,6 +69,7 @@ const props = defineProps<{
     };
     branches: BranchOption[];
     sales: SalesSummary;
+    ingredient_margin: IngredientMargin;
     products: ProductRow[];
     modifiers: ModifierRow[];
 }>();
@@ -63,8 +77,12 @@ const props = defineProps<{
 const from = ref(props.filters.from);
 const to = ref(props.filters.to);
 const branch = ref(props.filters.branch ? String(props.filters.branch) : '');
+const pending = ref(false);
+const filterError = ref('');
 
 function applyFilters(): void {
+    if (pending.value) return;
+    filterError.value = '';
     router.get(
         '/admin/reports/sales',
         {
@@ -72,7 +90,24 @@ function applyFilters(): void {
             to: to.value,
             ...(branch.value ? { branch: branch.value } : {}),
         },
-        { preserveState: true, preserveScroll: true, replace: true },
+        {
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+            onStart: () => {
+                pending.value = true;
+            },
+            onFinish: () => {
+                pending.value = false;
+            },
+            onError: (errors) => {
+                filterError.value =
+                    errors.from ||
+                    errors.to ||
+                    errors.branch ||
+                    'Filter penjualan tidak dapat diterapkan.';
+            },
+        },
     );
 }
 </script>
@@ -109,6 +144,7 @@ function applyFilters(): void {
 
             <form
                 class="grid gap-4 rounded-2xl border border-line bg-white p-5 sm:grid-cols-2 lg:grid-cols-4"
+                :aria-busy="pending"
                 @submit.prevent="applyFilters"
             >
                 <Input v-model="from" type="date" label="Dari tanggal" />
@@ -134,13 +170,24 @@ function applyFilters(): void {
                 </label>
 
                 <div class="flex items-end">
-                    <Button type="submit" class="w-full">Terapkan</Button>
+                    <Button type="submit" class="w-full" :disabled="pending">
+                        {{ pending ? 'Memuat laporan' : 'Terapkan' }}
+                    </Button>
                 </div>
+                <p
+                    v-if="filterError"
+                    role="alert"
+                    class="text-sm text-danger sm:col-span-2 lg:col-span-4"
+                >
+                    {{ filterError }}
+                </p>
             </form>
 
             <div class="grid gap-4 sm:grid-cols-3">
                 <div class="rounded-2xl border border-line bg-white p-5">
-                    <p class="text-sm text-muted">Total penjualan</p>
+                    <p class="text-sm text-muted">
+                        Total pesanan lunas (termasuk ongkir)
+                    </p>
                     <p class="mt-2 text-2xl font-bold text-ink tabular-nums">
                         {{ formatRupiah(props.sales.gross_sales) }}
                     </p>
@@ -158,6 +205,114 @@ function applyFilters(): void {
                     </p>
                 </div>
             </div>
+
+            <div class="grid gap-4 md:grid-cols-2">
+                <section class="rounded-2xl border border-line bg-white p-5">
+                    <h2 class="mb-3 font-semibold text-ink">
+                        Menurut tanggal pesanan
+                    </h2>
+                    <dl class="space-y-2 text-sm">
+                        <div class="flex justify-between gap-4">
+                            <dt>Penjualan produk</dt>
+                            <dd>{{ formatRupiah(sales.product_sales) }}</dd>
+                        </div>
+                        <div class="flex justify-between gap-4">
+                            <dt>Ongkir</dt>
+                            <dd>{{ formatRupiah(sales.delivery_fees) }}</dd>
+                        </div>
+                    </dl>
+                </section>
+                <section class="rounded-2xl border border-line bg-white p-5">
+                    <h2 class="mb-3 font-semibold text-ink">
+                        Menurut tanggal transaksi (WIB)
+                    </h2>
+                    <dl class="space-y-2 text-sm">
+                        <div class="flex justify-between gap-4">
+                            <dt>Dana diterima</dt>
+                            <dd>{{ formatRupiah(sales.payments_received) }}</dd>
+                        </div>
+                        <div class="flex justify-between gap-4">
+                            <dt>Refund tercatat</dt>
+                            <dd>{{ formatRupiah(sales.refunds_recorded) }}</dd>
+                        </div>
+                        <div class="flex justify-between gap-4">
+                            <dt>Pembayaran yang di-void</dt>
+                            <dd>{{ formatRupiah(sales.voided_payments) }}</dd>
+                        </div>
+                    </dl>
+                </section>
+            </div>
+
+            <section
+                aria-labelledby="ingredient-margin"
+                class="rounded-2xl border border-line bg-white p-5"
+            >
+                <h2 id="ingredient-margin" class="font-semibold text-ink">
+                    Estimasi HPP bahan dan margin kotor
+                </h2>
+                <p class="mt-1 text-sm text-muted">
+                    Berdasarkan tanggal pesanan (WIB). Pendapatan produk
+                    memperhitungkan diskon dan bagian produk dari refund
+                    terkonfirmasi, termasuk refund setelah periode. HPP memakai
+                    harga penerimaan terakhir yang bisa dibuktikan sebelum bahan
+                    dipakai di lokasi stok.
+                </p>
+                <p
+                    v-if="ingredient_margin.order_count === 0"
+                    class="mt-4 text-sm text-muted"
+                >
+                    Belum ada pesanan dibayar atau di-void pada periode ini.
+                </p>
+                <template v-else>
+                    <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-3">
+                        <div>
+                            <dt>Pendapatan bersih produk</dt>
+                            <dd class="mt-1 font-semibold tabular-nums">
+                                {{
+                                    formatRupiah(ingredient_margin.net_revenue)
+                                }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>
+                                {{
+                                    ingredient_margin.incomplete_orders
+                                        ? 'HPP bahan yang diketahui'
+                                        : 'Estimasi HPP bahan'
+                                }}
+                            </dt>
+                            <dd class="mt-1 font-semibold tabular-nums">
+                                {{
+                                    formatRupiah(
+                                        ingredient_margin.known_ingredient_cost,
+                                    )
+                                }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Estimasi margin kotor</dt>
+                            <dd class="mt-1 font-semibold tabular-nums">
+                                {{
+                                    ingredient_margin.gross_margin === null
+                                        ? 'Belum dapat dihitung'
+                                        : formatRupiah(
+                                              ingredient_margin.gross_margin,
+                                          )
+                                }}
+                            </dd>
+                        </div>
+                    </dl>
+                    <p
+                        v-if="ingredient_margin.incomplete_orders"
+                        class="mt-4 text-sm text-warning"
+                    >
+                        {{ ingredient_margin.incomplete_orders }} dari
+                        {{ ingredient_margin.order_count }}
+                        pesanan belum memiliki data lengkap untuk resep,
+                        pemakaian bahan, atau harga penerimaan.
+                    </p>
+                </template>
+            </section>
 
             <div v-if="props.sales.order_count === 0">
                 <EmptyState

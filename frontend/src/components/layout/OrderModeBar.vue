@@ -8,11 +8,20 @@ import type { Branch } from '@/types/branch'
  * Satu-satunya tempat memilih "Ambil sendiri / Diantar" dan cabang.
  * Dipakai di bawah header (beranda & menu) dan di halaman checkout.
  */
+const props = defineProps<{ compact?: boolean }>()
 const branch = useBranchStore()
 const cart = useCartStore()
 
 const root = ref<HTMLElement | null>(null)
 const open = ref(false)
+const editing = ref(false)
+const collapsed = computed(() => props.compact && branch.selected && !branch.error && !editing.value)
+
+function toggleEditing(): void {
+  editing.value = !editing.value
+  open.value = false
+  pending.value = null
+}
 const pending = ref<Branch | null>(null)
 
 function closeOnOutsideClick(event: MouseEvent): void {
@@ -66,7 +75,16 @@ const modeClass = (active: boolean): string =>
 
 <template>
   <div ref="root" @keydown.esc="open = false">
-    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+    <div v-if="props.compact && branch.selected && !branch.error" class="flex items-center justify-between gap-3">
+      <p class="text-sm text-emerald-950">
+        <strong>{{ branch.fulfillment === 'delivery' ? 'Diantar dari' : 'Ambil di' }} {{ branch.selected.name }}</strong>
+      </p>
+      <button type="button" class="min-h-11 shrink-0 text-sm font-bold text-emerald-700 underline underline-offset-2" :aria-expanded="editing" @click="toggleEditing">
+        {{ editing ? 'Tutup pilihan' : 'Ubah' }}
+      </button>
+    </div>
+
+    <div v-if="!collapsed" class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
       <div
         class="inline-flex rounded-full bg-white p-0.5 ring-1 ring-neutral-200"
         role="radiogroup"
@@ -145,7 +163,9 @@ const modeClass = (active: boolean): string =>
       class="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900"
       role="status"
     >
-      Cabang ini sedang tutup (buka {{ hours }} WIB). Pesanan baru belum bisa dibuat.
+      <template v-if="branch.selected.isClosedAllDay">Cabang tutup hari ini.</template>
+      <template v-else>Cabang sedang tutup. Jam operasional {{ hours }} WIB.</template>
+      Pesanan baru belum bisa dibuat.
     </p>
 
     <div v-if="open" class="mt-2 rounded-2xl bg-white p-1 shadow-soft ring-1 ring-neutral-200">

@@ -25,40 +25,15 @@ const navGroups = computed<NavGroup[]>(() => {
     if (current.role === 'owner') {
         return [
             {
-                title: 'Utama',
-                items: [
-                    { label: 'Dashboard', href: '/admin' },
-                    { label: 'POS', href: '/pos' },
-                    { label: 'Dapur', href: '/kitchen' },
-                ],
-            },
-            {
                 title: 'Operasional',
                 items: [
-                    { label: 'Katalog', href: '/admin/catalog/products' },
-                    {
-                        label: 'Kategori',
-                        href: '/admin/catalog/categories',
-                    },
-                    { label: 'Stok', href: '/admin/stock/ingredients' },
-                    { label: 'Resep', href: '/admin/stock/recipes' },
-                    {
-                        label: 'Pembelian',
-                        href: '/admin/purchases',
-                    },
-                    { label: 'Supplier', href: '/admin/suppliers' },
+                    { label: 'Ringkasan', href: '/admin' },
+                    { label: 'Kasir', href: '/pos' },
+                    { label: 'Pesanan dapur', href: '/kitchen' },
+                    { label: 'Produk', href: '/admin/catalog/products' },
+                    { label: 'Persediaan', href: '/admin/stock/ingredients' },
+                    { label: 'Penjualan', href: '/admin/reports/sales' },
                     { label: 'Shift', href: '/admin/shifts' },
-                ],
-            },
-            {
-                title: 'Laporan',
-                items: [
-                    {
-                        label: 'Penjualan',
-                        href: '/admin/reports/sales',
-                    },
-                    { label: 'Stok', href: '/admin/reports/stock' },
-                    { label: 'Audit', href: '/admin/audit' },
                 ],
             },
             {
@@ -66,6 +41,7 @@ const navGroups = computed<NavGroup[]>(() => {
                 items: [
                     { label: 'Staf', href: '/admin/staff' },
                     { label: 'Cabang', href: '/admin/branches' },
+                    { label: 'Audit', href: '/admin/audit' },
                 ],
             },
         ];
@@ -76,8 +52,9 @@ const navGroups = computed<NavGroup[]>(() => {
             {
                 title: 'Kasir',
                 items: [
-                    { label: 'POS', href: '/pos' },
+                    { label: 'Kasir', href: '/pos' },
                     { label: 'Pesanan', href: '/pos/orders' },
+                    { label: 'Shift', href: '/pos#shift' },
                     {
                         label: 'Terima barang',
                         href: '/pos/purchases',
@@ -91,8 +68,8 @@ const navGroups = computed<NavGroup[]>(() => {
         {
             title: 'Dapur',
             items: [
-                { label: 'Dapur', href: '/kitchen' },
-                { label: 'Stok', href: '/kitchen/stock' },
+                { label: 'Pesanan aktif', href: '/kitchen' },
+                { label: 'Stok bahan', href: '/kitchen/stock' },
                 {
                     label: 'Terima barang',
                     href: '/kitchen/purchases',
@@ -103,12 +80,20 @@ const navGroups = computed<NavGroup[]>(() => {
 });
 
 const activeHref = computed(() => {
+    const path = page.url.split(/[?#]/)[0];
     const matches = navGroups.value
         .flatMap((group) => group.items)
-        .filter(
-            (item) =>
-                page.url === item.href || page.url.startsWith(`${item.href}/`),
-        )
+        .filter((item) => {
+            if (path === item.href) return true;
+            if (item.href === '/admin/stock/ingredients') {
+                return /^\/admin\/(stock|purchases|suppliers|reports\/stock)(?:\/|$)/.test(
+                    path,
+                );
+            }
+            if (item.href === '/admin/catalog/products')
+                return path.startsWith('/admin/catalog/');
+            return item.href !== '/admin' && path.startsWith(`${item.href}/`);
+        })
         .sort((left, right) => right.href.length - left.href.length);
 
     return matches[0]?.href ?? null;

@@ -35,19 +35,19 @@ class DokuClient
         string $requestId,
         string $timestamp,
         string $requestTarget,
-        string $rawBody,
+        ?string $rawBody,
         string $secretKey,
     ): string {
-        $digest = base64_encode(hash('sha256', $rawBody, true));
-
         $components = sprintf(
-            "Client-Id:%s\nRequest-Id:%s\nRequest-Timestamp:%s\nRequest-Target:%s\nDigest:%s",
+            "Client-Id:%s\nRequest-Id:%s\nRequest-Timestamp:%s\nRequest-Target:%s",
             $clientId,
             $requestId,
             $timestamp,
             $requestTarget,
-            $digest,
         );
+        if ($rawBody !== null) {
+            $components .= "\nDigest:".base64_encode(hash('sha256', $rawBody, true));
+        }
 
         return 'HMACSHA256='.base64_encode(hash_hmac('sha256', $components, $secretKey, true));
     }
@@ -60,12 +60,11 @@ class DokuClient
      *
      * @throws RuntimeException bila provider menolak/malformed
      */
-    public function createPayment(Order $order): array
+    public function createPayment(Order $order, string $invoiceNumber, string $requestId, int $dueMinutes, CarbonImmutable $requestedAt): array
     {
         $clientId = (string) config('services.doku.client_id');
         $secretKey = (string) config('services.doku.secret_key');
         $baseUrl = (string) config('services.doku.base_url');
-        $dueMinutes = (int) config('services.doku.payment_due_minutes', 30);
 
         if ($clientId === '' || $secretKey === '') {
             throw new RuntimeException('DOKU belum dikonfigurasi.');
@@ -74,14 +73,13 @@ class DokuClient
         $rawBody = json_encode([
             'order' => [
                 'amount' => $order->total,
-                'invoice_number' => $order->order_number,
+                'invoice_number' => $invoiceNumber,
             ],
             'payment' => [
                 'payment_due_date' => $dueMinutes,
             ],
         ], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 
-        $requestId = (string) Str::uuid();
         $timestamp = now('UTC')->format('Y-m-d\TH:i:s\Z');
 
         $response = Http::baseUrl($baseUrl)
@@ -99,19 +97,54 @@ class DokuClient
 
         $url = $response->json('response.payment.url');
 
-        if ($response->failed() || ! is_string($url) || $url === '') {
+        $returnedInvoice = $response->json('response.order.invoice_number');
+        if ((! $response->successful() && $response->status() !== 409)
+            || ($returnedInvoice !== null && $returnedInvoice !== $invoiceNumber)
+            || ! is_string($url) || $url === '') {
             // Jangan log body/header: rahasia & data customer tidak boleh ke log.
             throw new RuntimeException('DOKU create payment gagal (status '.(string) $response->status().').');
         }
 
+        $expiry = $response->json('response.payment.expired_date');
+        $expiresAt = is_string($expiry) && preg_match('/^\d{14}$/D', $expiry) === 1
+            ? CarbonImmutable::createFromFormat('!YmdHis', $expiry, 'Asia/Jakarta')
+            : null;
+
         return [
             'payment_url' => $url,
-            'invoice_number' => $order->order_number,
-            // Docs juga memberi response.payment.expired_date (UTC+7,
-            // yyyyMMddHHmmss); shortcut: pakai due date yang kita kirim, upgrade
-            // ke expired_date bila DOKU menolak akumulasi due date.
-            'expires_at' => now()->addMinutes($dueMinutes),
+            'invoice_number' => $invoiceNumber,
+            'expires_at' => $expiresAt?->utc() ?? $requestedAt->addMinutes($dueMinutes),
         ];
+    }
+
+    /** @return array{status: string, amount: ?int} */
+    public function checkPayment(string $invoiceNumber): array
+    {
+        $clientId = (string) config('services.doku.client_id');
+        $secretKey = (string) config('services.doku.secret_key');
+        $requestId = (string) Str::uuid();
+        $timestamp = now('UTC')->format('Y-m-d\TH:i:s\Z');
+        $target = '/orders/v1/status/'.rawurlencode($invoiceNumber);
+
+        $response = Http::baseUrl((string) config('services.doku.base_url'))
+            ->timeout(10)->connectTimeout(3)->acceptJson()
+            ->withHeaders([
+                'Client-Id' => $clientId,
+                'Request-Id' => $requestId,
+                'Request-Timestamp' => $timestamp,
+                'Signature' => self::signature($clientId, $requestId, $timestamp, $target, null, $secretKey),
+            ])
+            ->get($target);
+
+        $status = $response->json('transaction.status');
+        if (! $response->successful() || ! is_string($status)
+            || $response->json('order.invoice_number') !== $invoiceNumber) {
+            throw new RuntimeException('Status invoice DOKU belum dapat dikonfirmasi.');
+        }
+
+        $amount = filter_var($response->json('order.amount'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        return ['status' => $status, 'amount' => $amount !== false ? $amount : null];
     }
 
     /**

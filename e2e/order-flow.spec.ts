@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { authFile, openShiftIfNeeded } from './helpers';
+import { authFile, openShiftIfNeeded, unique } from './helpers';
 
 test.describe('POS to kitchen order flow', () => {
     test.use({ storageState: authFile('cashier') });
@@ -18,16 +18,19 @@ test.describe('POS to kitchen order flow', () => {
             cashier.getByRole('heading', { name: 'POS', exact: true }),
         ).toBeVisible();
 
-        // Add a seeded product (auto-selects its first variant).
-        await cashier.getByRole('button', { name: /Pizza Margherita/ }).click();
-        await cashier.getByRole('button', { name: /Tambah ·/ }).click();
+        // Add a seeded size without opening the customization dialog.
+        await cashier
+            .getByRole('button', {
+                name: /^Tambah Reguler untuk Pizza Margherita/,
+            })
+            .click();
         const [orderResponse] = await Promise.all([
             cashier.waitForResponse(
                 (response) =>
                     response.url().endsWith('/pos/orders') &&
                     response.request().method() === 'POST',
             ),
-            cashier.getByRole('button', { name: 'Buat pesanan' }).click(),
+            cashier.getByRole('button', { name: /^Bayar/ }).click(),
         ]);
         const orderNumber = (await orderResponse.json()).order
             .order_number as string;
@@ -38,19 +41,20 @@ test.describe('POS to kitchen order flow', () => {
         await payment.getByRole('button', { name: 'Konfirmasi' }).click();
 
         await expect(cashier.getByText('Pembayaran berhasil')).toBeVisible();
+        await cashier.getByRole('button', { name: /^Lihat struk/ }).click();
+        await expect(
+            cashier.getByRole('dialog', { name: 'Struk pesanan' }),
+        ).toBeVisible();
 
         await cashierContext.close();
 
-        // Kitchen sees it in the "Baru" tab and advances all statuses.
+        // Kitchen can advance the order from one board.
         const kitchenContext = await browser.newContext({
             storageState: authFile('kitchen'),
         });
         const kitchen = await kitchenContext.newPage();
 
         await kitchen.goto('/kitchen');
-        await kitchen
-            .getByRole('button', { name: 'Baru', exact: true })
-            .click();
 
         const card = kitchen
             .locator('article')
@@ -58,30 +62,42 @@ test.describe('POS to kitchen order flow', () => {
             .first();
         await expect(card).toBeVisible();
 
-        for (const [tab, action] of [
-            ['Diterima', 'Terima pesanan'],
-            ['Disiapkan', 'Mulai masak'],
-            ['Siap', 'Siap disajikan'],
-            ['Selesai', 'Selesaikan'],
-        ] as const) {
-            const activeCard = kitchen
-                .locator('article')
-                .filter({ hasText: orderNumber as string })
-                .first();
-            await expect(activeCard).toBeVisible();
-            await activeCard.getByRole('button', { name: action }).click();
-            await kitchen
-                .getByRole('button', { name: tab, exact: true })
-                .click();
-            await expect(
-                kitchen
-                    .locator('article')
-                    .filter({ hasText: orderNumber as string })
-                    .first(),
-            ).toBeVisible();
+        for (const action of [
+            'Terima pesanan',
+            'Mulai masak',
+            'Siap disajikan',
+            'Selesaikan',
+        ]) {
+            await card.getByRole('button', { name: action }).click();
         }
+        await expect(card).toHaveCount(0);
+        await kitchen.getByRole('button', { name: 'Riwayat' }).click();
+        await expect(card.getByText('Pesanan selesai.')).toBeVisible();
 
         await kitchenContext.close();
+    });
+
+    test('small-screen cashier can add several items before opening the cart', async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width: 760, height: 900 });
+        await openShiftIfNeeded(page);
+
+        const addWater = page.getByRole('button', { name: /Air Mineral/ });
+        await addWater.click();
+        await addWater.click();
+
+        const cart = page.getByRole('complementary', {
+            name: 'Keranjang pesanan',
+        });
+        await expect(cart).toBeHidden();
+        await page
+            .getByRole('button', { name: /Lihat pesanan.*2 item/ })
+            .click();
+        await expect(cart).toBeVisible();
+        await expect(
+            cart.getByRole('button', { name: /^Bayar/ }),
+        ).toBeEnabled();
     });
 
     test('orders page lists the order and opens its receipt', async ({
@@ -97,6 +113,52 @@ test.describe('POS to kitchen order flow', () => {
         await expect(page.getByText(/Pizza Fruzta/i).last()).toBeVisible();
     });
 
+    test('recovers a saved order after a lost response and keeps cart edits', async ({
+        page,
+    }) => {
+        await openShiftIfNeeded(page);
+        await page.getByRole('button', { name: /Air Mineral/ }).click();
+
+        let savedOrderId: number;
+        await page.route(
+            '**/pos/orders',
+            async (route) => {
+                const response = await route.fetch();
+                expect(response.status()).toBe(201);
+                savedOrderId = (await response.json()).order.id;
+                await route.abort();
+            },
+            { times: 1 },
+        );
+
+        await page.getByRole('button', { name: /^Bayar/ }).click();
+        await expect(
+            page
+                .getByRole('status')
+                .filter({ hasText: 'Status pesanan belum diketahui.' }),
+        ).toBeVisible();
+        await page
+            .getByRole('button', { name: 'Kustomisasi Pizza Margherita' })
+            .click();
+        await page.getByRole('button', { name: /Tambah ·/ }).click();
+
+        const responsePromise = page.waitForResponse(
+            (response) =>
+                response.url().endsWith('/pos/orders') &&
+                response.request().method() === 'POST',
+        );
+        await page.getByRole('button', { name: 'Pulihkan pesanan' }).click();
+        const response = await responsePromise;
+        expect(response.status()).toBe(200);
+        expect((await response.json()).order.id).toBe(savedOrderId!);
+
+        const payment = page.getByRole('dialog', { name: 'Pembayaran' });
+        await payment.getByRole('button', { name: 'Batal' }).click();
+        await expect(
+            page.getByText('Pizza Margherita', { exact: true }),
+        ).toHaveCount(2);
+    });
+
     test('order can be cancelled before payment', async ({ page }) => {
         await openShiftIfNeeded(page);
         await page.getByRole('button', { name: /Air Mineral/ }).click();
@@ -106,7 +168,7 @@ test.describe('POS to kitchen order flow', () => {
                     response.url().endsWith('/pos/orders') &&
                     response.request().method() === 'POST',
             ),
-            page.getByRole('button', { name: 'Buat pesanan' }).click(),
+            page.getByRole('button', { name: /^Bayar/ }).click(),
         ]);
         const orderNumber = (await orderResponse.json()).order
             .order_number as string;
@@ -136,23 +198,68 @@ test.describe('POS to kitchen order flow', () => {
 test.describe('void flow', () => {
     test.use({ storageState: authFile('cashier') });
 
-    test('a paid order can be voided by the owner with a reason', async ({
+    test('owner chooses how to handle consumed stock when voiding a prepared order', async ({
         browser,
     }) => {
+        const ownerContext = await browser.newContext({
+            storageState: authFile('owner'),
+        });
+        const owner = await ownerContext.newPage();
+        await owner.goto('/admin/stock/movements');
+        await owner.getByLabel('Jenis').selectOption('opening');
+        await owner
+            .getByLabel('Bahan')
+            .selectOption({ label: 'Tepung Terigu (g)' });
+        await owner.getByLabel('Jumlah').fill('100');
+        const openingReason = unique('Stok awal untuk tes void');
+        await owner.getByLabel('Alasan').fill(openingReason);
+        await owner.getByRole('button', { name: 'Ajukan pergerakan' }).click();
+        await expect(
+            owner.getByText(/Pengajuan #\d+ menunggu persetujuan owner/),
+        ).toBeVisible();
+        await owner.goto('/admin/approvals');
+        const approval = owner
+            .getByRole('article')
+            .filter({ hasText: openingReason });
+        await approval
+            .getByRole('button', { name: 'Setujui', exact: true })
+            .click();
+        await expect(
+            approval.getByText('Disetujui', { exact: true }),
+        ).toBeVisible();
+
+        await owner.goto('/admin/stock/recipes');
+        await owner.getByLabel('Jenis target').selectOption('product_variant');
+        await owner
+            .getByRole('combobox', { name: 'Target', exact: true })
+            .selectOption({ label: 'Pizza Margherita — Reguler' });
+        await owner
+            .getByLabel('Bahan')
+            .first()
+            .selectOption({ label: 'Tepung Terigu (g)' });
+        await owner.getByLabel('Jumlah').first().fill('10');
+        await owner.getByRole('button', { name: 'Simpan resep' }).click();
+        await expect(
+            owner.getByText('Resep berhasil ditambahkan.'),
+        ).toBeVisible();
+
         const cashierContext = await browser.newContext({
             storageState: authFile('cashier'),
         });
         const page = await cashierContext.newPage();
         await openShiftIfNeeded(page);
 
-        await page.getByRole('button', { name: /Air Mineral/ }).click();
+        await page
+            .getByRole('button', { name: 'Kustomisasi Pizza Margherita' })
+            .click();
+        await page.getByRole('button', { name: /Tambah ·/ }).click();
         const [orderResponse] = await Promise.all([
             page.waitForResponse(
                 (response) =>
                     response.url().endsWith('/pos/orders') &&
                     response.request().method() === 'POST',
             ),
-            page.getByRole('button', { name: 'Buat pesanan' }).click(),
+            page.getByRole('button', { name: /^Bayar/ }).click(),
         ]);
         const orderNumber = (await orderResponse.json()).order
             .order_number as string;
@@ -164,10 +271,23 @@ test.describe('void flow', () => {
 
         await cashierContext.close();
 
-        const ownerContext = await browser.newContext({
-            storageState: authFile('owner'),
+        const kitchenContext = await browser.newContext({
+            storageState: authFile('kitchen'),
         });
-        const owner = await ownerContext.newPage();
+        const kitchen = await kitchenContext.newPage();
+        await kitchen.goto('/kitchen');
+        const kitchenOrder = kitchen
+            .locator('article')
+            .filter({ hasText: orderNumber });
+        await kitchenOrder
+            .getByRole('button', { name: 'Terima pesanan' })
+            .click();
+        await kitchenOrder.getByRole('button', { name: 'Mulai masak' }).click();
+        await expect(
+            kitchenOrder.getByRole('button', { name: 'Siap disajikan' }),
+        ).toBeVisible();
+        await kitchenContext.close();
+
         await owner.goto('/pos/orders?branch=1');
 
         const card = owner
@@ -178,7 +298,17 @@ test.describe('void flow', () => {
         await card.getByRole('button', { name: 'Void' }).click();
 
         const dialog = owner.getByRole('dialog', { name: 'Void pesanan' });
-        await dialog.getByLabel('Alasan').fill('Uji e2e void');
+        await dialog.getByLabel('Alasan', { exact: true }).fill('Uji e2e void');
+        await dialog
+            .getByRole('button', { name: 'Void pesanan', exact: true })
+            .click();
+        await expect(dialog.getByRole('alert')).toContainText(
+            'Pilih perlakuan stok',
+        );
+        await dialog.getByLabel('Kembalikan semua bahan yang tercatat').check();
+        await dialog
+            .getByLabel('Alasan semua bahan masih bisa dipakai')
+            .fill('Tepung belum diolah.');
         await dialog
             .getByRole('button', { name: 'Void pesanan', exact: true })
             .click();
@@ -189,4 +319,62 @@ test.describe('void flow', () => {
         ).toBeVisible();
         await ownerContext.close();
     });
+});
+
+test('owner finds a paid order, records a partial refund, and sees the report', async ({
+    browser,
+}) => {
+    const cashierContext = await browser.newContext({
+        storageState: authFile('cashier'),
+    });
+    const cashier = await cashierContext.newPage();
+    await openShiftIfNeeded(cashier);
+    await cashier.getByRole('button', { name: /Air Mineral/ }).click();
+    const created = cashier.waitForResponse(
+        (response) =>
+            response.url().endsWith('/pos/orders') &&
+            response.request().method() === 'POST',
+    );
+    await cashier.getByRole('button', { name: /^Bayar/ }).click();
+    const orderNumber = (await (await created).json()).order
+        .order_number as string;
+    await cashier
+        .getByRole('dialog', { name: 'Pembayaran' })
+        .getByRole('button', { name: 'Konfirmasi' })
+        .click();
+    await expect(cashier.getByText('Pembayaran berhasil')).toBeVisible();
+    await cashierContext.close();
+
+    const ownerContext = await browser.newContext({
+        storageState: authFile('owner'),
+    });
+    const owner = await ownerContext.newPage();
+    await owner.goto('/pos/orders?branch=1');
+    await owner.getByLabel('Nomor pesanan', { exact: true }).fill(orderNumber);
+    await Promise.all([
+        owner.waitForURL(
+            (url) => url.searchParams.get('order_number') === orderNumber,
+        ),
+        owner.getByRole('button', { name: 'Cari pesanan' }).click(),
+    ]);
+    const card = owner.locator('article').filter({ hasText: orderNumber });
+    await card.getByRole('button', { name: 'Catat refund' }).click();
+    await card.getByLabel('Nominal refund (Rp)').fill('1000');
+    await card.getByLabel('Referensi bukti refund').fill(`REF-${orderNumber}`);
+    await card.getByLabel('Alasan refund').fill('Refund sebagian untuk uji');
+    await card.getByRole('button', { name: 'Simpan catatan refund' }).click();
+    await expect(card.getByText(/Refund tercatat/)).toBeVisible();
+    await expect(card.getByText('Lunas', { exact: true })).toBeVisible();
+    await expect(
+        card.getByRole('button', { name: 'Void', exact: true }),
+    ).toHaveCount(0);
+
+    await owner.goto('/admin/reports/sales?branch=1');
+    await expect(
+        owner.getByRole('heading', { name: 'Menurut tanggal transaksi (WIB)' }),
+    ).toBeVisible();
+    await expect(
+        owner.getByText('Refund tercatat', { exact: true }),
+    ).toBeVisible();
+    await ownerContext.close();
 });

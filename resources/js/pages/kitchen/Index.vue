@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { Head, Link, router, usePage, usePoll } from '@inertiajs/vue3';
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { realtimeEcho } from '@/bootstrap/echo';
 import { formatElapsed } from '@/lib/datetime';
 import { getJson, HttpError, patchJson } from '@/lib/http';
-import type { BranchOption, BranchSummary, PosOrder } from '@/lib/order';
-import { isOpenNow } from '@/lib/opening-hours';
+import type {
+    BranchOpeningStatus,
+    BranchOption,
+    BranchSummary,
+    PosOrder,
+} from '@/lib/order';
 import { isLate, shouldRing, type RealtimeNotification } from '@/lib/realtime';
 import { playBeep, unlockAudio } from '@/lib/sound';
 import { channelLabel } from '@/lib/status';
@@ -19,6 +23,7 @@ type KitchenStatus =
 
 const props = defineProps<{
     branch: BranchSummary | null;
+    branch_schedule: BranchOpeningStatus | null;
     branches: BranchOption[];
     canChooseBranch: boolean;
     kitchenLateMinutes: number;
@@ -27,12 +32,33 @@ const props = defineProps<{
 const page = usePage();
 const user = computed(() => page.props.auth.user);
 
-const tabs: { value: KitchenStatus; label: string }[] = [
-    { value: 'queued', label: 'Baru' },
-    { value: 'accepted', label: 'Diterima' },
-    { value: 'preparing', label: 'Disiapkan' },
-    { value: 'ready', label: 'Siap' },
-    { value: 'completed', label: 'Selesai' },
+const statusLabels: Record<KitchenStatus, string> = {
+    queued: 'Baru',
+    accepted: 'Diterima',
+    preparing: 'Disiapkan',
+    ready: 'Siap',
+    completed: 'Selesai',
+};
+
+const activeColumns = [
+    { label: 'Baru', statuses: ['queued'], empty: 'Belum ada pesanan baru.' },
+    {
+        label: 'Dimasak',
+        statuses: ['accepted', 'preparing'],
+        empty: 'Belum ada pesanan yang dimasak.',
+    },
+    {
+        label: 'Siap',
+        statuses: ['ready'],
+        empty: 'Belum ada pesanan siap disajikan.',
+    },
+];
+const historyColumns = [
+    {
+        label: 'Selesai',
+        statuses: ['completed'],
+        empty: 'Belum ada pesanan selesai.',
+    },
 ];
 
 const nextActions: Record<string, { status: KitchenStatus; label: string }> = {
@@ -50,7 +76,7 @@ const statusTone: Record<KitchenStatus, string> = {
     completed: 'bg-white/10 text-kitchen-muted',
 };
 
-const activeStatus = ref<KitchenStatus>('queued');
+const showHistory = ref(false);
 const orders = ref<PosOrder[]>([]);
 const loading = ref(true);
 const error = ref('');
@@ -74,30 +100,17 @@ let nowTimer: number | undefined;
 let realtimeChannel: string | null = null;
 let unbindConnection: (() => void) | null = null;
 
-const activeTab = computed(
-    () => tabs.find((tab) => tab.value === activeStatus.value) ?? tabs[0],
-);
-
-const isOpen = computed(
-    () =>
-        !!props.branch &&
-        props.branch.is_active &&
-        isOpenNow(
-            props.branch.opens_at,
-            props.branch.closes_at,
-            new Date(now.value),
+const columns = computed(() =>
+    (showHistory.value ? historyColumns : activeColumns).map((column) => ({
+        ...column,
+        orders: orders.value.filter((order) =>
+            column.statuses.includes(order.status),
         ),
+    })),
 );
 
-const emptyMessage = computed(() => {
-    return {
-        queued: 'Belum ada pesanan baru.',
-        accepted: 'Belum ada pesanan yang diterima.',
-        preparing: 'Belum ada pesanan yang sedang disiapkan.',
-        ready: 'Belum ada pesanan siap disajikan.',
-        completed: 'Belum ada pesanan selesai.',
-    }[activeStatus.value];
-});
+const isOpen = computed(() => props.branch_schedule?.is_open ?? false);
+usePoll(60_000, { only: ['branch_schedule'] });
 
 async function loadOrders(initial = false): Promise<void> {
     const currentRequest = ++requestId;
@@ -115,7 +128,7 @@ async function loadOrders(initial = false): Promise<void> {
 
     try {
         const data = await getJson<{ orders: PosOrder[] }>(
-            `/kitchen/orders?branch=${branch.id}&status=${activeStatus.value}`,
+            `/kitchen/orders?branch=${branch.id}&status=${showHistory.value ? 'completed' : 'active'}`,
         );
 
         if (currentRequest !== requestId) {
@@ -186,12 +199,12 @@ async function loadOrders(initial = false): Promise<void> {
     }
 }
 
-function selectTab(status: KitchenStatus): void {
-    if (activeStatus.value === status) {
+function selectView(history: boolean): void {
+    if (showHistory.value === history) {
         return;
     }
 
-    activeStatus.value = status;
+    showHistory.value = history;
     orders.value = [];
     error.value = '';
     actionError.value = '';
@@ -200,7 +213,12 @@ function selectTab(status: KitchenStatus): void {
     void loadOrders(true);
 }
 
-async function advance(order: PosOrder): Promise<void> {
+async function advance(order: PosOrder, event: MouseEvent): Promise<void> {
+    const trigger = event.currentTarget;
+    if (transitioningId.value !== null) {
+        return;
+    }
+
     const action = nextActions[order.status];
 
     if (!action) {
@@ -215,6 +233,13 @@ async function advance(order: PosOrder): Promise<void> {
             status: action.status,
         });
         await loadOrders();
+        await nextTick();
+        if (
+            document.activeElement === document.body ||
+            document.activeElement === trigger
+        ) {
+            document.getElementById(`kitchen-order-${order.id}`)?.focus();
+        }
     } catch (caught) {
         actionError.value =
             caught instanceof HttpError
@@ -353,7 +378,17 @@ onUnmounted(() => {
                         class="shrink-0 text-xs font-semibold"
                     >
                         {{ isOpen ? 'Buka' : 'Tutup' }}
-                        {{ branch.opens_at }} –{{ branch.closes_at }}
+                        <template
+                            v-if="
+                                branch_schedule &&
+                                !branch_schedule.is_closed_all_day
+                            "
+                        >
+                            {{ branch_schedule.opens_at }}–{{
+                                branch_schedule.closes_at
+                            }}
+                            WIB
+                        </template>
                     </span>
                 </div>
 
@@ -447,22 +482,25 @@ onUnmounted(() => {
             <div
                 class="mb-4 flex items-center gap-2 overflow-x-auto pb-1"
                 role="group"
-                aria-label="Filter status pesanan"
+                aria-label="Tampilan pesanan"
             >
                 <button
-                    v-for="tab in tabs"
-                    :key="tab.value"
+                    v-for="view in [
+                        { history: false, label: 'Pesanan aktif' },
+                        { history: true, label: 'Riwayat' },
+                    ]"
+                    :key="view.label"
                     type="button"
-                    :aria-pressed="activeStatus === tab.value"
+                    :aria-pressed="showHistory === view.history"
                     class="min-h-12 shrink-0 rounded-xl px-4 text-base font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-yellow 2xl:min-h-14 2xl:px-6 2xl:text-lg"
                     :class="
-                        activeStatus === tab.value
+                        showHistory === view.history
                             ? 'bg-brand-yellow text-ink'
                             : 'bg-white/5 text-white/65 hover:bg-white/10 hover:text-white'
                     "
-                    @click="selectTab(tab.value)"
+                    @click="selectView(view.history)"
                 >
-                    {{ tab.label }}
+                    {{ view.label }}
                 </button>
 
                 <span
@@ -515,153 +553,189 @@ onUnmounted(() => {
             </div>
 
             <div
-                v-else-if="orders.length === 0"
-                class="rounded-2xl border border-dashed border-white/15 bg-white/[0.03] px-6 py-16 text-center"
+                v-else
+                class="grid items-start gap-4"
+                :class="showHistory ? '' : 'lg:grid-cols-3'"
             >
-                <p class="text-xl font-bold 2xl:text-3xl">{{ emptyMessage }}</p>
-                <p class="mt-2 text-sm text-white/60 2xl:text-lg">
-                    Halaman ini memperbarui daftar secara otomatis.
-                </p>
-            </div>
-
-            <div v-else class="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
-                <article
-                    v-for="order in orders"
-                    :key="order.id"
-                    class="flex flex-col rounded-2xl border bg-kitchen-surface p-4 shadow-lg shadow-black/20"
-                    :class="
-                        newOrderIds.has(order.id)
-                            ? 'border-brand-yellow ring-2 ring-brand-yellow/60 motion-safe:animate-pulse'
-                            : 'border-white/10'
-                    "
+                <section
+                    v-for="column in columns"
+                    :key="column.label"
+                    class="min-w-0 space-y-3 rounded-2xl bg-white/5 p-3"
+                    :aria-label="column.label"
                 >
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="min-w-0">
-                            <p
-                                class="text-xs font-bold tracking-[0.16em] text-white/55 uppercase"
-                            >
-                                {{ channelLabel(order.channel) }}
-                                <span v-if="order.table_number">
-                                    · Meja {{ order.table_number }}
-                                </span>
-                            </p>
-                            <h2
-                                class="mt-1 text-2xl font-black tracking-tight 2xl:text-3xl"
-                            >
-                                {{ order.order_number }}
-                            </h2>
-                            <p
-                                v-if="order.customer_name"
-                                class="mt-0.5 truncate text-sm text-white/60"
-                            >
-                                {{ order.customer_name }}
-                            </p>
-                        </div>
-
-                        <div class="shrink-0 text-right">
-                            <span
-                                class="inline-flex rounded-full px-2.5 py-1 text-base font-black tracking-wide uppercase 2xl:px-3 2xl:py-1.5 2xl:text-lg"
-                                :class="statusTone[activeStatus]"
-                            >
-                                {{ activeTab?.label }}
-                            </span>
-                            <p
-                                class="mt-2 text-base font-semibold text-white/65 2xl:text-lg"
-                            >
-                                {{
-                                    formatElapsed(
-                                        order.accepted_at ?? order.created_at,
-                                    )
-                                }}
-                            </p>
-                            <p
-                                v-if="
-                                    activeStatus !== 'completed' &&
-                                    isLate(
-                                        order.accepted_at ?? order.created_at,
-                                        now,
-                                        kitchenLateMinutes,
-                                    )
-                                "
-                                role="status"
-                                class="mt-2 inline-flex rounded-full bg-danger px-2.5 py-1 text-xs font-black tracking-wide text-white uppercase"
-                            >
-                                Terlambat
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="my-4 h-px bg-white/10" />
-
-                    <ul class="space-y-3">
-                        <li
-                            v-for="item in order.items"
-                            :key="item.id"
-                            class="text-lg leading-snug 2xl:text-2xl"
+                    <h2
+                        class="flex items-center justify-between px-1 text-lg font-bold"
+                    >
+                        {{ column.label }}
+                        <span class="text-sm text-white/65">{{
+                            column.orders.length
+                        }}</span>
+                    </h2>
+                    <p
+                        v-if="column.orders.length === 0"
+                        class="px-1 py-4 text-sm text-white/65"
+                    >
+                        {{ column.empty }}
+                    </p>
+                    <div
+                        class="grid gap-3"
+                        :class="
+                            showHistory ? 'md:grid-cols-2 2xl:grid-cols-3' : ''
+                        "
+                    >
+                        <article
+                            v-for="order in column.orders"
+                            :key="order.id"
+                            :id="`kitchen-order-${order.id}`"
+                            tabindex="-1"
+                            class="flex flex-col rounded-2xl border bg-kitchen-surface p-4 shadow-lg shadow-black/20"
+                            :class="
+                                newOrderIds.has(order.id)
+                                    ? 'border-brand-yellow ring-2 ring-brand-yellow/60 motion-safe:animate-pulse'
+                                    : 'border-white/10'
+                            "
                         >
-                            <div class="flex gap-2">
-                                <span class="font-black text-brand-yellow">
-                                    {{ item.quantity }}×
-                                </span>
+                            <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
-                                    <p class="font-bold">
-                                        {{ item.product_name }}
+                                    <p
+                                        class="text-xs font-bold tracking-[0.16em] text-white/55 uppercase"
+                                    >
+                                        {{ channelLabel(order.channel) }}
+                                        <span v-if="order.table_number">
+                                            · Meja {{ order.table_number }}
+                                        </span>
+                                    </p>
+                                    <h2
+                                        class="mt-1 text-2xl font-black tracking-tight 2xl:text-3xl"
+                                    >
+                                        {{ order.order_number }}
+                                    </h2>
+                                    <p
+                                        v-if="order.customer_name"
+                                        class="mt-0.5 truncate text-sm text-white/60"
+                                    >
+                                        {{ order.customer_name }}
+                                    </p>
+                                </div>
+
+                                <div class="shrink-0 text-right">
+                                    <span
+                                        class="inline-flex rounded-full px-2.5 py-1 text-base font-black tracking-wide uppercase 2xl:px-3 2xl:py-1.5 2xl:text-lg"
+                                        :class="
+                                            statusTone[
+                                                order.status as KitchenStatus
+                                            ]
+                                        "
+                                    >
+                                        {{
+                                            statusLabels[
+                                                order.status as KitchenStatus
+                                            ]
+                                        }}
+                                    </span>
+                                    <p
+                                        class="mt-2 text-base font-semibold text-white/65 2xl:text-lg"
+                                    >
+                                        {{
+                                            formatElapsed(
+                                                order.accepted_at ??
+                                                    order.created_at,
+                                            )
+                                        }}
                                     </p>
                                     <p
-                                        v-if="item.variant_name"
-                                        class="text-sm text-white/60 2xl:text-lg"
+                                        v-if="
+                                            order.status !== 'completed' &&
+                                            isLate(
+                                                order.accepted_at ??
+                                                    order.created_at,
+                                                now,
+                                                kitchenLateMinutes,
+                                            )
+                                        "
+                                        role="status"
+                                        class="mt-2 inline-flex rounded-full bg-danger px-2.5 py-1 text-xs font-black tracking-wide text-white uppercase"
                                     >
-                                        {{ item.variant_name }}
-                                    </p>
-                                    <p
-                                        v-for="(
-                                            modifier, index
-                                        ) in item.modifiers"
-                                        :key="`${item.id}-${index}`"
-                                        class="text-sm text-white/60 2xl:text-lg"
-                                    >
-                                        + {{ modifier.modifier_name }}
-                                    </p>
-                                    <p
-                                        v-if="item.note"
-                                        class="mt-1 text-base font-medium text-brand-yellow/80 2xl:text-xl"
-                                    >
-                                        Catatan item: {{ item.note }}
+                                        Terlambat
                                     </p>
                                 </div>
                             </div>
-                        </li>
-                    </ul>
 
-                    <p
-                        v-if="order.note"
-                        class="mt-4 rounded-xl border border-brand-yellow/25 bg-brand-yellow/10 px-3 py-2 text-base font-semibold text-brand-yellow 2xl:text-xl"
-                    >
-                        Catatan: {{ order.note }}
-                    </p>
+                            <div class="my-4 h-px bg-white/10" />
 
-                    <div class="mt-auto pt-4">
-                        <button
-                            v-if="nextActions[order.status]"
-                            type="button"
-                            class="min-h-14 w-full rounded-xl bg-brand-yellow px-4 text-lg font-black text-ink transition hover:bg-brand-yellow/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-yellow disabled:cursor-not-allowed disabled:opacity-50 2xl:min-h-16 2xl:text-xl"
-                            :disabled="transitioningId === order.id"
-                            @click="advance(order)"
-                        >
-                            {{
-                                transitioningId === order.id
-                                    ? 'Menyimpan...'
-                                    : nextActions[order.status]?.label
-                            }}
-                        </button>
-                        <p
-                            v-else
-                            class="rounded-xl bg-white/5 px-4 py-3 text-center text-sm font-semibold text-white/60"
-                        >
-                            Pesanan selesai.
-                        </p>
+                            <ul class="space-y-3">
+                                <li
+                                    v-for="item in order.items"
+                                    :key="item.id"
+                                    class="text-lg leading-snug 2xl:text-2xl"
+                                >
+                                    <div class="flex gap-2">
+                                        <span
+                                            class="font-black text-brand-yellow"
+                                        >
+                                            {{ item.quantity }}×
+                                        </span>
+                                        <div class="min-w-0">
+                                            <p class="font-bold">
+                                                {{ item.product_name }}
+                                            </p>
+                                            <p
+                                                v-if="item.variant_name"
+                                                class="text-sm text-white/60 2xl:text-lg"
+                                            >
+                                                {{ item.variant_name }}
+                                            </p>
+                                            <p
+                                                v-for="(
+                                                    modifier, index
+                                                ) in item.modifiers"
+                                                :key="`${item.id}-${index}`"
+                                                class="text-sm text-white/60 2xl:text-lg"
+                                            >
+                                                + {{ modifier.modifier_name }}
+                                            </p>
+                                            <p
+                                                v-if="item.note"
+                                                class="mt-1 text-base font-medium text-brand-yellow/80 2xl:text-xl"
+                                            >
+                                                Catatan item: {{ item.note }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </li>
+                            </ul>
+
+                            <p
+                                v-if="order.note"
+                                class="mt-4 rounded-xl border border-brand-yellow/25 bg-brand-yellow/10 px-3 py-2 text-base font-semibold text-brand-yellow 2xl:text-xl"
+                            >
+                                Catatan: {{ order.note }}
+                            </p>
+
+                            <div class="mt-auto pt-4">
+                                <button
+                                    v-if="nextActions[order.status]"
+                                    type="button"
+                                    class="min-h-14 w-full rounded-xl bg-brand-yellow px-4 text-lg font-black text-ink transition hover:bg-brand-yellow/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-yellow disabled:cursor-not-allowed disabled:opacity-50 2xl:min-h-16 2xl:text-xl"
+                                    :disabled="transitioningId !== null"
+                                    @click="advance(order, $event)"
+                                >
+                                    {{
+                                        transitioningId === order.id
+                                            ? 'Menyimpan...'
+                                            : nextActions[order.status]?.label
+                                    }}
+                                </button>
+                                <p
+                                    v-else
+                                    class="rounded-xl bg-white/5 px-4 py-3 text-center text-sm font-semibold text-white/60"
+                                >
+                                    Pesanan selesai.
+                                </p>
+                            </div>
+                        </article>
                     </div>
-                </article>
+                </section>
             </div>
         </main>
     </div>

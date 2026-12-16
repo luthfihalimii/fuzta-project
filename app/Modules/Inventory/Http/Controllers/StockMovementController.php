@@ -5,6 +5,7 @@ namespace App\Modules\Inventory\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RecordStockWasteRequest;
 use App\Http\Requests\StoreStockMovementRequest;
+use App\Modules\Approvals\Actions\SubmitApproval;
 use App\Modules\Branches\Models\Branch;
 use App\Modules\Branches\Support\BranchPresenter;
 use App\Modules\Inventory\Actions\RecordStockMovement;
@@ -26,6 +27,7 @@ class StockMovementController extends Controller
         $user = $request->user();
         $requestedBranchId = $request->integer('branch');
         $branch = $resolveBranch($user, $requestedBranchId > 0 ? $requestedBranchId : null);
+        $ingredientId = $request->integer('ingredient');
 
         return Inertia::render('admin/stock/Movements', [
             'branch' => $branch ? BranchPresenter::summary($branch) : null,
@@ -35,6 +37,7 @@ class StockMovementController extends Controller
                 ? StockMovement::query()
                     ->with(['ingredient.baseUnit', 'unit', 'actor'])
                     ->where('branch_id', $branch->id)
+                    ->when($ingredientId > 0, fn ($query) => $query->where('ingredient_id', $ingredientId))
                     ->latest('id')
                     ->limit(100)
                     ->get()
@@ -47,22 +50,27 @@ class StockMovementController extends Controller
 
     public function store(
         StoreStockMovementRequest $request,
-        RecordStockMovement $recordStockMovement,
+        SubmitApproval $submitApproval,
         ResolvePosBranch $resolveBranch,
     ): RedirectResponse {
         $data = $request->validated();
         $branchId = $this->targetBranchId($request, $resolveBranch);
 
-        $movement = ($recordStockMovement)(
+        $approval = $submitApproval->stock(
             $request->user(),
             $branchId,
             (int) $data['ingredient_id'],
             (int) $data['quantity'],
             StockMovementType::from($data['type']),
             $data['reason'],
+            $data['idempotency_key'],
         );
 
-        return back()->with('success', "Pergerakan stok #{$movement->id} tercatat.");
+        return back()->with('success', match ($approval->status) {
+            'approved' => "Pergerakan stok #{$approval->result_id} sudah disetujui.",
+            'rejected' => "Pengajuan #{$approval->id} sudah ditolak. Buat pengajuan baru untuk memperbaiki data.",
+            default => "Pengajuan #{$approval->id} menunggu persetujuan owner.",
+        });
     }
 
     public function kitchenIndex(

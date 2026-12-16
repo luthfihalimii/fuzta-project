@@ -8,6 +8,7 @@ use App\Modules\Catalog\Models\Product;
 use App\Modules\Ordering\Enums\OrderStatus;
 use App\Modules\Ordering\Events\OrderPaymentChanged;
 use App\Modules\Ordering\Models\Order;
+use App\Modules\Payments\Actions\CreateDokuPayment;
 use App\Modules\Payments\Clients\DokuClient;
 use App\Modules\Payments\Enums\PaymentMethod;
 use App\Modules\Payments\Enums\PaymentStatus;
@@ -199,14 +200,50 @@ class DokuPaymentTest extends TestCase
         $this->assertSame(1, Payment::count());
         $this->assertSame(PaymentStatus::Pending, Payment::first()->status);
         $this->assertSame('https://sandbox.doku.com/checkout-link-v2/RETRY', Payment::first()->payment_url);
+        [$firstRequest, $retryRequest] = Http::recorded()->all();
+        $this->assertSame($firstRequest[0]->header('Request-Id'), $retryRequest[0]->header('Request-Id'));
+        $this->assertSame($firstRequest[0]->body(), $retryRequest[0]->body());
+    }
+
+    public function test_second_invoice_request_while_first_is_in_flight_does_not_call_provider(): void
+    {
+        $didReplay = false;
+        Http::fake(['api-sandbox.doku.com/*' => function () use (&$didReplay) {
+            if (! $didReplay) {
+                $didReplay = true;
+                $order = Order::firstWhere('idempotency_key', 'invoice-in-flight');
+                try {
+                    app(CreateDokuPayment::class)($order);
+                    $this->fail('Penerbitan invoice pertama masih berjalan.');
+                } catch (\RuntimeException $exception) {
+                    $this->assertStringContainsString('sedang dibuat', $exception->getMessage());
+                }
+            }
+
+            return Http::response(['response' => ['payment' => ['url' => 'https://sandbox.doku.com/test']]]);
+        }]);
+        $branch = Branch::factory()->create(['opens_at' => '09:00', 'closes_at' => '21:00']);
+
+        $this->withHeader('Idempotency-Key', 'invoice-in-flight')
+            ->postJson('/api/v1/orders', $this->pickupPayload($branch, $this->availableProductAt($branch)))
+            ->assertCreated();
+
+        Http::assertSentCount(1);
+        $this->assertDatabaseCount('payments', 1);
     }
 
     public function test_stale_expired_pending_invoice_is_reissued_on_retry(): void
     {
-        Http::fake(['api-sandbox.doku.com/*' => Http::response([
-            'message' => ['SUCCESS'],
-            'response' => ['payment' => ['url' => 'https://sandbox.doku.com/checkout-link-v2/NEW']],
-        ])]);
+        Http::fake([
+            'api-sandbox.doku.com/orders/v1/status/*' => fn (Request $request) => Http::response([
+                'order' => ['invoice_number' => basename($request->url())],
+                'transaction' => ['status' => 'EXPIRED'],
+            ]),
+            'api-sandbox.doku.com/checkout/v1/payment' => Http::response([
+                'message' => ['SUCCESS'],
+                'response' => ['payment' => ['url' => 'https://sandbox.doku.com/checkout-link-v2/NEW']],
+            ]),
+        ]);
         $branch = Branch::factory()->create(['opens_at' => '09:00', 'closes_at' => '21:00']);
         $product = $this->availableProductAt($branch);
         $payload = $this->pickupPayload($branch, $product);
@@ -218,7 +255,9 @@ class DokuPaymentTest extends TestCase
 
         // Invoice lama kadaluarsa di sisi DOKU: retry key sama membuat invoice baru
         // di baris payment yang sama (tetap satu payment per order).
-        Payment::first()->forceFill(['expires_at' => now()->subMinute()])->save();
+        $payment = Payment::firstOrFail();
+        $oldInvoice = $payment->provider_reference;
+        $payment->forceFill(['expires_at' => now()->subMinute()])->save();
 
         $this->withHeader('Idempotency-Key', 'stale-1')
             ->postJson('/api/v1/orders', $payload)
@@ -231,8 +270,88 @@ class DokuPaymentTest extends TestCase
         $this->assertSame(PaymentStatus::Pending, Payment::first()->fresh()->status);
         $this->assertTrue(Payment::first()->fresh()->expires_at->isFuture());
 
-        // Persis dua invoice: satu pertama, satu re-invoice (bukan lebih banyak).
+        $renewed = $payment->fresh();
+        $this->assertNotSame($oldInvoice, $renewed->provider_reference);
+        Http::assertSentCount(3);
+
+        $order = Order::firstOrFail();
+        $old = $this->dokuWebhookBody($order, 'SUCCESS');
+        $old['order']['invoice_number'] = $oldInvoice;
+        $new = $old;
+        $new['order']['invoice_number'] = $renewed->provider_reference;
+
+        $this->postSignedWebhook($old)->assertOk();
+        $this->postSignedWebhook($new)->assertOk();
+        $this->postSignedWebhook($new)->assertOk();
+        $this->assertSame(PaymentStatus::Paid, $payment->fresh()->status);
+        $this->assertSame(2 * $order->total, $payment->fresh()->refundableAmount());
+        $this->assertSame(1, $payment->events()->where('type', 'late_paid')->count());
+
+        $this->actingAs(User::factory()->owner()->create())
+            ->postJson("/admin/orders/{$order->id}/refunds", [
+                'amount' => $order->total, 'reference' => 'DOKU-EXCESS-01', 'reason' => 'Kembalikan tagihan kedua.',
+            ])->assertCreated();
+        $this->assertSame($order->total, $payment->fresh()->refundableAmount());
+        $this->assertSame(0, $payment->fresh()->unreconciledLateAmount());
+    }
+
+    public function test_locally_expired_invoice_is_not_reissued_when_provider_status_is_uncertain(): void
+    {
+        $branch = Branch::factory()->create(['opens_at' => '09:00', 'closes_at' => '21:00']);
+        $payload = $this->pickupPayload($branch, $this->availableProductAt($branch));
+        Http::fake([
+            'api-sandbox.doku.com/orders/v1/status/*' => Http::response(['transaction' => ['status' => 'TIMEOUT']]),
+            'api-sandbox.doku.com/checkout/v1/payment' => Http::response([
+                'response' => ['payment' => ['url' => 'https://sandbox.doku.com/test']],
+            ]),
+        ]);
+        $this->withHeader('Idempotency-Key', 'status-uncertain')->postJson('/api/v1/orders', $payload)->assertCreated();
+        Payment::firstOrFail()->update(['expires_at' => now()->subMinute()]);
+
+        $this->postJson('/api/v1/orders', $payload)->assertStatus(502)->assertJsonStructure(['token']);
         Http::assertSentCount(2);
+        Http::assertSent(fn (Request $request) => $request->method() === 'GET');
+        $this->assertSame(PaymentStatus::Pending, Payment::firstOrFail()->status);
+    }
+
+    public function test_status_check_confirms_old_invoice_without_creating_another_invoice(): void
+    {
+        $branch = Branch::factory()->create(['opens_at' => '09:00', 'closes_at' => '21:00']);
+        $payload = $this->pickupPayload($branch, $this->availableProductAt($branch));
+        $target = '';
+        Http::fake([
+            'api-sandbox.doku.com/orders/v1/status/*' => function (Request $request) use (&$target) {
+                $target = (string) parse_url($request->url(), PHP_URL_PATH);
+                $components = implode("\n", [
+                    'Client-Id:'.self::DOKU['client_id'],
+                    'Request-Id:'.$request->header('Request-Id')[0],
+                    'Request-Timestamp:'.$request->header('Request-Timestamp')[0],
+                    'Request-Target:'.$target,
+                ]);
+                $this->assertSame(
+                    'HMACSHA256='.base64_encode(hash_hmac('sha256', $components, self::DOKU['secret_key'], true)),
+                    $request->header('Signature')[0],
+                );
+
+                return Http::response([
+                    'order' => ['invoice_number' => basename($target), 'amount' => (string) Order::firstOrFail()->total],
+                    'transaction' => ['status' => 'SUCCESS'],
+                ]);
+            },
+            'api-sandbox.doku.com/checkout/v1/payment' => Http::response([
+                'response' => ['payment' => ['url' => 'https://sandbox.doku.com/test']],
+            ]),
+        ]);
+        $this->withHeader('Idempotency-Key', 'status-paid')->postJson('/api/v1/orders', $payload)->assertCreated();
+        $payment = Payment::firstOrFail();
+        $payment->update(['expires_at' => now()->subMinute()]);
+
+        $this->postJson('/api/v1/orders', $payload)->assertOk()
+            ->assertJsonPath('order.payment_status', 'paid')->assertJsonPath('payment_url', null);
+
+        $this->assertSame('/orders/v1/status/'.$payment->provider_reference, $target);
+        Http::assertSentCount(2);
+        $this->assertSame(1, $payment->events()->where('type', 'paid')->count());
     }
 
     // ============ webhook ============
@@ -263,6 +382,26 @@ class DokuPaymentTest extends TestCase
         $this->assertSame(1, Payment::where('order_id', $order->id)->count());
         Event::assertDispatched(OrderPaymentChanged::class, 1); // tidak double broadcast
         Http::assertNothingSent();
+    }
+
+    public function test_webhook_can_confirm_payment_before_checkout_response_is_saved(): void
+    {
+        Http::fake(['api-sandbox.doku.com/*' => function () {
+            $order = Order::firstWhere('idempotency_key', 'early-callback');
+            $this->postSignedWebhook($this->dokuWebhookBody($order, 'SUCCESS'))->assertOk();
+
+            return Http::response(['response' => ['payment' => ['url' => 'https://sandbox.doku.com/test']]]);
+        }]);
+        $branch = Branch::factory()->create(['opens_at' => '09:00', 'closes_at' => '21:00']);
+
+        $this->withHeader('Idempotency-Key', 'early-callback')
+            ->postJson('/api/v1/orders', $this->pickupPayload($branch, $this->availableProductAt($branch)))
+            ->assertCreated()
+            ->assertJsonPath('order.payment_status', 'paid')
+            ->assertJsonPath('payment_url', null);
+
+        $this->assertDatabaseCount('payments', 1);
+        $this->assertSame(PaymentStatus::Paid, Payment::firstOrFail()->status);
     }
 
     public function test_webhook_rejects_invalid_signature(): void
@@ -562,6 +701,21 @@ class DokuPaymentTest extends TestCase
                 'actor_id' => null,
             ]);
         }
+    }
+
+    public function test_expiry_sweep_waits_for_doku_invoice_already_being_reissued(): void
+    {
+        $order = Order::factory()->unpaid()->create(['placed_by_id' => null]);
+        $this->dokuPendingPayment($order)->update(['expires_at' => now()->subMinute()]);
+        $order->forceFill([
+            'doku_request_id' => (string) Str::uuid(),
+            'doku_requested_at' => now(),
+            'doku_claim_until' => now()->addSeconds(30),
+            'doku_due_minutes' => 30,
+        ])->save();
+
+        $this->artisan('orders:expire-unpaid')->assertSuccessful();
+        $this->assertSame(OrderStatus::Queued, $order->fresh()->status);
     }
 
     // ============ helpers ============

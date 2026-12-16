@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { Head, Link, router, usePage, usePoll } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 import Button from '@/components/Button.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import Input from '@/components/Input.vue';
@@ -14,9 +14,13 @@ import ShiftSummary from '@/components/shifts/ShiftSummary.vue';
 import ReceiptPreview from '@/components/pos/ReceiptPreview.vue';
 import StaffLayout from '@/layouts/StaffLayout.vue';
 import { HttpError, postJson } from '@/lib/http';
-import type { BranchOption, BranchSummary, PosOrder } from '@/lib/order';
-import { formatSignedRupiah } from '@/lib/money';
-import { isOpenNow } from '@/lib/opening-hours';
+import type {
+    BranchOpeningStatus,
+    BranchOption,
+    BranchSummary,
+    PosOrder,
+} from '@/lib/order';
+import { formatRupiah, formatSignedRupiah } from '@/lib/money';
 import type { ShiftReminder, ShiftSummaryData, ShiftWindow } from '@/lib/shift';
 
 type PosVariant = {
@@ -68,6 +72,7 @@ type CartLine = {
 
 const props = defineProps<{
     branch: BranchSummary | null;
+    branch_schedule: BranchOpeningStatus | null;
     branches: BranchOption[];
     canChooseBranch: boolean;
     categories: PosCategory[];
@@ -108,8 +113,56 @@ const paymentOpen = ref(false);
 const receiptOpen = ref(false);
 const paidOrder = ref<PosOrder | null>(null);
 const successMessage = ref('');
-const pendingKey = ref<string | null>(null);
 const closeShiftOpen = ref(false);
+
+function orderPayload(branchId: number) {
+    return {
+        branch_id: branchId,
+        channel: channel.value,
+        table_number:
+            channel.value === 'dine_in'
+                ? tableNumber.value.trim() || null
+                : null,
+        customer_name: customerName.value.trim() || null,
+        note: orderNote.value.trim() || null,
+        items: cart.value.map((line) => ({
+            product_id: line.product.id,
+            variant_id: line.variant?.id ?? null,
+            modifier_ids: line.modifiers.map((modifier) => modifier.id),
+            quantity: line.quantity,
+            note: line.note || null,
+        })),
+    };
+}
+
+type PendingOrder = ReturnType<typeof orderPayload> & {
+    idempotency_key: string;
+};
+
+const pendingStorageKey = `pf_pos_order_${page.props.auth.user?.id}_${props.branch?.id}`;
+
+function readPendingOrder(): PendingOrder | null {
+    try {
+        return JSON.parse(sessionStorage.getItem(pendingStorageKey) ?? 'null');
+    } catch {
+        return null;
+    }
+}
+
+const pendingOrder = ref(readPendingOrder());
+
+function setPendingOrder(order: PendingOrder | null): void {
+    pendingOrder.value = order;
+    try {
+        if (order) {
+            sessionStorage.setItem(pendingStorageKey, JSON.stringify(order));
+        } else {
+            sessionStorage.removeItem(pendingStorageKey);
+        }
+    } catch {
+        // Percobaan tetap tersimpan di halaman saat browser memblokir penyimpanan.
+    }
+}
 
 const filteredProducts = computed(() => {
     const query = search.value.trim().toLowerCase();
@@ -210,20 +263,37 @@ function lineDescription(line: CartLine): string {
         .join(' · ');
 }
 
-function openProduct(product: PosProduct): void {
-    if (product.variants.length === 0 && product.modifier_groups.length === 0) {
+function addStandardItem(
+    product: PosProduct,
+    variant: PosVariant | null = null,
+): void {
+    const existing = cart.value.find(
+        (line) =>
+            line.product.id === product.id &&
+            line.variant?.id === variant?.id &&
+            line.modifiers.length === 0 &&
+            line.note === '' &&
+            line.quantity < 99,
+    );
+
+    if (existing) {
+        increment(existing);
+    } else {
         cart.value.push({
             key: newKey(),
             product,
-            variant: null,
+            variant,
             modifiers: [],
             quantity: 1,
             note: '',
         });
-        cartOpen.value = true;
-        successMessage.value = '';
-        orderError.value = '';
+    }
+    orderError.value = '';
+}
 
+function openProduct(product: PosProduct): void {
+    if (product.variants.length === 0 && product.modifier_groups.length === 0) {
+        addStandardItem(product);
         return;
     }
 
@@ -360,7 +430,6 @@ function addDraftToCart(): void {
     });
 
     selectedProduct.value = null;
-    cartOpen.value = true;
     successMessage.value = '';
     orderError.value = '';
 }
@@ -395,7 +464,6 @@ function onPaid(order: PosOrder): void {
     paymentOpen.value = false;
     createdOrder.value = null;
     paidOrder.value = order;
-    receiptOpen.value = true;
     successMessage.value = 'Pembayaran berhasil.';
 }
 
@@ -407,18 +475,25 @@ function startNewOrder(): void {
 }
 
 async function submitOrder(): Promise<void> {
-    if (cart.value.length === 0 || submittingOrder.value) {
+    if (submittingOrder.value || !props.branch) {
         return;
     }
 
-    if (!props.branch || !props.branch.is_active) {
+    const recovering = pendingOrder.value !== null;
+    if (!recovering && cart.value.length === 0) {
+        return;
+    }
+
+    if (!recovering && !props.branch.is_active) {
         orderError.value = 'Cabang tidak aktif. Hubungi pemilik.';
 
         return;
     }
 
-    if (!props.can_create_orders) {
-        orderError.value = 'Shift sudah melewati batas pesanan. Tutup shift.';
+    if (!recovering && !props.can_create_orders) {
+        orderError.value = props.branch_schedule?.is_open
+            ? 'Shift sudah melewati batas pesanan. Tutup shift.'
+            : 'Cabang sedang tutup. Pesanan baru belum bisa dibuat.';
 
         return;
     }
@@ -427,50 +502,47 @@ async function submitOrder(): Promise<void> {
     orderError.value = '';
     successMessage.value = '';
 
-    const key = pendingKey.value ?? newKey();
-    pendingKey.value = key;
+    const attempt = pendingOrder.value ?? {
+        ...orderPayload(props.branch.id),
+        idempotency_key: newKey(),
+    };
+    setPendingOrder(attempt);
 
     try {
-        const response = await postJson<{ order: PosOrder }>('/pos/orders', {
-            branch_id: props.branch.id,
-            channel: channel.value,
-            table_number:
-                channel.value === 'dine_in'
-                    ? tableNumber.value.trim() || null
-                    : null,
-            customer_name: customerName.value.trim() || null,
-            note: orderNote.value.trim() || null,
-            items: cart.value.map((line) => ({
-                product_id: line.product.id,
-                variant_id: line.variant?.id ?? null,
-                modifier_ids: line.modifiers.map((modifier) => modifier.id),
-                quantity: line.quantity,
-                note: line.note || null,
-            })),
-            idempotency_key: key,
-        });
+        const response = await postJson<{ order: PosOrder }>(
+            '/pos/orders',
+            attempt,
+        );
 
-        pendingKey.value = null;
+        setPendingOrder(null);
         createdOrder.value = response.order;
-        cart.value = [];
-        cartOpen.value = false;
-        tableNumber.value = '';
-        customerName.value = '';
-        orderNote.value = '';
+        if (
+            JSON.stringify(attempt) ===
+            JSON.stringify({
+                ...orderPayload(props.branch.id),
+                idempotency_key: attempt.idempotency_key,
+            })
+        ) {
+            cart.value = [];
+            cartOpen.value = false;
+            tableNumber.value = '';
+            customerName.value = '';
+            orderNote.value = '';
+        }
 
         if (response.order.payment_status === 'paid') {
-            paidOrder.value = response.order;
-            receiptOpen.value = true;
-            successMessage.value = 'Pembayaran berhasil.';
+            onPaid(response.order);
         } else {
             paymentOpen.value = true;
             successMessage.value = 'Pesanan dibuat. Selesaikan pembayaran.';
         }
     } catch (error) {
-        orderError.value =
-            error instanceof HttpError
-                ? error.firstError()
-                : 'Pesanan gagal dibuat. Coba lagi.';
+        if (error instanceof HttpError && [409, 422].includes(error.status)) {
+            setPendingOrder(null);
+        }
+        if (error instanceof HttpError) {
+            orderError.value = error.firstError();
+        }
     } finally {
         submittingOrder.value = false;
     }
@@ -488,32 +560,8 @@ function switchBranch(): void {
     );
 }
 
-const now = ref(Date.now());
-
-let hoursTimer: number | null = null;
-
-onMounted(() => {
-    hoursTimer = window.setInterval(() => {
-        now.value = Date.now();
-    }, 60_000);
-});
-
-onUnmounted(() => {
-    if (hoursTimer !== null) {
-        window.clearInterval(hoursTimer);
-    }
-});
-
-const isOpen = computed(
-    () =>
-        !!props.branch &&
-        props.branch.is_active &&
-        isOpenNow(
-            props.branch.opens_at,
-            props.branch.closes_at,
-            new Date(now.value),
-        ),
-);
+const isOpen = computed(() => props.branch_schedule?.is_open ?? false);
+usePoll(30_000, { only: ['branch', 'branch_schedule', 'can_create_orders'] });
 </script>
 
 <template>
@@ -532,9 +580,17 @@ const isOpen = computed(
                                 class="ml-2 font-semibold"
                             >
                                 {{ isOpen ? 'Buka' : 'Tutup' }}
-                                {{ props.branch.opens_at }}–{{
-                                    props.branch.closes_at
-                                }}
+                                <template
+                                    v-if="
+                                        props.branch_schedule &&
+                                        !props.branch_schedule.is_closed_all_day
+                                    "
+                                >
+                                    {{ props.branch_schedule.opens_at }}–{{
+                                        props.branch_schedule.closes_at
+                                    }}
+                                    WIB
+                                </template>
                             </span>
                         </template>
                         <template v-else-if="props.canChooseBranch">
@@ -596,7 +652,7 @@ const isOpen = computed(
             >
                 {{ page.props.flash.error }}
             </div>
-            <div>
+            <div v-if="page.props.auth.user?.role === 'owner'">
                 <Link
                     href="/pos/purchases"
                     class="inline-flex min-h-12 items-center justify-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
@@ -610,6 +666,14 @@ const isOpen = computed(
                 class="rounded-xl border border-success/20 bg-success/10 px-4 py-3 text-sm text-success"
             >
                 {{ successMessage }}
+                <button
+                    v-if="paidOrder && !createdOrder"
+                    type="button"
+                    class="ml-2 inline-flex min-h-11 items-center font-semibold underline underline-offset-2"
+                    @click="receiptOpen = true"
+                >
+                    Lihat struk {{ paidOrder.order_number }}
+                </button>
             </div>
             <div
                 v-if="orderError"
@@ -617,6 +681,26 @@ const isOpen = computed(
                 class="rounded-xl border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger"
             >
                 {{ orderError }}
+            </div>
+            <div
+                v-if="pendingOrder && (!cartOpen || cart.length === 0)"
+                :class="cart.length > 0 ? 'lg:hidden' : ''"
+                class="rounded-xl border border-warning/20 bg-warning/10 px-4 py-3 text-sm text-ink"
+            >
+                <p role="status">
+                    {{
+                        submittingOrder
+                            ? 'Sedang memproses pesanan.'
+                            : 'Status pesanan belum diketahui.'
+                    }}
+                </p>
+                <Button
+                    class="mt-2 enabled:cursor-pointer"
+                    :disabled="submittingOrder"
+                    @click="submitOrder"
+                >
+                    {{ submittingOrder ? 'Memulihkan…' : 'Pulihkan pesanan' }}
+                </Button>
             </div>
 
             <div
@@ -629,9 +713,12 @@ const isOpen = computed(
                 v-if="props.branch && props.branch.is_active && !isOpen"
                 class="rounded-xl border border-warning/20 bg-warning/10 px-4 py-3 text-sm text-warning"
             >
-                Di luar jam operasional ({{ props.branch.opens_at }}–{{
-                    props.branch.closes_at
-                }}). Pesanan tetap bisa dibuat.
+                {{
+                    props.branch_schedule?.is_closed_all_day
+                        ? 'Cabang tutup hari ini.'
+                        : 'Di luar jam operasional.'
+                }}
+                Pesanan baru belum bisa dibuat.
             </div>
 
             <div
@@ -659,6 +746,7 @@ const isOpen = computed(
 
             <ShiftGate
                 v-if="!props.shift && !props.unreconciled_shift"
+                id="shift"
                 :branch="props.branch"
                 :window="props.shift_window"
             />
@@ -668,7 +756,12 @@ const isOpen = computed(
                 :shift="props.unreconciled_shift"
             />
 
-            <ShiftSummary v-if="props.shift" :shift="props.shift" />
+            <ShiftSummary
+                v-if="props.shift"
+                id="shift"
+                class="scroll-mt-20"
+                :shift="props.shift"
+            />
 
             <div
                 v-if="props.shift && props.products.length > 0"
@@ -744,50 +837,80 @@ const isOpen = computed(
                         v-else
                         class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4"
                     >
-                        <button
+                        <article
                             v-for="product in filteredProducts"
                             :key="product.id"
-                            type="button"
-                            class="flex min-h-32 flex-col rounded-2xl border border-line bg-white p-4 text-left transition hover:border-brand/40 hover:shadow-sm active:scale-[0.99]"
-                            @click="openProduct(product)"
+                            class="flex min-w-0 flex-col rounded-2xl border border-line bg-white"
                         >
-                            <img
-                                v-if="product.image_url"
-                                :src="product.image_url"
-                                :alt="product.name"
-                                loading="lazy"
-                                class="mb-2 h-20 w-full rounded-lg object-cover"
-                            />
-                            <span
-                                v-else
-                                class="mb-2 flex h-20 w-full items-center justify-center rounded-lg bg-canvas text-[11px] text-muted"
+                            <button
+                                type="button"
+                                class="flex flex-1 flex-col rounded-2xl p-3 text-left transition hover:bg-canvas"
+                                :aria-label="
+                                    product.variants.length ||
+                                    product.modifier_groups.length
+                                        ? `Kustomisasi ${product.name}`
+                                        : `Tambah ${product.name} · ${formatRupiah(product.base_price)}`
+                                "
+                                @click="openProduct(product)"
                             >
-                                Tanpa foto
-                            </span>
-                            <span class="text-sm font-semibold text-ink">
-                                {{ product.name }}
-                            </span>
-                            <span class="mt-0.5 text-xs text-muted">
-                                {{ product.category_name ?? 'Tanpa kategori' }}
-                            </span>
-                            <span
-                                class="mt-auto pt-3 text-sm font-bold text-brand"
-                            >
+                                <img
+                                    v-if="product.image_url"
+                                    :src="product.image_url"
+                                    alt=""
+                                    loading="lazy"
+                                    class="mb-2 h-20 w-full rounded-lg object-cover"
+                                />
                                 <span
-                                    v-if="product.variants.length > 0"
-                                    class="block text-[10px] font-medium tracking-wide text-muted uppercase"
+                                    v-else
+                                    class="mb-2 flex h-20 w-full items-center justify-center rounded-lg bg-canvas text-[11px] text-muted"
                                 >
-                                    Mulai dari
+                                    Tanpa foto
                                 </span>
-                                <Money :value="startingPrice(product)" />
-                            </span>
-                            <span
-                                v-if="product.modifier_groups.length > 0"
-                                class="mt-1 text-[11px] text-muted"
+                                <span class="text-sm font-semibold text-ink">
+                                    {{ product.name }}
+                                </span>
+                                <span class="mt-0.5 text-xs text-muted">
+                                    {{
+                                        product.category_name ??
+                                        'Tanpa kategori'
+                                    }}
+                                </span>
+                                <span
+                                    class="mt-auto pt-3 text-sm font-bold text-brand"
+                                >
+                                    <span
+                                        v-if="product.variants.length > 0"
+                                        class="block text-[10px] font-medium tracking-wide text-muted uppercase"
+                                    >
+                                        Mulai dari
+                                    </span>
+                                    <Money :value="startingPrice(product)" />
+                                </span>
+                            </button>
+                            <div
+                                v-if="
+                                    product.variants.length &&
+                                    !product.modifier_groups.some(
+                                        (group) =>
+                                            group.is_required &&
+                                            group.min_select > 0,
+                                    )
+                                "
+                                class="grid gap-1 px-2 pb-2"
                             >
-                                Bisa custom
-                            </span>
-                        </button>
+                                <button
+                                    v-for="variant in product.variants"
+                                    :key="variant.id"
+                                    type="button"
+                                    class="flex min-h-11 flex-wrap items-center justify-between gap-x-1 rounded-lg border border-line px-2 py-1 text-left text-xs font-semibold hover:bg-canvas"
+                                    :aria-label="`Tambah ${variant.name} untuk ${product.name} · ${formatRupiah(variant.price)}`"
+                                    @click="addStandardItem(product, variant)"
+                                >
+                                    <span>{{ variant.name }}</span>
+                                    <Money :value="variant.price" />
+                                </button>
+                            </div>
+                        </article>
                     </div>
                 </section>
 
@@ -795,8 +918,8 @@ const isOpen = computed(
                     class="fixed inset-x-0 bottom-0 z-40 max-h-[88vh] overflow-y-auto rounded-t-2xl border border-line bg-white p-4 shadow-2xl transition-transform duration-200 lg:sticky lg:top-20 lg:z-0 lg:max-h-[calc(100vh-6rem)] lg:translate-y-0 lg:rounded-2xl lg:border lg:shadow-sm"
                     :class="
                         cartOpen
-                            ? 'translate-y-0'
-                            : 'translate-y-full lg:translate-y-0'
+                            ? 'visible translate-y-0'
+                            : 'invisible translate-y-full lg:visible lg:translate-y-0'
                     "
                     aria-label="Keranjang pesanan"
                 >
@@ -956,25 +1079,32 @@ const isOpen = computed(
                             placeholder="Contoh: A-12"
                         />
 
-                        <Input
-                            v-model="customerName"
-                            label="Nama pelanggan (opsional)"
-                            placeholder="Nama pelanggan"
-                        />
-
-                        <label class="block">
-                            <span
-                                class="mb-1.5 block text-sm font-medium text-ink"
+                        <details>
+                            <summary
+                                class="min-h-11 cursor-pointer py-2 text-sm font-semibold text-ink"
                             >
-                                Catatan pesanan (opsional)
-                            </span>
-                            <textarea
-                                v-model="orderNote"
-                                rows="2"
-                                class="w-full rounded-xl border border-line bg-white px-3.5 py-3 text-base text-ink outline-none placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/20"
-                                placeholder="Contoh: tanpa saus"
+                                Data pelanggan dan catatan
+                            </summary>
+                            <Input
+                                v-model="customerName"
+                                label="Nama pelanggan (opsional)"
+                                placeholder="Nama pelanggan"
                             />
-                        </label>
+
+                            <label class="block">
+                                <span
+                                    class="mb-1.5 block text-sm font-medium text-ink"
+                                >
+                                    Catatan pesanan (opsional)
+                                </span>
+                                <textarea
+                                    v-model="orderNote"
+                                    rows="2"
+                                    class="w-full rounded-xl border border-line bg-white px-3.5 py-3 text-base text-ink outline-none placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/20"
+                                    placeholder="Contoh: tanpa saus"
+                                />
+                            </label>
+                        </details>
 
                         <div
                             class="flex items-center justify-between border-t border-line pt-3"
@@ -998,20 +1128,37 @@ const isOpen = computed(
                             {{ orderError }}
                         </div>
 
+                        <p
+                            v-if="pendingOrder"
+                            role="status"
+                            class="text-sm text-ink"
+                        >
+                            {{
+                                submittingOrder
+                                    ? 'Sedang memproses pesanan.'
+                                    : 'Status pesanan belum diketahui.'
+                            }}
+                        </p>
                         <Button
-                            class="w-full"
+                            class="w-full enabled:cursor-pointer"
                             :disabled="
                                 submittingOrder ||
-                                cart.length === 0 ||
-                                !props.can_create_orders
+                                (!pendingOrder &&
+                                    (cart.length === 0 ||
+                                        !props.can_create_orders))
                             "
                             @click="submitOrder"
                         >
                             {{
                                 submittingOrder
-                                    ? 'Membuat pesanan…'
-                                    : 'Buat pesanan'
+                                    ? 'Memproses…'
+                                    : pendingOrder
+                                      ? 'Pulihkan pesanan'
+                                      : 'Bayar'
                             }}
+                            <template v-if="!pendingOrder && !submittingOrder">
+                                · <Money :value="cartTotal" />
+                            </template>
                         </Button>
                     </div>
                 </aside>
@@ -1031,7 +1178,7 @@ const isOpen = computed(
                     {{
                         createdOrder && cartCount === 0
                             ? 'Pesanan belum dibayar'
-                            : `${cartCount} item`
+                            : `Lihat pesanan · ${cartCount} item`
                     }}
                 </span>
                 <span class="flex items-center gap-2">

@@ -1,11 +1,13 @@
 import { api } from '@/api/client'
 import { useMock } from '@/config/env'
+import type { CartItem } from '@/stores/cart'
 import type {
   ApiCreateOrderResponse,
   ApiOrder,
   ApiOrderSummary,
   ApiPageMeta,
   ApiQuoteOption,
+  ApiReorderPreview,
   CreateOrderPayload,
   Order,
   OrderSummary,
@@ -86,6 +88,19 @@ export interface QuotePayload {
   fulfillment: Fulfillment
   destination_area_id?: string
   items: CreateOrderPayload['items']
+}
+
+export interface ReorderPreview {
+  branch: ApiReorderPreview['branch']
+  originalBranch: ApiReorderPreview['original_branch']
+  items: {
+    description: string
+    currentDescription: string | null
+    quantity: number
+    previousUnitPrice: number
+    unavailableReason: string | null
+    current: Omit<CartItem, 'key'> | null
+  }[]
 }
 
 export const orderService = {
@@ -178,6 +193,41 @@ export const orderService = {
     return {
       orders: (res.orders ?? []).map(mapSummary),
       meta: mapMeta(res.meta),
+    }
+  },
+
+  async previewReorder(token: string, branchId: string): Promise<ReorderPreview> {
+    const res = await api.get<ApiReorderPreview>(`/me/orders/${encodeURIComponent(token)}/reorder`, {
+      query: { branch_id: branchId },
+    })
+
+    return {
+      branch: res.branch,
+      originalBranch: res.original_branch,
+      items: res.items.map((row) => {
+        const item = row.current
+        return {
+          description: [row.product_name, row.variant_name, ...row.modifier_names].filter(Boolean).join(' · '),
+          currentDescription: item && [item.product_name, item.variant_name, ...item.modifiers.map((modifier) => modifier.modifier_name)].filter(Boolean).join(' · '),
+          quantity: row.quantity,
+          previousUnitPrice: row.previous_unit_price,
+          unavailableReason: row.unavailable_reason,
+          current: item && {
+            productId: String(item.product_id),
+            variantId: item.variant_id === null ? null : String(item.variant_id),
+            variantName: item.variant_name,
+            modifiers: item.modifiers.map((modifier) => ({
+              id: String(modifier.modifier_id),
+              name: modifier.modifier_name,
+              priceDelta: modifier.price_delta,
+            })),
+            name: item.product_name,
+            imageUrl: item.image_url,
+            price: item.unit_price,
+            quantity: item.quantity,
+          },
+        }
+      }),
     }
   },
 }

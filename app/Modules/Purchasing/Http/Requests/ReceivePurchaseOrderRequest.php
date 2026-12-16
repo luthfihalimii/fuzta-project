@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Modules\Purchasing\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class ReceivePurchaseOrderRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user()?->isOwner() === true;
+    }
+
+    /** @return array<string, list<string>> */
+    public function rules(): array
+    {
+        return [
+            'received_at' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.now('Asia/Jakarta')->toDateString()],
+            'reference' => ['nullable', 'string', 'max:100'],
+            'idempotency_key' => ['required', 'uuid'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.purchase_order_item_id' => ['required', 'integer', 'distinct'],
+            'items.*.quantity' => ['required', 'integer', 'min:1'],
+        ];
+    }
+}

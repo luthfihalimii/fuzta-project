@@ -11,8 +11,10 @@ class BranchApiController extends Controller
 {
     public function index(): JsonResponse
     {
+        $now = now('Asia/Jakarta');
         $branches = Branch::query()
             ->where('is_active', true)
+            ->with(['schedules' => fn ($query) => $query->where('date', $now->toDateString())])
             ->orderBy('name')
             ->get()
             ->map(static fn (Branch $branch): array => [
@@ -21,9 +23,7 @@ class BranchApiController extends Controller
                 'name' => $branch->name,
                 'address' => $branch->address,
                 'phone' => $branch->phone,
-                'opens_at' => $branch->opens_at,
-                'closes_at' => $branch->closes_at,
-                'is_open' => OpeningHours::isOpen((string) $branch->opens_at, (string) $branch->closes_at),
+                ...OpeningHours::schedule($branch, $now),
                 'supports_delivery' => $branch->delivery_area_id !== null,
             ])
             ->values()

@@ -9,6 +9,9 @@ use App\Modules\Catalog\Models\Modifier;
 use App\Modules\Catalog\Models\ModifierGroup;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductVariant;
+use App\Modules\Inventory\Models\Ingredient;
+use App\Modules\Inventory\Models\Recipe;
+use App\Modules\Inventory\Models\StockBalance;
 use App\Modules\Ordering\Models\Order;
 use App\Modules\Shifts\Models\CashierShift;
 use Carbon\CarbonImmutable;
@@ -143,6 +146,66 @@ class OrderCreationTest extends TestCase
 
         $this->assertSame($first, $second);
         $this->assertDatabaseCount('orders', 1);
+    }
+
+    public function test_pos_retry_rejects_changed_payload_or_cashier(): void
+    {
+        $branch = Branch::factory()->create();
+        $cashier = User::factory()->cashier()->for($branch)->create();
+        $otherCashier = User::factory()->cashier()->for($branch)->create();
+        $this->openShiftFor($cashier);
+        [$product, $large] = $this->pizzaForBranch($branch);
+
+        $payload = [
+            'branch_id' => $branch->id,
+            'channel' => 'takeaway',
+            'items' => [[
+                'product_id' => $product->id,
+                'variant_id' => $large->id,
+                'quantity' => 1,
+            ]],
+            'idempotency_key' => 'pos-retry',
+        ];
+
+        $this->actingAs($cashier)->postJson('/pos/orders', $payload)->assertCreated();
+
+        $changed = $payload;
+        $changed['items'][0]['quantity'] = 2;
+        $this->postJson('/pos/orders', $changed)->assertConflict()->assertJsonMissingPath('order');
+        $this->actingAs($otherCashier)->postJson('/pos/orders', $payload)->assertConflict()->assertJsonMissingPath('order');
+
+        $this->assertDatabaseCount('orders', 1);
+        $this->assertSame(1, Order::firstOrFail()->items()->firstOrFail()->quantity);
+    }
+
+    public function test_pos_holds_ingredients_without_deducting_stock_and_releases_on_cancel(): void
+    {
+        $branch = Branch::factory()->create();
+        $cashier = User::factory()->cashier()->for($branch)->create();
+        $this->openShiftFor($cashier);
+        [$product, $large] = $this->pizzaForBranch($branch);
+        $ingredient = Ingredient::factory()->create();
+        Recipe::factory()->for($product, 'recipeable')->create()->items()
+            ->create(['ingredient_id' => $ingredient->id, 'quantity' => 10]);
+        $balance = StockBalance::factory()->for($branch)->for($ingredient)->create(['quantity' => 10]);
+
+        $payload = [
+            'branch_id' => $branch->id,
+            'channel' => 'takeaway',
+            'items' => [['product_id' => $product->id, 'variant_id' => $large->id, 'quantity' => 1]],
+            'idempotency_key' => 'reserve-1',
+        ];
+        $first = $this->actingAs($cashier)->postJson('/pos/orders', $payload)->assertCreated();
+        $this->assertSame(10, $balance->fresh()->quantity);
+        $this->assertDatabaseCount('stock_movements', 0);
+
+        $next = ['idempotency_key' => 'reserve-2'] + $payload;
+        $this->postJson('/pos/orders', $next)->assertUnprocessable()->assertJsonValidationErrors('stock');
+        $this->assertDatabaseCount('orders', 1);
+
+        $this->postJson('/orders/'.$first->json('order.id').'/cancel', ['reason' => 'Pesanan dibatalkan'])->assertOk();
+        $this->postJson('/pos/orders', $next)->assertCreated();
+        $this->assertSame(10, $balance->fresh()->quantity);
     }
 
     public function test_cashier_omitting_branch_uses_own_branch(): void

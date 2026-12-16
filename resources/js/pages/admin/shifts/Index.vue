@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import Badge from '@/components/Badge.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import Money from '@/components/Money.vue';
@@ -36,6 +36,21 @@ type PaginatedShifts = {
     next_page_url: string | null;
 };
 
+type ShiftView = 'shifts' | 'daily' | 'performance';
+type PerformanceRow = {
+    branch_id: number;
+    branch_name: string | null;
+    user_id: number;
+    cashier_name: string | null;
+    shift_count: number;
+    paid_transaction_count: number;
+    variance_shift_count: number;
+    cash_over_total: number;
+    cash_short_total: number;
+    unreconciled_count: number;
+    post_close_refund_total: number;
+};
+
 type Filters = {
     from: string;
     to: string;
@@ -45,7 +60,8 @@ type Filters = {
 };
 
 const props = defineProps<{
-    view: 'shifts' | 'daily';
+    view: ShiftView;
+    performance: PerformanceRow[] | null;
     filters: Filters;
     branches: BranchOption[];
     users: { id: number; name: string }[];
@@ -55,23 +71,57 @@ const props = defineProps<{
 
 const filter = ref<Filters>({ ...props.filters });
 
-function apply(): void {
+const tabs = [
+    { view: 'shifts', label: 'Per shift' },
+    { view: 'daily', label: 'Ringkasan harian' },
+    { view: 'performance', label: 'Kinerja kasir' },
+] as const;
+const pending = ref(false);
+const invalidPeriod = computed(() =>
+    Boolean(
+        filter.value.from &&
+        filter.value.to &&
+        filter.value.from > filter.value.to,
+    ),
+);
+
+function apply(view = props.view): void {
+    if (invalidPeriod.value || pending.value) return;
     router.get(
         '/admin/shifts',
         {
-            view: props.view,
+            view,
             from: filter.value.from || undefined,
             to: filter.value.to || undefined,
             branch: filter.value.branch || undefined,
             user: filter.value.user || undefined,
-            status: filter.value.status || undefined,
+            status:
+                view === 'shifts'
+                    ? filter.value.status || undefined
+                    : undefined,
         },
-        { preserveState: true, preserveScroll: true },
+        {
+            preserveState: true,
+            preserveScroll: true,
+            onStart: () => {
+                pending.value = true;
+            },
+            onFinish: () => {
+                pending.value = false;
+            },
+        },
     );
 }
 
-function tab(view: 'shifts' | 'daily'): void {
-    router.get('/admin/shifts', { view }, { preserveScroll: true });
+function shiftListLink(row: PerformanceRow): string {
+    const params = new URLSearchParams({
+        view: 'shifts',
+        branch: String(row.branch_id),
+        user: String(row.user_id),
+    });
+    if (props.filters.from) params.set('from', props.filters.from);
+    if (props.filters.to) params.set('to', props.filters.to);
+    return `/admin/shifts?${params}`;
 }
 </script>
 
@@ -86,37 +136,32 @@ function tab(view: 'shifts' | 'daily'): void {
                         Rekap kas per shift dan ringkasan harian.
                     </p>
                 </div>
-                <div class="flex gap-2">
+                <div
+                    class="flex flex-wrap gap-2"
+                    aria-label="Jenis laporan shift"
+                >
                     <button
+                        v-for="tab in tabs"
+                        :key="tab.view"
                         type="button"
                         class="min-h-12 rounded-xl px-4 text-sm font-semibold"
                         :class="
-                            view === 'shifts'
+                            view === tab.view
                                 ? 'bg-brand text-white'
                                 : 'border border-line bg-white text-ink'
                         "
-                        @click="tab('shifts')"
+                        :aria-pressed="view === tab.view"
+                        :disabled="pending"
+                        @click="apply(tab.view)"
                     >
-                        Per shift
-                    </button>
-                    <button
-                        type="button"
-                        class="min-h-12 rounded-xl px-4 text-sm font-semibold"
-                        :class="
-                            view === 'daily'
-                                ? 'bg-brand text-white'
-                                : 'border border-line bg-white text-ink'
-                        "
-                        @click="tab('daily')"
-                    >
-                        Ringkasan harian
+                        {{ tab.label }}
                     </button>
                 </div>
             </div>
 
             <form
                 class="grid gap-3 rounded-2xl border border-line bg-white p-4 sm:grid-cols-3 lg:grid-cols-6"
-                @submit.prevent="apply"
+                @submit.prevent="apply()"
             >
                 <input
                     v-model="filter.from"
@@ -176,6 +221,12 @@ function tab(view: 'shifts' | 'daily'): void {
                     Terapkan
                 </button>
             </form>
+            <p v-if="invalidPeriod" role="alert" class="text-sm text-danger">
+                Tanggal akhir harus sama dengan atau setelah tanggal awal.
+            </p>
+            <p v-if="pending" role="status" class="text-sm text-muted">
+                Memuat laporan…
+            </p>
 
             <template v-if="view === 'shifts' && shifts">
                 <EmptyState
@@ -301,6 +352,97 @@ function tab(view: 'shifts' | 'daily'): void {
                     >
                 </div>
             </template>
+
+            <section
+                v-if="view === 'performance' && performance"
+                aria-labelledby="cashier-performance"
+                class="rounded-2xl border border-line bg-white"
+            >
+                <div class="border-b border-line px-5 py-4">
+                    <h2 id="cashier-performance" class="font-semibold text-ink">
+                        Kinerja kasir per cabang
+                    </h2>
+                    <p class="mt-1 text-sm text-muted">
+                        Periode mengikuti tanggal buka shift dalam WIB.
+                        Transaksi lunas dan refund setelah tutup mengikuti shift
+                        penerima pembayaran.
+                    </p>
+                </div>
+                <div v-if="performance.length === 0" class="p-5">
+                    <EmptyState
+                        title="Belum ada shift"
+                        description="Coba periode, cabang, atau kasir lain."
+                    />
+                </div>
+                <div
+                    v-else
+                    tabindex="0"
+                    aria-label="Tabel kinerja kasir"
+                    class="overflow-x-auto"
+                >
+                    <table class="w-full min-w-[64rem] text-left text-sm">
+                        <thead class="bg-canvas text-xs text-muted">
+                            <tr>
+                                <th scope="col" class="px-4 py-3">Kasir</th>
+                                <th scope="col" class="px-4 py-3">Cabang</th>
+                                <th scope="col" class="px-4 py-3">Shift</th>
+                                <th scope="col" class="px-4 py-3">
+                                    Transaksi dibayar
+                                </th>
+                                <th scope="col" class="px-4 py-3">
+                                    Shift dengan selisih
+                                </th>
+                                <th scope="col" class="px-4 py-3">Kas lebih</th>
+                                <th scope="col" class="px-4 py-3">
+                                    Kas kurang
+                                </th>
+                                <th scope="col" class="px-4 py-3">
+                                    Perlu rekonsiliasi
+                                </th>
+                                <th scope="col" class="px-4 py-3">
+                                    Refund setelah tutup
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-line">
+                            <tr
+                                v-for="row in performance"
+                                :key="`${row.branch_id}-${row.user_id}`"
+                            >
+                                <th scope="row" class="px-4 py-3 font-medium">
+                                    <Link
+                                        :href="shiftListLink(row)"
+                                        class="text-brand underline"
+                                        >{{ row.cashier_name }}</Link
+                                    >
+                                </th>
+                                <td class="px-4 py-3">{{ row.branch_name }}</td>
+                                <td class="px-4 py-3">{{ row.shift_count }}</td>
+                                <td class="px-4 py-3">
+                                    {{ row.paid_transaction_count }}
+                                </td>
+                                <td class="px-4 py-3">
+                                    {{ row.variance_shift_count }}
+                                </td>
+                                <td class="px-4 py-3">
+                                    <Money :value="row.cash_over_total" />
+                                </td>
+                                <td class="px-4 py-3">
+                                    <Money :value="row.cash_short_total" />
+                                </td>
+                                <td class="px-4 py-3">
+                                    {{ row.unreconciled_count }}
+                                </td>
+                                <td class="px-4 py-3">
+                                    <Money
+                                        :value="row.post_close_refund_total"
+                                    />
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
 
             <ShiftDailySummaryTable
                 v-if="view === 'daily' && daily"

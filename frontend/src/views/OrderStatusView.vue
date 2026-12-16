@@ -8,6 +8,7 @@ import { orderService } from '@/services/orderService'
 import { useAuthStore } from '@/stores/auth'
 import { useOrderStore } from '@/stores/order'
 import type { Order } from '@/types/order'
+import { securePaymentUrl } from '@/utils/paymentUrl'
 import { formatRupiah } from '@/utils/format'
 
 const route = useRoute()
@@ -24,7 +25,54 @@ const isNew = computed(() => route.query.new === '1')
 
 /** Data pesanan yang baru dibuat di sesi ini (berisi link bayar), bila token cocok. */
 const placed = computed(() => (orderStore.lastOrder?.token === token.value ? orderStore.lastOrder : null))
-const paymentUrl = computed(() => placed.value?.paymentUrl ?? null)
+const clock = ref(Date.now())
+const expiresAt = computed(() => Date.parse(placed.value?.paymentExpiresAt ?? ''))
+const paymentExpired = computed(() => expiresAt.value <= clock.value)
+const paymentUrl = computed(() => paymentExpired.value ? null : securePaymentUrl(placed.value?.paymentUrl))
+const paymentAttempt = computed(() => {
+  const customerId = auth.user?.id ?? null
+  const attempt = orderStore.pendingCheckout(customerId)
+  return attempt?.token === token.value ? attempt : orderStore.invoiceCheckout(token.value, customerId)
+})
+const showRecovery = computed(() => paymentExpired.value || route.query.payment === 'unavailable' || (!!paymentAttempt.value && !paymentUrl.value))
+const retryingPayment = ref(false)
+const paymentError = ref('')
+const paymentNeedsSignIn = ref(false)
+
+function guardPaymentLink(event: MouseEvent): void {
+  clock.value = Date.now()
+  if (paymentExpired.value) event.preventDefault()
+}
+
+async function retryPayment(): Promise<void> {
+  const attempt = paymentAttempt.value
+  if (!attempt || retryingPayment.value) return
+
+  if (attempt.customerId !== (auth.user?.id ?? null)) {
+    paymentError.value = 'Gunakan akun yang sama seperti saat membuat pesanan.'
+    return
+  }
+
+  retryingPayment.value = true
+  paymentError.value = ''
+  try {
+    const result = await orderService.createOrder(attempt.payload, attempt.key)
+    orderStore.setLastOrder(result)
+    orderStore.setInvoiceCheckout(result.token, result.paymentUrl ? attempt : null)
+    if (orderStore.pendingCheckout(attempt.customerId)?.token === result.token) {
+      orderStore.setPendingCheckout(attempt.customerId, null)
+    }
+    if (token.value === result.token) order.value = result.order
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 401) paymentNeedsSignIn.value = true
+    paymentError.value = e instanceof ApiError && e.status === 401
+      ? 'Sesi berakhir. Masuk kembali untuk melanjutkan pembayaran.'
+      : e instanceof ApiError ? e.message : 'Pembayaran online belum tersedia. Coba lagi.'
+    if (e instanceof ApiError && e.status === 422) await load(true)
+  } finally {
+    retryingPayment.value = false
+  }
+}
 
 interface Step {
   key: string
@@ -92,6 +140,11 @@ async function load(silent = false): Promise<void> {
   try {
     order.value = await orderService.getOrder(token.value)
     lastUpdated.value = new Date()
+    if (paymentAttempt.value && (order.value.paymentStatus === 'paid' || order.value.status === 'cancelled')) {
+      const customerId = paymentAttempt.value.customerId
+      if (orderStore.pendingCheckout(customerId)?.token === token.value) orderStore.setPendingCheckout(customerId, null)
+      orderStore.setInvoiceCheckout(token.value, null)
+    }
   } catch (e) {
     // Pesanan yang baru dibuat di perangkat ini: tampilkan salinannya selagi server belum terjangkau
     // (juga dipakai mode demo, yang tidak punya endpoint lacak).
@@ -111,6 +164,7 @@ async function load(silent = false): Promise<void> {
 function startPolling(): void {
   stopPolling()
   pollTimer = setInterval(() => {
+    clock.value = Date.now()
     if (isFinal.value || document.hidden) return
     void load(true)
   }, POLL_MS)
@@ -189,11 +243,12 @@ watch(isFinal, (final) => {
         target="_blank"
         rel="noopener noreferrer"
         class="btn-primary mb-4 w-full py-4 text-base"
+        @click="guardPaymentLink"
       >
         Bayar sekarang · {{ formatRupiah(order.total) }}
       </a>
       <p
-        v-else-if="isNew && route.query.payment !== 'unavailable'"
+        v-else-if="isNew && !showRecovery"
         class="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-800 ring-1 ring-amber-200"
         role="status"
       >
@@ -201,13 +256,25 @@ watch(isFinal, (final) => {
       </p>
     </template>
 
-    <p
-      v-if="!loading && route.query.payment === 'unavailable'"
+    <section
+      v-if="!loading && order && order.paymentStatus !== 'paid' && order.status !== 'cancelled' && !paymentUrl && showRecovery"
       class="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-200"
-      role="status"
+      aria-label="Pemulihan pembayaran"
     >
-      Pesanan sudah tercatat, tetapi pembayaran online sedang tidak tersedia. Simpan nomor pesanan ini dan konfirmasi ke kasir.
-    </p>
+      <p role="status">{{ paymentExpired ? 'Tautan pembayaran kedaluwarsa.' : 'Tautan pembayaran belum tersedia.' }}</p>
+      <RouterLink
+        v-if="paymentNeedsSignIn"
+        :to="{ name: 'login', query: { redirect: route.fullPath } }"
+        class="btn-primary mt-3"
+      >
+        Masuk untuk melanjutkan pembayaran
+      </RouterLink>
+      <button v-else-if="paymentAttempt" type="button" class="btn-primary mt-3 enabled:cursor-pointer" :disabled="retryingPayment" @click="retryPayment">
+        {{ retryingPayment ? 'Memuat pembayaran…' : 'Coba lagi pembayaran' }}
+      </button>
+      <p v-else class="mt-2">Hubungi cabang dan sebutkan nomor pesanan.</p>
+      <p v-if="paymentError" class="mt-2" role="alert">{{ paymentError }}</p>
+    </section>
 
     <div v-if="loading" class="card h-64 animate-pulse" aria-busy="true" />
 
@@ -301,7 +368,9 @@ watch(isFinal, (final) => {
             </div>
             <div v-if="order.deliveryStatus" class="flex justify-between">
               <dt class="text-neutral-500">Status kirim</dt>
-              <dd class="font-semibold">{{ order.deliveryStatus }}</dd>
+              <dd class="font-semibold">
+                {{ ['booking_unknown', 'status_unknown'].includes(order.deliveryStatus) ? 'Status kurir sedang diperiksa' : order.deliveryStatus }}
+              </dd>
             </div>
             <div v-if="order.deliveryAddress" class="flex justify-between gap-3">
               <dt class="shrink-0 text-neutral-500">Alamat</dt>

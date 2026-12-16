@@ -116,6 +116,20 @@ export const useCartStore = defineStore('cart', () => {
     items.value = items.value.filter((i) => i.key !== key)
   }
 
+  function addReorder(lines: Omit<CartItem, 'key'>[]): boolean {
+    const merged = new Map(items.value.map((item) => [item.key, item]))
+    for (const line of lines) {
+      const key = lineKey(line.productId, line.variantId, line.modifiers)
+      const quantity = (merged.get(key)?.quantity ?? 0) + line.quantity
+      if (quantity > 99) return false
+      merged.set(key, { ...line, key, quantity })
+    }
+    if (merged.size > 100) return false
+
+    items.value = [...merged.values()]
+    return true
+  }
+
   function updateQuantity(key: string, quantity: number): void {
     if (quantity < 1) return removeFromCart(key)
     const found = items.value.find((i) => i.key === key)
@@ -135,5 +149,5 @@ export const useCartStore = defineStore('cart', () => {
 
   watch(items, (value) => localStorage.setItem(STORAGE_KEY, JSON.stringify(value)), { deep: true })
 
-  return { items, totalQuantity, subtotal, addToCart, removeFromCart, updateQuantity, clearCart, quantityOf }
+  return { items, totalQuantity, subtotal, addToCart, addReorder, removeFromCart, updateQuantity, clearCart, quantityOf }
 })
