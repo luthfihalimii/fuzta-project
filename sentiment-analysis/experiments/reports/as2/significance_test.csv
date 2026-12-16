@@ -1,4 +1,0 @@
-A,B,ΔMacro-F1 (A-B),CI95_bawah,CI95_atas,A benar & B salah,A salah & B benar,McNemar p,kesimpulan
-Soft [BiLSTM + Logistic Regression + Linear SVM],BiLSTM,-0.004234055469339493,-0.019005751493958535,0.01086766444220695,43,37,0.5764306261883931,tidak berbeda bermakna
-Soft [BiLSTM + Logistic Regression + Linear SVM],Hard [BiLSTM + TextCNN + Linear SVM + Complement NB],-0.007790098234250491,-0.019138449974879814,0.004360084817704198,18,28,0.18392482137699062,tidak berbeda bermakna
-Hard [BiLSTM + TextCNN + Linear SVM + Complement NB],BiLSTM,0.0035560427649109984,-0.009228812067121481,0.015721864953349537,36,20,0.044046546102150766,tidak berbeda bermakna

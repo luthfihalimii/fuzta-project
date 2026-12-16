@@ -1,23 +1,52 @@
-# ---- data & kredensial: JANGAN PERNAH di-commit ----
-data/
-*.csv.bak
-Pizza_Fuzta.csv
-Fuzta.csv
-.env
-*.env
-secrets*
-*token*.txt
-*.pem
-*.key
 
-# ---- lingkungan & cache ----
+# ==============================
+# Python Virtual Environment
+# ==============================
 .venv/
 venv/
-__pycache__/
-*.pyc
-.ipynb_checkpoints/
-.DS_Store
+env/
 
-# ---- artefak model berformat biner ----
-deployment/sentiment_service/artifacts/models/*.pt
-deployment/sentiment_service/artifacts/models/*.joblib
+# ==============================
+# Environment Variables / Secrets
+# ==============================
+.env
+.env.*
+!.env.example
+
+# ==============================
+# Python Cache
+# ==============================
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ==============================
+# Jupyter Notebook
+# ==============================
+.ipynb_checkpoints/
+
+# ==============================
+# IDE / Editor
+# ==============================
+.vscode/
+.idea/
+
+# ==============================
+# Testing / Coverage
+# ==============================
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ==============================
+# Logs
+# ==============================
+*.log
+logs/
+
+# ==============================
+# OS Generated Files
+# ==============================
+.DS_Store
+Thumbs.db
+desktop.ini

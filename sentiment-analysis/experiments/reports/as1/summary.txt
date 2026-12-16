@@ -1,9 +1,0 @@
-RINGKASAN AS1 (RUN_MODE=full, data namespace=3b755d63)
-- Data: train 14,136 | val 1,529 | test tidak dibaca di AS1
-- Total run eksperimen: 48
-- BiLSTM               val Macro-F1=0.8694 | Acc=0.8999 | F1 Neutral=0.8192 | strategi=Weighted Random Sampler
-- Logistic Regression  val Macro-F1=0.8614 | Acc=0.8980 | F1 Neutral=0.7974 | strategi=Random Oversampling
-- TextCNN              val Macro-F1=0.8578 | Acc=0.8947 | F1 Neutral=0.7915 | strategi=Smoothed Weighted Loss
-- Linear SVM           val Macro-F1=0.8567 | Acc=0.8960 | F1 Neutral=0.7937 | strategi=SMOTE
-- Complement NB        val Macro-F1=0.8050 | Acc=0.8659 | F1 Neutral=0.7042 | strategi=Random Oversampling
-- Model terbaik per keluarga tersimpan di artifacts/models/. Lanjutkan ke AS2 untuk voting dan evaluasi test.

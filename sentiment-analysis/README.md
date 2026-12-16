@@ -1,30 +1,89 @@
-# Pizza Fuzta: Sentiment Analysis (tanpa Transformer)
+# sentiment_service: layanan Sentiment Analysis Pizza Fuzta
 
-Analisis sentimen ulasan pelanggan Pizza Fuzta (negative / neutral / positive), Capstone Asah 2026, tim A26-CS173.
-Model final berupa ensemble voting dari model Machine Learning dan Deep Learning klasik. Hasilnya ada di `deployment/sentiment_service/MODEL_CARD.md`.
+Satu folder ini adalah **seluruh model final** yang di-deploy. Isinya sudah cukup untuk dijalankan tanpa training ulang.
+Model: ensemble voting tanpa Transformer. Detail anggota, metrik, dan batasan ada di `MODEL_CARD.md`.
 
-## Peta repo
+## Isi folder
+| File | Fungsi | Siapa yang perlu membaca |
+|---|---|---|
+| `main.py` | API HTTP (FastAPI). Titik masuk: `uvicorn main:app` | FS, AE |
+| `model.py` | Memuat model dan memprediksi: `predict_sentiment(text)`, `predict_batch(texts)` | AE |
+| `preprocessing.py` | Seluruh logika membersihkan teks mentah (satu-satunya tempat) | FS (agar paham), AE |
+| `requirements.txt` | Versi library yang sama dengan saat training | AE |
+| `MODEL_CARD.md` | Model, metrik, batasan | semua |
+| `artifacts/` | Model terlatih, kamus slang, konfigurasi, `versions.json`, `SHA256SUMS` | AE |
+| `tests/` | `test_service.py` (uji API) dan `sample_requests.json` | AE |
+
+## Menjalankan (tanpa training)
+Pakai **Python minor yang sama dengan training** (tertulis di baris kedua `requirements.txt`).
+```bash
+cd deployment/sentiment_service
+python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt                          # lihat komentar di dalamnya untuk torch versi CPU
+(cd artifacts && sha256sum -c SHA256SUMS)                # pastikan artefak utuh
+python tests/test_service.py                             # semua baris harus [ok]
+uvicorn main:app --host 0.0.0.0 --port 8001
 ```
-pizza-fuzta-sentiment/
-├── deployment/sentiment_service/   <- YANG DI-DEPLOY (satu model final)
-│   ├── main.py  model.py  preprocessing.py  requirements.txt  README.md  MODEL_CARD.md
-│   ├── artifacts/                  <- model terpilih saja + konfigurasi + versions.json + SHA256SUMS
-│   └── tests/
-├── experiments/                    <- catatan eksperimen (notebook AS0-AS2, laporan). Bukan untuk deploy
-├── tools/build_handover.py         <- menyusun paket di atas dari hasil run, lalu memverifikasinya
-├── HANDOVER_CHECKLIST.md           <- daftar periksa serah-terima
-└── .gitignore                      <- data pemilik dan kredensial tidak boleh masuk
-```
+Model dimuat satu kali saat server start. Folder artefak dapat dipindah dengan env `SENTIMENT_ARTIFACT_DIR`.
 
-## Siapa membaca apa
-| Peran | Mulai dari |
+## Kontrak API (usulan; sepakati dengan AE sebelum produksi)
+**Prediksi satu ulasan:** `POST /sentiment/predict`
+```json
+{"text": "Pizzanya enak, kejunya melimpah!"}
+```
+Respons 200 (nilai di bawah hanya contoh format):
+```json
+{"text": "...", "clean_text": "...", "sentiment": "positive", "label_id": 2, "confidence": 0.94,
+ "probabilities": {"negative": 0.02, "neutral": 0.04, "positive": 0.94},
+ "method": "soft", "model_version": "<versi dari /sentiment/health>"}
+```
+- `sentiment`: `negative` | `neutral` | `positive`. `label_id`: 0 | 1 | 2 (urutan tetap).
+- `confidence`: probabilitas kelas terpilih (0 sampai 1). Gunakan sebagai petunjuk, bukan jaminan.
+- Bila metode hard voting, respons juga berisi `votes`.
+
+**Prediksi banyak ulasan:** `POST /sentiment/predict-batch` dengan `{"texts": ["...", "..."]}` (1 sampai 1000 item).
+Respons: `{"count": n, "results": [ ... ]}` dengan urutan sama seperti input. **Item yang tidak valid tidak menggagalkan batch**;
+item itu berisi `{"text": ..., "error": "..."}`, jadi FS wajib memeriksa kunci `error` per item. Batch jauh lebih cepat daripada memanggil satu per satu.
+
+**Cek layanan:** `GET /sentiment/health` -> `{"status": "ok", "model_version": ..., "method": ..., "members": [...], "labels": [...]}`.
+Simpan `model_version` bersama hasil prediksi di database agar hasil lama bisa ditelusuri setelah model diganti.
+
+| Kondisi | Respons |
 |---|---|
-| FS (Laravel/Vue) | `deployment/sentiment_service/README.md`, bagian "Kontrak API" |
-| AE (FastAPI, Kikin) | `deployment/sentiment_service/` seluruhnya |
-| DS/AE (mengulang eksperimen) | `experiments/README.md` |
+| Teks kosong, hanya spasi, atau tidak menyisakan kata setelah dibersihkan (misal `!!!`) | 422 (`/predict`) atau item `error` (`/predict-batch`) |
+| Field `text`/`texts` hilang, batch kosong, atau lebih dari 1000 item | 422 |
+| Teks lebih dari 5000 karakter | dipotong otomatis di 5000 karakter |
 
-## Alasan struktur (berbeda sedikit dari arahan awal)
-- **Satu folder deployment, bukan satu folder per model.** Model final adalah satu ensemble yang menggabungkan beberapa anggota; memisahkannya berarti FS harus memanggil beberapa layanan dan menggabungkan suara sendiri.
-- **`main.py`, `model.py`, `preprocessing.py` memakai huruf kecil.** Itu konvensi Python dan menghindari perbedaan perilaku antara Windows dan Linux; isinya sesuai arahan (titik masuk, model, preprocessing). Nama bisa diganti bila tim lebih suka `Main.py`/`Model.py`, asal `uvicorn main:app` dan baris `import` ikut diubah.
-- **Hanya model terpilih yang masuk paket deployment.** Model yang diuji tetapi tidak dipilih hanya ada sebagai catatan di `experiments/reports/`.
-- **Model biner tidak disimpan di Git secara default** (lihat `.gitignore`): file `.pt`/`.joblib` terikat versi library dan berubah tiap training ulang. Kirim lewat Drive/GitHub Release bersama `SHA256SUMS`.
+Contoh pemanggilan:
+```bash
+curl -s -X POST http://localhost:8001/sentiment/predict -H "Content-Type: application/json" -d '{"text":"Pizzanya enak banget!"}'
+```
+```php
+// Laravel (contoh, belum diuji di proyek FS)
+$res = Http::timeout(10)->post(config('services.sentiment.url').'/sentiment/predict', ['text' => $review]);
+$hasil = $res->json();   // $hasil['sentiment'], $hasil['confidence'], $hasil['model_version']
+```
+
+## Dari teks mentah sampai prediksi
+1. `preprocessing.py` membersihkan teks: unescape HTML, huruf kecil, buang URL dan mention, emoji menjadi token `emo_<nama>`,
+   buang tanda baca, huruf berulang dipendekkan, kamus slang (dari `artifacts/preprocessor.json`), negasi (gak, nggak, tdk) menjadi `tidak`.
+2. Setiap anggota ensemble memberi probabilitas tiga kelas dari teks bersih itu.
+3. Probabilitas digabung sesuai `method` di `artifacts/ensemble_config.json` (soft = rata-rata probabilitas, hard = suara terbanyak).
+
+Preprocessing tidak boleh diubah tanpa melatih ulang model, karena model dilatih pada teks hasil fungsi yang sama.
+
+## Dipakai langsung sebagai library Python (AE)
+```python
+from model import predict_sentiment, predict_batch
+predict_sentiment("Pizzanya enak, kejunya melimpah!")
+predict_batch(["ulasan 1", "ulasan 2"])
+```
+
+## Masalah umum
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| Peringatan "dilatih dengan scikit-learn X, terpasang Y" | Versi tidak sama | `pip install -r requirements.txt` di venv baru |
+| `ImportError` tentang `emoji` | Paket `emoji` belum terpasang | Pasang dari `requirements.txt`; tanpa itu hasil menyimpang dari training |
+| `ModuleNotFoundError: torch` | Anggota BiLSTM butuh PyTorch | Pasang torch versi CPU (lihat `requirements.txt`) |
+| `RuntimeError ... versi arsitektur` | Bobot dan kode tidak cocok | Gunakan `model.py` dan `artifacts/` dari paket yang sama |
+| `sha256sum -c` gagal | File artefak rusak/tidak lengkap | Unduh ulang paket |
