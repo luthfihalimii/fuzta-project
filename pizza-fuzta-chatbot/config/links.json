@@ -1,22 +1,22 @@
 
 {
     "dashboard": {
-        "url": "[link]"
+        "url": "https://dashboarddatascience.streamlit.app/"
     },
     "google_maps": {
-        "karah": "[link]",
-        "medokan": "[link]"
+        "karah": "https://maps.app.goo.gl/noVPTi1E6TdQUS8y5",
+        "medokan": "https://maps.app.goo.gl/qocGCxovG8X4rh4v6"
     },
     "food_delivery": {
         "karah": {
-            "gofood": "[link]",
-            "shopeefood": "[link]",
-            "grabfood": "[link]"
+            "gofood": "https://gofood.link/a/AhNvCoU",
+            "shopeefood": "https://shopee.co.id/universal-link/now-food/shop/21706629?deep_and_deferred=1&shareChannel=copy_link",
+            "grabfood": "https://app.grab.com/s/2yVgCLZ4"
         },
         "medokan": {
-            "gofood": "[link]",
-            "shopeefood": "[link]",
-            "grabfood": "[link]"
+            "gofood": "https://gofood.link/a/PUc1pGU",
+            "shopeefood": "https://shopee.co.id/universal-link/now-food/shop/22162585?deep_and_deferred=1&shareChannel=copy_link",
+            "grabfood": "https://app.grab.com/s/zmBgg98n"
         }
     },
     "customer_review": {
@@ -24,10 +24,10 @@
     },
     "outlet_information": {
         "karah": {
-            "opening_hours": "[jam operasional]"
+            "opening_hours": "opening hours : 09:00 - 21:00 (setiap hari)"
         },
         "medokan": {
-            "opening_hours": "[jam operasional]"
+            "opening_hours": "opening hours : 09:00 - 21:00 (setiap hari)"
         }
     },
     "website": {
