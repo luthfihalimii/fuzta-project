@@ -43,4 +43,4 @@ jobs:
                   apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
                   accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
                   workingDirectory: frontend
-                  command: deploy --config frontend/wrangler.jsonc
+                  command: deploy --config wrangler.jsonc
