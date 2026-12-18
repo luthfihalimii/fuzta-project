@@ -58,10 +58,23 @@ export const authService = {
 
     const res = await api.post<ApiAuthResponse>(
       '/auth/register',
-      { name: payload.name.trim(), phone: normalizePhone(payload.phone), password: payload.password },
+      { ...payload, name: payload.name.trim(), email: payload.email.trim(), phone: normalizePhone(payload.phone) },
       { auth: false },
     )
     return mapSession(res)
+  },
+
+  async requestPasswordReset(email: string): Promise<{ message: string }> {
+    return api.post('/auth/forgot-password', { email }, { auth: false })
+  },
+
+  async resetPassword(email: string, code: string, password: string, confirmation: string): Promise<void> {
+    await api.post('/auth/reset-password', {
+      email,
+      code,
+      password,
+      password_confirmation: confirmation,
+    }, { auth: false })
   },
 
   /** `GET /me` — profil terbaru (id, nama, nomor HP). */
@@ -99,42 +112,6 @@ export const authService = {
     await api.post<void>('/auth/logout', undefined, {
       headers: { Authorization: `Bearer ${token}` },
     })
-  },
-
-  /** `POST /auth/forgot-password` — kirim kode reset ke email terdaftar. */
-  async requestPasswordReset(email: string): Promise<{ message: string }> {
-    if (useMock) {
-      await sleep(300)
-      return { message: 'Jika email terdaftar, kode reset sudah dikirim.' }
-    }
-    return api.post<{ message: string }>(
-      '/auth/forgot-password',
-      { email: email.trim().toLowerCase() },
-      { auth: false },
-    )
-  },
-
-  /** `POST /auth/reset-password` — tukar kode 6 digit dengan kata sandi baru. */
-  async resetPassword(
-    email: string,
-    code: string,
-    password: string,
-    passwordConfirmation: string,
-  ): Promise<void> {
-    if (useMock) {
-      await sleep(300)
-      return
-    }
-    await api.post<void>(
-      '/auth/reset-password',
-      {
-        email: email.trim().toLowerCase(),
-        code,
-        password,
-        password_confirmation: passwordConfirmation,
-      },
-      { auth: false },
-    )
   },
 }
 

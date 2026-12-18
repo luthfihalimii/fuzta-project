@@ -1,6 +1,7 @@
 import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { useMock } from '@/config/env'
+import { useCartStore } from '@/stores/cart'
 import { productService } from '@/services/productService'
 import type { Branch } from '@/types/branch'
 import type { Fulfillment } from '@/types/order'
@@ -43,6 +44,7 @@ function write(key: string, value: string): void {
  * pilihan ini.
  */
 export const useBranchStore = defineStore('branch', () => {
+  const cart = useCartStore()
   const branches = ref<Branch[]>([])
   const selectedId = ref<string>(read(BRANCH_KEY) ?? '')
   const fulfillment = ref<Fulfillment>(read(MODE_KEY) === 'delivery' ? 'delivery' : 'pickup')
@@ -55,7 +57,7 @@ export const useBranchStore = defineStore('branch', () => {
   const deliveryAvailable = computed(() => selected.value?.supportsDelivery === true)
 
   /** Aman dipanggil berulang dari banyak komponen: request berjalan hanya sekali. */
-  function load(force = false): Promise<void> {
+  function load(force = false, { preserveSelection = false } = {}): Promise<void> {
     if (loaded.value && !force) return Promise.resolve()
     if (inflight) return inflight
 
@@ -68,8 +70,8 @@ export const useBranchStore = defineStore('branch', () => {
         if (list.length === 0 && useMock) list = [DEMO_BRANCH]
         branches.value = list
 
-        // Pilihan tersimpan hanya dipakai bila cabangnya masih ada.
-        if (!list.some((b) => b.id === selectedId.value)) {
+        const keepBranch = cart.totalQuantity > 0 || (preserveSelection && selectedId.value !== '')
+        if (!keepBranch && !list.some((b) => b.id === selectedId.value)) {
           const preferred = list.find((b) => b.isOpen) ?? list[0]
           selectedId.value = preferred?.id ?? ''
         }

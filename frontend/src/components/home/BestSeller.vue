@@ -1,33 +1,14 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
 import ProductCard from '@/components/product/ProductCard.vue'
-import { productService } from '@/services/productService'
-import { useBranchStore } from '@/stores/branch'
 import type { Product } from '@/types/product'
 
-const branch = useBranchStore()
-const products = ref<Product[]>([])
-const loading = ref(true)
-const error = ref<string | null>(null)
-
-onMounted(async () => {
-  try {
-    // TODO(backend): bila tersedia flag/endpoint terlaris, ganti slice ini
-    await branch.load()
-    products.value = (await productService.getProducts(branch.selectedId || undefined)).slice(0, 4)
-  } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Gagal memuat menu.'
-  } finally {
-    loading.value = false
-  }
-})
+defineProps<{ products: Product[]; loading: boolean; error: string | null }>()
 </script>
 
 <template>
   <section class="container-page pb-20 pt-14 sm:pt-16">
     <div class="section-head">
-      <p class="eyebrow">Paling dicari</p>
-      <h2 class="section-title mt-2">Menu Terlaris</h2>
+      <h2 class="section-title mt-2">Pilihan menu</h2>
     </div>
 
     <div v-if="loading" class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">
@@ -40,6 +21,8 @@ onMounted(async () => {
       <p class="lede mt-1">{{ error }}</p>
       <RouterLink :to="{ name: 'menu' }" class="btn-primary mt-5">Coba di halaman menu</RouterLink>
     </div>
+
+    <p v-else-if="!products.length" class="text-center">Belum ada menu. Coba pilih cabang lain.</p>
 
     <div v-else class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
       <ProductCard v-for="p in products" :key="p.id" :product="p" />

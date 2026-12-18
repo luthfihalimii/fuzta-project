@@ -10,6 +10,7 @@ const SEARCH_DEBOUNCE_MS = 400
 
 interface UseDeliveryQuoteOptions {
   branchId: Ref<string>
+  branchOpen: Ref<boolean>
   fulfillment: Ref<Fulfillment>
   items: Ref<OrderItemPayload[]>
 }
@@ -22,7 +23,7 @@ interface UseDeliveryQuoteOptions {
  * dan supaya aturan "pickup selalu gratis, delivery butuh area" hanya ada di
  * satu tempat.
  */
-export function useDeliveryQuote({ branchId, fulfillment, items }: UseDeliveryQuoteOptions) {
+export function useDeliveryQuote({ branchId, branchOpen, fulfillment, items }: UseDeliveryQuoteOptions) {
   const areaQuery = ref('')
   const areas = ref<Area[]>([])
   const areasLoading = ref(false)
@@ -54,17 +55,25 @@ export function useDeliveryQuote({ branchId, fulfillment, items }: UseDeliveryQu
   }
 
   /** Dipakai saat prefill dari alamat tersimpan (backend hanya simpan area_id). */
-  function setAreaById(areaId: string): void {
-    selectedArea.value = { id: areaId, name: areaId, city: null, province: null, postalCode: null }
-    areaQuery.value = areaId
+  function setAreaById(areaId: string, addressLabel: string): void {
+    cancelAreaSearch()
+    const name = `Area tersimpan · ${addressLabel}`
+    selectedArea.value = { id: areaId, name, city: null, province: null, postalCode: null }
+    areaQuery.value = name
     areas.value = []
     areasError.value = null
   }
 
+  function cancelAreaSearch(): void {
+    clearTimeout(searchTimer)
+    requestId += 1
+    areasLoading.value = false
+  }
+
   function onAreaInput(value: string): void {
+    cancelAreaSearch()
     areaQuery.value = value
     resetArea()
-    clearTimeout(searchTimer)
 
     if (value.trim().length < 2) return
 
@@ -86,6 +95,7 @@ export function useDeliveryQuote({ branchId, fulfillment, items }: UseDeliveryQu
   }
 
   function pickArea(area: Area): void {
+    cancelAreaSearch()
     selectedArea.value = area
     areaQuery.value = [area.name, area.city].filter(Boolean).join(', ')
     areas.value = []
@@ -110,7 +120,7 @@ export function useDeliveryQuote({ branchId, fulfillment, items }: UseDeliveryQu
       return
     }
 
-    if (!branchId.value || !selectedArea.value) return
+    if (!branchOpen.value || !branchId.value || !selectedArea.value) return
 
     quoteLoading.value = true
     try {
@@ -136,7 +146,7 @@ export function useDeliveryQuote({ branchId, fulfillment, items }: UseDeliveryQu
     }
   }
 
-  watch([fulfillment, selectedArea, branchId, items], loadQuote, { immediate: true })
+  watch([fulfillment, selectedArea, branchId, branchOpen, items], loadQuote, { immediate: true })
 
   return {
     areaQuery,

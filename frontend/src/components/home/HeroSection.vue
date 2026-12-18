@@ -1,29 +1,16 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { productService } from '@/services/productService'
+import { computed, ref } from 'vue'
 import { useBranchStore } from '@/stores/branch'
 import type { Product } from '@/types/product'
 import { formatRupiah } from '@/utils/format'
 
 const branch = useBranchStore()
-const products = ref<Product[]>([])
-const loading = ref(true)
-
-onMounted(async () => {
-  try {
-    await branch.load()
-    products.value = await productService.getProducts(branch.selectedId || undefined)
-  } catch {
-    products.value = []
-  } finally {
-    loading.value = false
-  }
-})
+const props = defineProps<{ products: Product[]; loading: boolean }>()
 
 /** Spotlight: dahulukan produk bervarian (pizza), bukan minuman. */
 const featured = computed<Product | null>(() => {
-  const withVariants = products.value.find((p) => (p.variants ?? []).length > 0)
-  return withVariants ?? products.value[0] ?? null
+  const withVariants = props.products.find((p) => (p.variants ?? []).length > 0)
+  return withVariants ?? props.products[0] ?? null
 })
 
 const featuredPrice = computed(() => {
@@ -32,27 +19,13 @@ const featuredPrice = computed(() => {
   return variants.length > 0 ? Math.min(...variants.map((v) => v.price)) : featured.value.price
 })
 
-/**
- * Satu foto besar di sisi kanan (seperti referensi). Urutan sumber:
- * 1) /images/hero-pizza.png  -> taruh PNG transparan (potongan pizza) di public/images/
- * 2) foto produk unggulan
- * 3) emoji besar bila keduanya tidak ada
- */
-const HERO_FILE = '/images/hero-pizza.png'
-const heroFileFailed = ref(false)
-const productImgFailed = ref(false)
-
-const heroMode = computed<'file' | 'product' | 'none'>(() => {
-  if (!heroFileFailed.value) return 'file'
-  if (featured.value?.imageUrl && !productImgFailed.value) return 'product'
-  return 'none'
-})
+const failedImage = ref<string | null>(null)
 
 const badges = computed(() => {
   const selected = branch.selected
   return [
     'Halal MUI',
-    selected ? `${selected.opensAt}–${selected.closesAt} WIB` : null,
+    selected?.isClosedAllDay ? 'Tutup hari ini' : selected ? `${selected.opensAt}–${selected.closesAt} WIB` : null,
     branch.branches.length > 0 ? `${branch.branches.length} Cabang` : null,
   ].filter((b): b is string => b !== null)
 })
@@ -114,45 +87,30 @@ const badges = computed(() => {
 
         <!-- ============ KANAN: satu foto besar ============ -->
         <div class="relative mx-auto w-full max-w-[28rem] sm:max-w-[34rem] lg:mx-0 lg:-mr-16 lg:max-w-none">
-          <!-- 1) PNG transparan buatan sendiri: tampil besar, menembus tepi kanan -->
           <img
-            v-if="heroMode === 'file'"
-            :src="HERO_FILE"
-            alt="Aneka pizza Fuzta"
-            class="relative mx-auto w-full drop-shadow-[0_40px_40px_rgba(2,44,34,0.55)] lg:w-[118%] lg:max-w-none"
-            @error="heroFileFailed = true"
-          />
-
-          <!-- 2) Foto produk unggulan sebagai satu foto besar -->
-          <img
-            v-else-if="heroMode === 'product'"
-            :src="featured!.imageUrl!"
-            :alt="featured!.name"
+            v-if="featured?.imageUrl && featured.imageUrl !== failedImage"
+            :src="featured.imageUrl"
+            :alt="featured.name"
             class="relative aspect-[4/3] w-full rounded-[1.75rem] object-cover shadow-[0_40px_50px_-20px_rgba(2,44,34,0.8)] ring-4 ring-white/20"
-            @error="productImgFailed = true"
+            @error="failedImage = featured.imageUrl"
           />
 
-          <!-- 3) Cadangan: satu pizza besar -->
           <div v-else class="relative grid aspect-[4/3] w-full place-items-center" aria-hidden="true">
             <span class="text-[11rem] leading-none drop-shadow-2xl sm:text-[14rem]">🍕</span>
           </div>
 
-          <span class="absolute right-2 top-2 z-20 rounded-full bg-tomato px-4 py-2 text-[11px] font-extrabold text-white shadow-soft ring-2 ring-white lg:right-20">
-            Favorite Picks
-          </span>
-
           <!-- Keterangan produk unggulan -->
-          <div class="absolute -bottom-4 left-2 z-20 w-[16rem] max-w-[70%] rounded-2xl bg-white px-4 py-3 text-emerald-950 shadow-lift">
-            <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-tomato">Now spotlight</p>
+          <div v-if="loading || featured" class="absolute -bottom-4 left-2 z-20 w-[16rem] max-w-[95%] rounded-2xl bg-white px-4 py-3 text-emerald-950 shadow-lift">
+            <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-tomato">Menu pilihan</p>
             <div class="mt-0.5 flex items-baseline justify-between gap-3">
               <p class="truncate text-sm font-extrabold tracking-tight">
-                {{ loading ? 'Memuat…' : featured?.name ?? 'Belum ada menu' }}
+                {{ loading ? 'Memuat…' : featured?.name }}
               </p>
               <p v-if="featuredPrice !== null" class="shrink-0 text-xs font-extrabold text-emerald-800">
                 {{ formatRupiah(featuredPrice) }}
               </p>
             </div>
-            <p class="mt-0.5 text-[11px] text-neutral-500">Ambil sendiri atau diantar.</p>
+            <p class="mt-0.5 text-[11px] text-neutral-500">{{ branch.deliveryAvailable ? 'Ambil sendiri atau diantar.' : 'Ambil di cabang.' }}</p>
           </div>
         </div>
       </div>
