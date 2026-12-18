@@ -8,6 +8,7 @@ use App\Modules\Payments\Enums\PaymentEventType;
 use App\Modules\Payments\Enums\PaymentMethod;
 use App\Modules\Payments\Enums\PaymentStatus;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 class DailySalesQuery
@@ -34,11 +35,7 @@ class DailySalesQuery
         $fromUtc = $from->utc();
         $toUtc = $to->utc();
 
-        $summary = DB::table('orders')
-            ->where('payment_status', PaymentStatus::Paid->value)
-            ->where('status', '!=', OrderStatus::Cancelled->value)
-            ->whereBetween('created_at', [$fromUtc, $toUtc])
-            ->when($branchId !== null, fn ($query) => $query->where('branch_id', $branchId))
+        $summary = $this->paidOrders($fromUtc, $toUtc, $branchId)
             ->selectRaw('COUNT(*) as order_count, COALESCE(SUM(total), 0) as gross_sales, COALESCE(SUM(subtotal), 0) as product_sales, COALESCE(SUM(delivery_fee), 0) as delivery_fees')
             ->first();
 
@@ -65,11 +62,7 @@ class DailySalesQuery
             ->values()
             ->all();
 
-        $byChannel = DB::table('orders')
-            ->where('payment_status', PaymentStatus::Paid->value)
-            ->where('status', '!=', OrderStatus::Cancelled->value)
-            ->whereBetween('created_at', [$fromUtc, $toUtc])
-            ->when($branchId !== null, fn ($query) => $query->where('branch_id', $branchId))
+        $byChannel = $this->paidOrders($fromUtc, $toUtc, $branchId)
             ->groupBy('channel')
             ->orderBy('channel')
             ->selectRaw('channel, COUNT(*) as order_count, COALESCE(SUM(total), 0) as amount')
@@ -106,5 +99,36 @@ class DailySalesQuery
             'by_payment_method' => array_values($byPaymentMethod),
             'by_channel' => array_values($byChannel),
         ];
+    }
+
+    private function paidOrders(CarbonImmutable $fromUtc, CarbonImmutable $toUtc, ?int $branchId): Builder
+    {
+        return DB::table('orders')
+            ->where('payment_status', PaymentStatus::Paid->value)
+            ->where('status', '!=', OrderStatus::Cancelled->value)
+            ->whereBetween('created_at', [$fromUtc, $toUtc])
+            ->when($branchId !== null, fn ($query) => $query->where('branch_id', $branchId));
+    }
+
+    /** @return list<array{date: string, gross_sales: int, order_count: int}> */
+    public function trend(CarbonImmutable $today, ?int $branchId): array
+    {
+        $start = $today->subDays(29)->startOfDay();
+        $daily = $this->paidOrders($start->utc(), $today->endOfDay()->utc(), $branchId)
+            ->selectRaw("DATE(created_at AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Jakarta') AS day, SUM(total) AS gross_sales, COUNT(*) AS order_count")
+            ->groupBy('day')
+            ->get()->keyBy('day');
+
+        $trend = [];
+        for ($day = $start; $day <= $today; $day = $day->addDay()) {
+            $date = $day->toDateString();
+            $trend[] = [
+                'date' => $date,
+                'gross_sales' => (int) ($daily[$date]->gross_sales ?? 0),
+                'order_count' => (int) ($daily[$date]->order_count ?? 0),
+            ];
+        }
+
+        return $trend;
     }
 }

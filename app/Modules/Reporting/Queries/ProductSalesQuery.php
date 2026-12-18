@@ -5,6 +5,7 @@ namespace App\Modules\Reporting\Queries;
 use App\Modules\Ordering\Enums\OrderStatus;
 use App\Modules\Payments\Enums\PaymentStatus;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 class ProductSalesQuery
@@ -23,15 +24,7 @@ class ProductSalesQuery
         $fromUtc = $from->utc();
         $toUtc = $to->utc();
 
-        $products = DB::table('order_items')
-            ->join('orders', 'orders.id', '=', 'order_items.order_id')
-            ->where('orders.payment_status', PaymentStatus::Paid->value)
-            ->where('orders.status', '!=', OrderStatus::Cancelled->value)
-            ->whereBetween('orders.created_at', [$fromUtc, $toUtc])
-            ->when($branchId !== null, fn ($query) => $query->where('orders.branch_id', $branchId))
-            ->groupBy('order_items.product_id', 'order_items.product_name')
-            ->orderByRaw('SUM(order_items.quantity) DESC')
-            ->selectRaw('order_items.product_id, order_items.product_name, SUM(order_items.quantity) as quantity, SUM(order_items.line_total) as line_total')
+        $products = $this->products($fromUtc, $toUtc, $branchId)
             ->get()
             ->map(fn (object $row) => [
                 'product_id' => (int) $row->product_id,
@@ -65,5 +58,24 @@ class ProductSalesQuery
             'products' => array_values($products),
             'modifiers' => array_values($modifiers),
         ];
+    }
+
+    public function topToday(CarbonImmutable $today, ?int $branchId): ?object
+    {
+        return $this->products($today->startOfDay()->utc(), $today->endOfDay()->utc(), $branchId)->first();
+    }
+
+    private function products(CarbonImmutable $fromUtc, CarbonImmutable $toUtc, ?int $branchId): Builder
+    {
+        return DB::table('order_items')
+            ->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->where('orders.payment_status', PaymentStatus::Paid->value)
+            ->where('orders.status', '!=', OrderStatus::Cancelled->value)
+            ->whereBetween('orders.created_at', [$fromUtc, $toUtc])
+            ->when($branchId !== null, fn ($query) => $query->where('orders.branch_id', $branchId))
+            ->groupBy('order_items.product_id', 'order_items.product_name')
+            ->orderByRaw('SUM(order_items.quantity) DESC')
+            ->orderBy('order_items.product_name')
+            ->selectRaw('order_items.product_id, order_items.product_name, SUM(order_items.quantity) as quantity, SUM(order_items.line_total) as line_total');
     }
 }

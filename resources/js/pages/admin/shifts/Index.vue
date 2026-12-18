@@ -1,31 +1,14 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
-import Badge from '@/components/Badge.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import Money from '@/components/Money.vue';
-import ShiftDailySummaryTable from '@/components/shifts/ShiftDailySummaryTable.vue';
+import ShiftReportTable, {
+    type ShiftRow,
+    type DailyRow,
+} from '@/components/shifts/ShiftReportTable.vue';
 import StaffLayout from '@/layouts/StaffLayout.vue';
-import { formatDateTime } from '@/lib/datetime';
 import type { BranchOption } from '@/lib/order';
-
-type ShiftRow = {
-    id: number;
-    branch_code: string | null;
-    branch_name: string | null;
-    cashier_name: string | null;
-    window_key: string;
-    opened_at: string | null;
-    closed_at: string | null;
-    opening_cash: number;
-    cash_sales_total: number | null;
-    qris_sales_total: number | null;
-    expected_cash: number | null;
-    counted_cash: number | null;
-    variance: number | null;
-    cash_deposited: number | null;
-    status: 'open' | 'auto_closed_unreconciled' | 'closed';
-};
 
 type PaginatedShifts = {
     data: ShiftRow[];
@@ -66,7 +49,7 @@ const props = defineProps<{
     branches: BranchOption[];
     users: { id: number; name: string }[];
     shifts: PaginatedShifts | null;
-    daily: { rows: Array<Record<string, unknown>> } | null;
+    daily: { rows: DailyRow[] } | null;
 }>();
 
 const filter = ref<Filters>({ ...props.filters });
@@ -160,24 +143,24 @@ function shiftListLink(row: PerformanceRow): string {
             </div>
 
             <form
-                class="grid gap-3 rounded-2xl border border-line bg-white p-4 sm:grid-cols-3 lg:grid-cols-6"
+                class="grid gap-3 rounded-2xl border border-line bg-white p-4 min-[370px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-6"
                 @submit.prevent="apply()"
             >
                 <input
                     v-model="filter.from"
                     type="date"
-                    class="min-h-12 rounded-xl border border-line px-3 text-sm"
+                    class="min-h-12 w-full min-w-0 rounded-xl border border-line px-2 text-sm sm:px-3"
                     aria-label="Dari tanggal"
                 />
                 <input
                     v-model="filter.to"
                     type="date"
-                    class="min-h-12 rounded-xl border border-line px-3 text-sm"
+                    class="min-h-12 w-full min-w-0 rounded-xl border border-line px-2 text-sm sm:px-3"
                     aria-label="Sampai tanggal"
                 />
                 <select
                     v-model="filter.branch"
-                    class="min-h-12 rounded-xl border border-line px-3 text-sm"
+                    class="min-h-12 w-full min-w-0 rounded-xl border border-line px-2 text-sm sm:px-3"
                     aria-label="Cabang"
                 >
                     <option :value="null">Semua cabang</option>
@@ -191,7 +174,7 @@ function shiftListLink(row: PerformanceRow): string {
                 </select>
                 <select
                     v-model="filter.user"
-                    class="min-h-12 rounded-xl border border-line px-3 text-sm"
+                    class="min-h-12 w-full min-w-0 rounded-xl border border-line px-2 text-sm sm:px-3"
                     aria-label="Kasir"
                 >
                     <option :value="null">Semua kasir</option>
@@ -206,7 +189,7 @@ function shiftListLink(row: PerformanceRow): string {
                 <select
                     v-if="view === 'shifts'"
                     v-model="filter.status"
-                    class="min-h-12 rounded-xl border border-line px-3 text-sm"
+                    class="min-h-12 w-full min-w-0 rounded-xl border border-line px-2 text-sm sm:px-3"
                     aria-label="Status"
                 >
                     <option :value="null">Semua status</option>
@@ -216,6 +199,7 @@ function shiftListLink(row: PerformanceRow): string {
                 </select>
                 <button
                     type="submit"
+                    :class="{ 'min-[370px]:col-span-2': view === 'daily' }"
                     class="min-h-12 rounded-xl bg-brand px-4 text-sm font-semibold text-white"
                 >
                     Terapkan
@@ -234,105 +218,7 @@ function shiftListLink(row: PerformanceRow): string {
                     title="Belum ada shift"
                     description="Shift yang dibuka kasir akan muncul di sini."
                 />
-                <div
-                    v-else
-                    class="overflow-x-auto rounded-2xl border border-line bg-white"
-                >
-                    <table class="w-full min-w-[1000px] text-left text-sm">
-                        <thead
-                            class="bg-canvas text-xs tracking-wide text-muted uppercase"
-                        >
-                            <tr>
-                                <th class="px-4 py-3">Cabang</th>
-                                <th class="px-4 py-3">Kasir</th>
-                                <th class="px-4 py-3">Jendela</th>
-                                <th class="px-4 py-3">Buka</th>
-                                <th class="px-4 py-3">Tutup</th>
-                                <th class="px-4 py-3 text-right">Kas awal</th>
-                                <th class="px-4 py-3 text-right">Tunai</th>
-                                <th class="px-4 py-3 text-right">QRIS</th>
-                                <th class="px-4 py-3 text-right">Seharusnya</th>
-                                <th class="px-4 py-3 text-right">Dihitung</th>
-                                <th class="px-4 py-3 text-right">Selisih</th>
-                                <th class="px-4 py-3 text-right">Setoran</th>
-                                <th class="px-4 py-3">Status</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-line">
-                            <tr v-for="shift in shifts.data" :key="shift.id">
-                                <td class="px-4 py-3">
-                                    {{ shift.branch_code }} ·
-                                    {{ shift.branch_name }}
-                                </td>
-                                <td class="px-4 py-3">
-                                    {{ shift.cashier_name ?? '—' }}
-                                </td>
-                                <td class="px-4 py-3">
-                                    {{ shift.window_key }}
-                                </td>
-                                <td class="px-4 py-3 text-muted">
-                                    {{ formatDateTime(shift.opened_at) }}
-                                </td>
-                                <td class="px-4 py-3 text-muted">
-                                    {{ formatDateTime(shift.closed_at) }}
-                                </td>
-                                <td class="px-4 py-3 text-right">
-                                    <Money :value="shift.opening_cash" />
-                                </td>
-                                <td class="px-4 py-3 text-right">
-                                    <Money
-                                        :value="shift.cash_sales_total ?? 0"
-                                    />
-                                </td>
-                                <td class="px-4 py-3 text-right">
-                                    <Money
-                                        :value="shift.qris_sales_total ?? 0"
-                                    />
-                                </td>
-                                <td class="px-4 py-3 text-right">
-                                    <Money :value="shift.expected_cash ?? 0" />
-                                </td>
-                                <td class="px-4 py-3 text-right">
-                                    <Money :value="shift.counted_cash ?? 0" />
-                                </td>
-                                <td class="px-4 py-3 text-right">
-                                    <Money :value="shift.variance ?? 0" />
-                                </td>
-                                <td class="px-4 py-3 text-right">
-                                    <Money :value="shift.cash_deposited ?? 0" />
-                                </td>
-                                <td class="px-4 py-3">
-                                    <div class="flex items-center gap-2">
-                                        <Badge
-                                            :tone="
-                                                shift.status === 'open'
-                                                    ? 'success'
-                                                    : shift.status ===
-                                                        'auto_closed_unreconciled'
-                                                      ? 'warning'
-                                                      : 'neutral'
-                                            "
-                                        >
-                                            {{
-                                                shift.status === 'open'
-                                                    ? 'Terbuka'
-                                                    : shift.status ===
-                                                        'auto_closed_unreconciled'
-                                                      ? 'Perlu rekon'
-                                                      : 'Ditutup'
-                                            }}
-                                        </Badge>
-                                        <Link
-                                            :href="`/admin/shifts/${shift.id}`"
-                                            class="text-sm font-semibold text-brand underline"
-                                            >Detail</Link
-                                        >
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+                <ShiftReportTable v-else :rows="shifts.data" />
                 <div
                     v-if="shifts.prev_page_url || shifts.next_page_url"
                     class="flex justify-between text-sm"
@@ -444,9 +330,9 @@ function shiftListLink(row: PerformanceRow): string {
                 </div>
             </section>
 
-            <ShiftDailySummaryTable
+            <ShiftReportTable
                 v-if="view === 'daily' && daily"
-                :rows="daily.rows as never"
+                :rows="daily.rows"
             />
         </div>
     </StaffLayout>

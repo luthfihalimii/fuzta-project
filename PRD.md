@@ -121,6 +121,7 @@ Targets are provisional; the team should collect a baseline before using them as
 ### 4.6 Owner / Administrator
 
 - Access consolidated and branch-level dashboards.
+- The owner dashboard shows today’s gross sales including delivery, paid order count, and top product by units sold. Sales can be filtered by active branch with 7, 14, or 30 calendar days of daily totals. Operations and stock remain visible across branches.
 - Manage branches, staff, roles, products, prices, recipes, and promotions.
 - Review sales, estimated cost, waste, stock, and audit logs.
 - Configure system-wide settings and integrations.
@@ -336,6 +337,7 @@ The owner can inspect per-cashier shifts and summaries by cashier, branch, and W
 - **P1** Sound/visual alerts and configurable preparation-time indicators.
 
 Implemented in the current release: realtime broadcast to the kitchen display and POS over Laravel Reverb; sound alert when payment completes; late indicator with a configurable threshold (`KITCHEN_LATE_MINUTES`, default 15 minutes from acceptance, falling back to creation time for orders not yet accepted); per-order timers; refetch on reconnect. Detail: `docs/superpowers/specs/2026-10-29-realtime-kitchen-pos-design.md`.
+- Keep active queues together on the kitchen display. Provide independent scrolling on larger screens, queue shortcuts on phones, and full screen where supported. Keep accepted and preparing actions distinct.
 
 ### 7.8 Inventory and Recipes
 

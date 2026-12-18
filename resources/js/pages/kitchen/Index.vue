@@ -2,7 +2,8 @@
 import { Head, Link, router, usePage, usePoll } from '@inertiajs/vue3';
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { realtimeEcho } from '@/bootstrap/echo';
-import { formatElapsed } from '@/lib/datetime';
+import StaffIcon from '@/components/StaffIcon.vue';
+import { formatDateTime, formatElapsed } from '@/lib/datetime';
 import { getJson, HttpError, patchJson } from '@/lib/http';
 import type {
     BranchOpeningStatus,
@@ -32,22 +33,21 @@ const props = defineProps<{
 const page = usePage();
 const user = computed(() => page.props.auth.user);
 
-const statusLabels: Record<KitchenStatus, string> = {
-    queued: 'Baru',
-    accepted: 'Diterima',
-    preparing: 'Disiapkan',
-    ready: 'Siap',
-    completed: 'Selesai',
-};
-
 const activeColumns = [
-    { label: 'Baru', statuses: ['queued'], empty: 'Belum ada pesanan baru.' },
     {
+        tone: 'text-lime-accent',
+        label: 'Baru',
+        statuses: ['queued'],
+        empty: 'Belum ada pesanan baru.',
+    },
+    {
+        tone: 'text-kitchen-preparing',
         label: 'Dimasak',
         statuses: ['accepted', 'preparing'],
         empty: 'Belum ada pesanan yang dimasak.',
     },
     {
+        tone: 'text-kitchen-ready',
         label: 'Siap',
         statuses: ['ready'],
         empty: 'Belum ada pesanan siap disajikan.',
@@ -55,26 +55,67 @@ const activeColumns = [
 ];
 const historyColumns = [
     {
+        tone: 'text-white',
         label: 'Selesai',
         statuses: ['completed'],
         empty: 'Belum ada pesanan selesai.',
     },
 ];
 
-const nextActions: Record<string, { status: KitchenStatus; label: string }> = {
-    queued: { status: 'accepted', label: 'Terima pesanan' },
-    accepted: { status: 'preparing', label: 'Mulai masak' },
-    preparing: { status: 'ready', label: 'Siap disajikan' },
-    ready: { status: 'completed', label: 'Selesaikan' },
+const nextActions: Record<
+    string,
+    { status: KitchenStatus; label: string; tone: string }
+> = {
+    queued: {
+        status: 'accepted',
+        label: 'Terima pesanan',
+        tone: 'bg-lime-accent',
+    },
+    accepted: {
+        status: 'preparing',
+        label: 'Mulai masak',
+        tone: 'bg-kitchen-accepted',
+    },
+    preparing: {
+        status: 'ready',
+        label: 'Siap disajikan',
+        tone: 'bg-kitchen-preparing',
+    },
+    ready: {
+        status: 'completed',
+        label: 'Selesaikan',
+        tone: 'bg-kitchen-ready',
+    },
 };
 
-const statusTone: Record<KitchenStatus, string> = {
-    queued: 'bg-brand-yellow text-ink',
-    accepted: 'bg-kitchen-accepted text-ink',
-    preparing: 'bg-brand-orange text-ink',
-    ready: 'bg-kitchen-ready text-ink',
-    completed: 'bg-white/10 text-kitchen-muted',
-};
+function jumpToQueue(label: string) {
+    document
+        .getElementById('queue-' + label)
+        ?.scrollIntoView({ block: 'start' });
+}
+
+const board = ref<HTMLElement | null>(null);
+const canFullscreen = document.fullscreenEnabled;
+const fullscreen = ref(false);
+const fullscreenError = ref('');
+
+function syncFullscreen() {
+    fullscreen.value = document.fullscreenElement === board.value;
+}
+
+async function toggleFullscreen() {
+    fullscreenError.value = '';
+    try {
+        if (fullscreen.value) {
+            await document.exitFullscreen();
+        } else {
+            await board.value?.requestFullscreen();
+        }
+    } catch {
+        fullscreenError.value =
+            'Browser tidak dapat mengubah mode layar penuh.';
+    }
+}
 
 const showHistory = ref(false);
 const orders = ref<PosOrder[]>([]);
@@ -111,6 +152,22 @@ const columns = computed(() =>
 
 const isOpen = computed(() => props.branch_schedule?.is_open ?? false);
 usePoll(60_000, { only: ['branch_schedule'] });
+const lateIds = computed(
+    () =>
+        new Set(
+            orders.value
+                .filter(
+                    (order) =>
+                        order.status !== 'completed' &&
+                        isLate(
+                            order.accepted_at ?? order.created_at,
+                            now.value,
+                            props.kitchenLateMinutes,
+                        ),
+                )
+                .map((order) => order.id),
+        ),
+);
 
 async function loadOrders(initial = false): Promise<void> {
     const currentRequest = ++requestId;
@@ -318,6 +375,7 @@ function connectRealtime(): void {
 }
 
 onMounted(() => {
+    document.addEventListener('fullscreenchange', syncFullscreen);
     // browser menahan AudioContext sampai gestur pertama; tanpa ini beep pertama dibuang
     window.addEventListener('pointerdown', unlockAudio, { once: true });
     void loadOrders(true);
@@ -328,11 +386,13 @@ onMounted(() => {
     }, 5000);
     nowTimer = window.setInterval(() => {
         now.value = Date.now();
-    }, 30_000);
+    }, 10_000);
     connectRealtime();
 });
 
 onUnmounted(() => {
+    document.removeEventListener('fullscreenchange', syncFullscreen);
+    window.removeEventListener('pointerdown', unlockAudio);
     window.clearInterval(pollTimer);
     window.clearTimeout(newOrderTimer);
     window.clearInterval(nowTimer);
@@ -346,36 +406,60 @@ onUnmounted(() => {
 
 <template>
     <Head title="Dapur" />
-
-    <div class="min-h-screen bg-kitchen-canvas text-kitchen-text">
-        <header
-            class="sticky top-0 z-20 border-b border-white/10 bg-kitchen-canvas/95 backdrop-blur"
-        >
+    <div
+        ref="board"
+        class="kitchen flex h-dvh flex-col overflow-y-auto bg-board text-white md:overflow-hidden"
+    >
+        <header class="shrink-0 border-b border-white/15 bg-forest">
             <div
-                class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6"
+                class="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 lg:px-5"
             >
-                <div class="flex min-w-0 items-center gap-3">
+                <div class="flex items-center gap-3">
                     <Link
                         href="/"
-                        class="inline-flex min-h-12 shrink-0 items-center text-lg font-black tracking-tight text-brand-yellow 2xl:text-2xl"
+                        class="hidden text-xl font-semibold tracking-tight whitespace-nowrap hover:underline xl:block"
+                        >Pizza
+                        <span class="text-lime-accent">Fruzta</span></Link
                     >
-                        Pizza Fruzta
-                    </Link>
-                    <h1 class="text-sm font-semibold text-white/60">Dapur</h1>
-                    <span
-                        v-if="branch"
-                        class="truncate text-sm font-semibold text-white/80"
+                    <h1
+                        class="flex items-center gap-2 text-lg font-semibold xl:border-l xl:border-white/25 xl:pl-4"
                     >
-                        {{ branch.name }}
-                    </span>
-                    <span
+                        <StaffIcon
+                            name="kitchen"
+                            class="text-lime-accent"
+                        />Dapur
+                    </h1>
+                </div>
+                <div
+                    v-if="branch || branches.length"
+                    class="order-1 flex w-full min-w-0 items-center justify-between gap-2 sm:order-none sm:block sm:w-auto sm:flex-1"
+                >
+                    <select
+                        v-if="canChooseBranch && branches.length"
+                        aria-label="Cabang"
+                        v-model="branchSelect"
+                        @change="changeBranch"
+                        class="min-h-11 max-w-full min-w-0 bg-forest text-sm font-semibold"
+                    >
+                        <option
+                            v-for="option in branches"
+                            :key="option.id"
+                            :value="option.id"
+                        >
+                            {{ option.name }}
+                        </option>
+                    </select>
+                    <p v-else class="truncate text-sm font-semibold">
+                        {{ branch?.name }}
+                    </p>
+                    <p
                         v-if="branch"
+                        class="shrink-0 text-xs"
                         :class="
                             isOpen
                                 ? 'text-kitchen-success-text'
                                 : 'text-kitchen-danger-text'
                         "
-                        class="shrink-0 text-xs font-semibold"
                     >
                         {{ isOpen ? 'Buka' : 'Tutup' }}
                         <template
@@ -384,351 +468,320 @@ onUnmounted(() => {
                                 !branch_schedule.is_closed_all_day
                             "
                         >
-                            {{ branch_schedule.opens_at }}–{{
+                            · {{ branch_schedule.opens_at }}–{{
                                 branch_schedule.closes_at
                             }}
                             WIB
                         </template>
-                    </span>
+                    </p>
                 </div>
-
-                <div class="flex flex-wrap items-center gap-2">
-                    <template v-if="canChooseBranch && branches.length > 0">
-                        <label for="kitchen-branch" class="sr-only"
-                            >Cabang</label
-                        >
-                        <select
-                            id="kitchen-branch"
-                            v-model="branchSelect"
-                            class="min-h-12 rounded-xl border border-white/15 bg-white/5 px-3 text-sm font-semibold text-white outline-none focus:border-brand-yellow focus:ring-2 focus:ring-brand-yellow/30"
-                            @change="changeBranch"
-                        >
-                            <option
-                                v-for="option in branches"
-                                :key="option.id"
-                                :value="option.id"
-                                class="bg-kitchen-surface"
-                            >
-                                {{ option.name }}
-                            </option>
-                        </select>
-                    </template>
-
-                    <Link
-                        href="/kitchen/stock"
-                        class="inline-flex min-h-12 items-center rounded-xl border border-white/15 px-3 text-sm font-semibold text-white/80 transition hover:bg-white/10"
+                <div
+                    class="order-last flex w-full items-center gap-4 border-t border-white/10 sm:order-none sm:w-auto sm:border-0"
+                    role="group"
+                    aria-label="Tampilan pesanan"
+                >
+                    <button
+                        v-for="view in [
+                            { history: false, label: 'Pesanan aktif' },
+                            { history: true, label: 'Riwayat' },
+                        ]"
+                        :key="view.label"
+                        type="button"
+                        :aria-pressed="showHistory === view.history"
+                        class="min-h-11 border-b-2 border-transparent text-sm font-semibold text-white/75 hover:text-white aria-pressed:border-lime-accent aria-pressed:text-lime-accent"
+                        @click="selectView(view.history)"
                     >
-                        Stok
-                    </Link>
-
-                    <Link
-                        href="/kitchen/purchases"
-                        class="inline-flex min-h-12 items-center rounded-xl border border-white/15 px-3 text-sm font-semibold text-white/80 transition hover:bg-white/10"
+                        {{ view.label }}
+                    </button>
+                    <span
+                        v-if="!showHistory && lateIds.size"
+                        class="text-sm font-semibold text-kitchen-danger-text"
+                        >{{ lateIds.size }} terlambat</span
                     >
-                        Terima barang
-                    </Link>
-
+                </div>
+                <div
+                    class="ml-auto flex items-center gap-1 sm:border-l sm:border-white/20 sm:pl-3"
+                >
                     <button
                         type="button"
                         :aria-pressed="soundOn"
                         :aria-label="
                             soundOn ? 'Matikan suara' : 'Nyalakan suara'
                         "
-                        class="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/15 px-3 text-sm font-semibold transition hover:bg-white/10"
-                        :class="soundOn ? 'text-brand-yellow' : 'text-white/60'"
+                        :title="soundOn ? 'Matikan suara' : 'Nyalakan suara'"
+                        class="tool"
+                        :class="soundOn ? 'text-lime-accent' : 'text-white/70'"
                         @click="toggleSound"
                     >
-                        <svg
-                            aria-hidden="true"
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            class="size-5"
+                        <StaffIcon :name="soundOn ? 'sound' : 'muted'" /><span
+                            class="hidden lg:inline"
+                            >Suara</span
                         >
-                            <path d="M18 8a6 6 0 0 1 0 8" />
-                            <path d="M4 9v6h4l5 4V5L8 9H4z" />
-                        </svg>
-                        Suara
                     </button>
-
-                    <Link
-                        v-if="user?.role === 'owner'"
-                        href="/admin"
-                        class="hidden min-h-12 items-center rounded-xl border border-white/15 px-3 text-sm font-semibold text-white/80 transition hover:bg-white/10 sm:flex"
+                    <button
+                        v-if="canFullscreen"
+                        type="button"
+                        :aria-pressed="fullscreen"
+                        :title="
+                            fullscreen ? 'Keluar layar penuh' : 'Layar penuh'
+                        "
+                        class="tool"
+                        @click="toggleFullscreen"
                     >
-                        Admin
-                    </Link>
-
-                    <span class="hidden text-sm text-white/65 md:block">
-                        {{ user?.name }}
-                    </span>
-
+                        <StaffIcon
+                            :name="fullscreen ? 'shrink' : 'expand'"
+                        /><span class="hidden lg:inline">{{
+                            fullscreen ? 'Keluar layar penuh' : 'Layar penuh'
+                        }}</span>
+                    </button>
                     <button
                         type="button"
-                        class="min-h-12 rounded-xl px-3 text-sm font-semibold text-white/60 transition hover:bg-white/10 hover:text-white"
-                        @click="logout"
+                        popovertarget="kitchen-menu"
+                        class="tool"
+                        aria-label="Menu dapur"
                     >
-                        Keluar
+                        <StaffIcon name="menu" />
                     </button>
+                    <nav
+                        id="kitchen-menu"
+                        popover
+                        class="fixed top-15 right-3 bottom-auto left-auto z-30 m-0 w-60 border border-white/25 bg-forest p-2 text-sm text-white shadow-xl"
+                        aria-label="Menu dapur"
+                    >
+                        <p class="border-b border-white/15 p-3 text-white/75">
+                            {{ user?.name }}
+                        </p>
+                        <Link href="/kitchen/stock">Stok</Link>
+                        <Link href="/kitchen/purchases">Terima barang</Link>
+                        <Link v-if="user?.role === 'owner'" href="/admin"
+                            >Admin</Link
+                        >
+                        <button type="button" @click="logout">Keluar</button>
+                        <p
+                            class="border-t border-white/15 p-3 text-xs text-white/75"
+                        >
+                            Pembaruan otomatis tiap 5 detik
+                        </p>
+                    </nav>
                 </div>
             </div>
         </header>
-
-        <main class="mx-auto w-full max-w-[1600px] px-4 py-5 sm:px-6">
-            <div
-                class="mb-4 flex items-center gap-2 overflow-x-auto pb-1"
-                role="group"
-                aria-label="Tampilan pesanan"
-            >
-                <button
-                    v-for="view in [
-                        { history: false, label: 'Pesanan aktif' },
-                        { history: true, label: 'Riwayat' },
-                    ]"
-                    :key="view.label"
-                    type="button"
-                    :aria-pressed="showHistory === view.history"
-                    class="min-h-12 shrink-0 rounded-xl px-4 text-base font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-yellow 2xl:min-h-14 2xl:px-6 2xl:text-lg"
-                    :class="
-                        showHistory === view.history
-                            ? 'bg-brand-yellow text-ink'
-                            : 'bg-white/5 text-white/65 hover:bg-white/10 hover:text-white'
-                    "
-                    @click="selectView(view.history)"
-                >
-                    {{ view.label }}
-                </button>
-
-                <span
-                    class="ml-auto hidden shrink-0 text-xs text-white/55 sm:block"
-                >
-                    Diperbarui otomatis tiap 5 detik
-                </span>
-            </div>
-
-            <div
+        <main
+            class="flex shrink-0 flex-col gap-3 px-3 pb-4 md:min-h-0 md:flex-1 lg:px-5"
+        >
+            <p
                 v-if="error"
-                class="mb-4 rounded-xl border border-brand-orange/40 bg-brand-orange/10 px-4 py-3 text-sm font-semibold text-brand-orange"
                 role="alert"
-                aria-live="polite"
+                class="sticky top-0 z-20 bg-board py-2 font-semibold text-kitchen-danger-text"
             >
                 {{ error }}
-            </div>
-
-            <div
-                v-if="actionError"
-                class="mb-4 rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm font-semibold text-kitchen-danger-text"
+            </p>
+            <p
+                v-if="actionError || fullscreenError"
                 role="alert"
-                aria-live="polite"
+                class="sticky top-0 z-20 bg-board py-2 font-semibold text-kitchen-danger-text"
             >
-                {{ actionError }}
-            </div>
-
+                {{ actionError || fullscreenError }}
+            </p>
             <div
                 v-if="loading"
-                class="grid gap-4 md:grid-cols-2 2xl:grid-cols-3"
                 role="status"
-                aria-live="polite"
                 aria-label="Memuat pesanan"
+                class="grid gap-4 pt-4 md:grid-cols-3"
             >
                 <div
-                    v-for="index in 4"
-                    :key="index"
-                    class="h-64 rounded-2xl border border-white/10 bg-white/5 motion-safe:animate-pulse"
+                    v-for="i in 3"
+                    :key="i"
+                    class="h-60 rounded-lg bg-white/5 motion-safe:animate-pulse"
                 />
             </div>
-
-            <div
-                v-else-if="!branch"
-                class="rounded-2xl border border-white/10 bg-white/5 px-6 py-16 text-center"
-            >
+            <div v-else-if="!branch" class="py-16 text-center">
                 <p class="text-xl font-bold">Cabang belum tersedia.</p>
-                <p class="mt-2 text-sm text-white/60">
+                <p class="mt-2 text-white/75">
                     Pilih cabang aktif terlebih dahulu.
                 </p>
             </div>
-
             <div
-                v-else
-                class="grid items-start gap-4"
-                :class="showHistory ? '' : 'lg:grid-cols-3'"
+                v-else-if="!error || orders.length"
+                class="grid min-h-0 flex-1 gap-x-4 md:grid-rows-1 lg:gap-x-5"
+                :class="{ 'md:grid-cols-3': !showHistory }"
             >
                 <section
                     v-for="column in columns"
                     :key="column.label"
-                    class="min-w-0 space-y-3 rounded-2xl bg-white/5 p-3"
+                    class="flex min-h-0 min-w-0 flex-col"
                     :aria-label="column.label"
+                    :id="'queue-' + column.label"
                 >
                     <h2
-                        class="flex items-center justify-between px-1 text-lg font-bold"
+                        class="sticky top-0 z-10 flex min-h-15 shrink-0 items-center gap-3 border-b border-white/15 bg-board text-lg font-semibold md:static"
                     >
+                        <span
+                            class="size-2.5 rounded-full bg-current"
+                            :class="column.tone"
+                        />
                         {{ column.label }}
-                        <span class="text-sm text-white/65">{{
-                            column.orders.length
-                        }}</span>
+                        <span
+                            class="ml-auto text-xl font-semibold tabular-nums"
+                            :class="column.tone"
+                            >{{ column.orders.length }}</span
+                        >
                     </h2>
                     <p
-                        v-if="column.orders.length === 0"
-                        class="px-1 py-4 text-sm text-white/65"
+                        v-if="!column.orders.length"
+                        class="py-8 text-center text-sm text-white/65"
                     >
                         {{ column.empty }}
                     </p>
                     <div
-                        class="grid gap-3"
-                        :class="
-                            showHistory ? 'md:grid-cols-2 2xl:grid-cols-3' : ''
-                        "
+                        v-else
+                        class="queue grid min-h-0 content-start gap-3 py-3 md:overflow-y-auto md:overscroll-contain"
+                        tabindex="0"
+                        :aria-label="'Antrean ' + column.label"
+                        role="group"
+                        :class="{
+                            'md:grid-cols-2 xl:grid-cols-3': showHistory,
+                        }"
                     >
                         <article
                             v-for="order in column.orders"
                             :key="order.id"
-                            :id="`kitchen-order-${order.id}`"
+                            :id="'kitchen-order-' + order.id"
                             tabindex="-1"
-                            class="flex flex-col rounded-2xl border bg-kitchen-surface p-4 shadow-lg shadow-black/20"
+                            class="flex min-w-0 scroll-mt-16 flex-col rounded-lg border bg-ticket p-4 wrap-anywhere focus-visible:-outline-offset-2 md:scroll-mt-2 md:p-3 lg:p-4"
                             :class="
                                 newOrderIds.has(order.id)
-                                    ? 'border-brand-yellow ring-2 ring-brand-yellow/60 motion-safe:animate-pulse'
-                                    : 'border-white/10'
+                                    ? 'border-lime-accent ring-2 ring-lime-accent/50 ring-inset'
+                                    : lateIds.has(order.id)
+                                      ? 'border-kitchen-danger-text/70'
+                                      : 'border-white/15'
                             "
                         >
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="min-w-0">
-                                    <p
-                                        class="text-xs font-bold tracking-[0.16em] text-white/55 uppercase"
-                                    >
-                                        {{ channelLabel(order.channel) }}
-                                        <span v-if="order.table_number">
-                                            · Meja {{ order.table_number }}
-                                        </span>
-                                    </p>
-                                    <h2
-                                        class="mt-1 text-2xl font-black tracking-tight 2xl:text-3xl"
-                                    >
-                                        {{ order.order_number }}
-                                    </h2>
-                                    <p
-                                        v-if="order.customer_name"
-                                        class="mt-0.5 truncate text-sm text-white/60"
-                                    >
-                                        {{ order.customer_name }}
-                                    </p>
-                                </div>
-
-                                <div class="shrink-0 text-right">
+                            <div
+                                class="flex flex-wrap items-center justify-between gap-2"
+                            >
+                                <h3
+                                    class="text-3xl font-bold tracking-tight tabular-nums"
+                                >
+                                    #{{ order.order_number.split('-').at(-1) }}
+                                </h3>
+                                <div
+                                    v-if="!showHistory"
+                                    class="flex flex-wrap items-center gap-1.5 font-semibold tabular-nums"
+                                    :class="
+                                        lateIds.has(order.id)
+                                            ? 'text-kitchen-danger-text'
+                                            : 'text-white/85'
+                                    "
+                                >
+                                    <StaffIcon name="shift" />
+                                    {{
+                                        formatElapsed(
+                                            order.accepted_at ??
+                                                order.created_at,
+                                        )
+                                    }}
                                     <span
-                                        class="inline-flex rounded-full px-2.5 py-1 text-base font-black tracking-wide uppercase 2xl:px-3 2xl:py-1.5 2xl:text-lg"
-                                        :class="
-                                            statusTone[
-                                                order.status as KitchenStatus
-                                            ]
-                                        "
+                                        v-if="lateIds.has(order.id)"
+                                        class="text-sm"
+                                        >Terlambat</span
                                     >
-                                        {{
-                                            statusLabels[
-                                                order.status as KitchenStatus
-                                            ]
-                                        }}
-                                    </span>
-                                    <p
-                                        class="mt-2 text-base font-semibold text-white/65 2xl:text-lg"
-                                    >
-                                        {{
-                                            formatElapsed(
-                                                order.accepted_at ??
-                                                    order.created_at,
-                                            )
-                                        }}
-                                    </p>
-                                    <p
-                                        v-if="
-                                            order.status !== 'completed' &&
-                                            isLate(
-                                                order.accepted_at ??
-                                                    order.created_at,
-                                                now,
-                                                kitchenLateMinutes,
-                                            )
-                                        "
-                                        role="status"
-                                        class="mt-2 inline-flex rounded-full bg-danger px-2.5 py-1 text-xs font-black tracking-wide text-white uppercase"
-                                    >
-                                        Terlambat
-                                    </p>
                                 </div>
                             </div>
-
-                            <div class="my-4 h-px bg-white/10" />
-
-                            <ul class="space-y-3">
+                            <p class="mt-1 font-semibold">
+                                {{ channelLabel(order.channel)
+                                }}<span v-if="order.table_number">
+                                    · Meja {{ order.table_number }}</span
+                                ><span
+                                    v-if="order.customer_name"
+                                    class="font-normal text-white/80"
+                                >
+                                    · {{ order.customer_name }}</span
+                                >
+                            </p>
+                            <div
+                                class="mt-1 flex flex-wrap items-center justify-between gap-x-2 text-xs text-white/70"
+                            >
+                                <span>{{ order.order_number }}</span>
+                                <span v-if="showHistory">{{
+                                    formatDateTime(order.created_at)
+                                }}</span>
+                                <span
+                                    v-else-if="
+                                        order.status === 'accepted' ||
+                                        order.status === 'preparing'
+                                    "
+                                    class="text-sm font-semibold"
+                                    :class="
+                                        order.status === 'accepted'
+                                            ? 'text-kitchen-accepted'
+                                            : 'text-kitchen-preparing'
+                                    "
+                                    >{{
+                                        order.status === 'accepted'
+                                            ? 'Diterima'
+                                            : 'Disiapkan'
+                                    }}</span
+                                >
+                            </div>
+                            <ul
+                                class="mt-3 space-y-3 border-t border-white/15 pt-3"
+                            >
                                 <li
                                     v-for="item in order.items"
                                     :key="item.id"
-                                    class="text-lg leading-snug 2xl:text-2xl"
+                                    class="flex items-start gap-3 text-lg leading-snug 2xl:text-xl"
                                 >
-                                    <div class="flex gap-2">
-                                        <span
-                                            class="font-black text-brand-yellow"
+                                    <span
+                                        class="min-w-7 shrink-0 font-bold text-lime-accent"
+                                        >{{ item.quantity }}×</span
+                                    >
+                                    <div class="min-w-0">
+                                        <p class="font-semibold">
+                                            {{ item.product_name }}
+                                        </p>
+                                        <p
+                                            v-if="item.variant_name"
+                                            class="text-base text-white/80"
                                         >
-                                            {{ item.quantity }}×
-                                        </span>
-                                        <div class="min-w-0">
-                                            <p class="font-bold">
-                                                {{ item.product_name }}
-                                            </p>
-                                            <p
-                                                v-if="item.variant_name"
-                                                class="text-sm text-white/60 2xl:text-lg"
-                                            >
-                                                {{ item.variant_name }}
-                                            </p>
-                                            <p
-                                                v-for="(
-                                                    modifier, index
-                                                ) in item.modifiers"
-                                                :key="`${item.id}-${index}`"
-                                                class="text-sm text-white/60 2xl:text-lg"
-                                            >
-                                                + {{ modifier.modifier_name }}
-                                            </p>
-                                            <p
-                                                v-if="item.note"
-                                                class="mt-1 text-base font-medium text-brand-yellow/80 2xl:text-xl"
-                                            >
-                                                Catatan item: {{ item.note }}
-                                            </p>
-                                        </div>
+                                            {{ item.variant_name }}
+                                        </p>
+                                        <p
+                                            v-for="(
+                                                modifier, index
+                                            ) in item.modifiers"
+                                            :key="index"
+                                            class="text-base text-white/80"
+                                        >
+                                            + {{ modifier.modifier_name }}
+                                        </p>
+                                        <p v-if="item.note" class="note">
+                                            Catatan item: {{ item.note }}
+                                        </p>
                                     </div>
                                 </li>
                             </ul>
-
-                            <p
-                                v-if="order.note"
-                                class="mt-4 rounded-xl border border-brand-yellow/25 bg-brand-yellow/10 px-3 py-2 text-base font-semibold text-brand-yellow 2xl:text-xl"
-                            >
+                            <p v-if="order.note" class="note">
                                 Catatan: {{ order.note }}
                             </p>
-
                             <div class="mt-auto pt-4">
                                 <button
                                     v-if="nextActions[order.status]"
                                     type="button"
-                                    class="min-h-14 w-full rounded-xl bg-brand-yellow px-4 text-lg font-black text-ink transition hover:bg-brand-yellow/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-yellow disabled:cursor-not-allowed disabled:opacity-50 2xl:min-h-16 2xl:text-xl"
+                                    class="min-h-14 w-full rounded-md px-3 text-lg font-bold text-board transition hover:brightness-110 focus-visible:outline-white active:brightness-90 disabled:cursor-not-allowed disabled:opacity-60"
+                                    :class="nextActions[order.status].tone"
                                     :disabled="transitioningId !== null"
                                     @click="advance(order, $event)"
                                 >
                                     {{
                                         transitioningId === order.id
                                             ? 'Menyimpan...'
-                                            : nextActions[order.status]?.label
+                                            : nextActions[order.status].label
                                     }}
                                 </button>
                                 <p
                                     v-else
-                                    class="rounded-xl bg-white/5 px-4 py-3 text-center text-sm font-semibold text-white/60"
+                                    class="border-t border-white/15 pt-3 text-kitchen-success-text"
                                 >
                                     Pesanan selesai.
                                 </p>
@@ -738,5 +791,46 @@ onUnmounted(() => {
                 </section>
             </div>
         </main>
+        <nav
+            v-if="branch && !showHistory && !loading"
+            aria-label="Pintasan antrean"
+            class="sticky bottom-0 z-20 mt-auto flex shrink-0 border-t border-white/20 bg-forest md:hidden"
+        >
+            <button
+                v-for="column in columns"
+                :key="column.label"
+                type="button"
+                class="flex min-h-14 flex-1 items-center justify-center gap-2 text-sm font-semibold hover:bg-white/10"
+                @click="jumpToQueue(column.label)"
+            >
+                {{ column.label }}
+                <span :class="column.tone">{{ column.orders.length }}</span>
+            </button>
+        </nav>
     </div>
 </template>
+<style scoped>
+@reference "../../../css/app.css";
+@media (forced-colors: none) {
+    .kitchen,
+    .queue {
+        scrollbar-width: none;
+    }
+    .kitchen::-webkit-scrollbar,
+    .queue::-webkit-scrollbar {
+        display: none;
+    }
+}
+.kitchen :is(button:enabled, select) {
+    cursor: pointer;
+}
+.tool {
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-2 text-sm font-semibold hover:bg-white/10;
+}
+#kitchen-menu :is(a, button) {
+    @apply flex min-h-12 w-full items-center px-3 hover:bg-white/10;
+}
+.note {
+    @apply mt-2 border-l-2 border-kitchen-preparing bg-kitchen-preparing/10 px-3 py-2 text-base font-semibold text-kitchen-preparing;
+}
+</style>

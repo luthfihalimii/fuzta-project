@@ -1,18 +1,41 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, onUnmounted, ref } from 'vue';
+
+import StaffIcon, { type StaffIconName } from '@/components/StaffIcon.vue';
 import { useDialog } from '@/composables/useDialog';
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
+const preference = 'staff.sidebar.' + user.value?.id;
+const compact = ref(false);
+try {
+    compact.value = localStorage.getItem(preference) === 'compact';
+} catch {
+    // Penyimpanan browser bisa dinonaktifkan.
+}
+
+function toggleSidebar() {
+    compact.value = !compact.value;
+    try {
+        localStorage.setItem(preference, compact.value ? 'compact' : 'full');
+    } catch {
+        // Menu tetap bisa digunakan tanpa penyimpanan.
+    }
+}
+
 const sidebarOpen = ref(false);
 const drawer = ref<HTMLElement | null>(null);
 
-useDialog(sidebarOpen, drawer, () => {
+const desktop = window.matchMedia('(min-width: 64rem)');
+function closeDrawer() {
     sidebarOpen.value = false;
-});
+}
+desktop.addEventListener('change', closeDrawer);
+onUnmounted(() => desktop.removeEventListener('change', closeDrawer));
+useDialog(sidebarOpen, drawer, closeDrawer);
 
-type NavItem = { label: string; href: string };
+type NavItem = { icon: StaffIconName; label: string; href: string };
 type NavGroup = { title: string; items: NavItem[] };
 
 const navGroups = computed<NavGroup[]>(() => {
@@ -27,21 +50,41 @@ const navGroups = computed<NavGroup[]>(() => {
             {
                 title: 'Operasional',
                 items: [
-                    { label: 'Ringkasan', href: '/admin' },
-                    { label: 'Kasir', href: '/pos' },
-                    { label: 'Pesanan dapur', href: '/kitchen' },
-                    { label: 'Produk', href: '/admin/catalog/products' },
-                    { label: 'Persediaan', href: '/admin/stock/ingredients' },
-                    { label: 'Penjualan', href: '/admin/reports/sales' },
-                    { label: 'Shift', href: '/admin/shifts' },
+                    { icon: 'overview', label: 'Ringkasan', href: '/admin' },
+                    { icon: 'pos', label: 'Kasir', href: '/pos' },
+                    {
+                        icon: 'kitchen',
+                        label: 'Pesanan dapur',
+                        href: '/kitchen',
+                    },
+                    {
+                        icon: 'product',
+                        label: 'Produk',
+                        href: '/admin/catalog/products',
+                    },
+                    {
+                        icon: 'stock',
+                        label: 'Persediaan',
+                        href: '/admin/stock/ingredients',
+                    },
+                    {
+                        icon: 'sales',
+                        label: 'Penjualan',
+                        href: '/admin/reports/sales',
+                    },
+                    { icon: 'shift', label: 'Shift', href: '/admin/shifts' },
                 ],
             },
             {
                 title: 'Pengaturan',
                 items: [
-                    { label: 'Staf', href: '/admin/staff' },
-                    { label: 'Cabang', href: '/admin/branches' },
-                    { label: 'Audit', href: '/admin/audit' },
+                    { icon: 'staff', label: 'Staf', href: '/admin/staff' },
+                    {
+                        icon: 'branch',
+                        label: 'Cabang',
+                        href: '/admin/branches',
+                    },
+                    { icon: 'list', label: 'Audit', href: '/admin/audit' },
                 ],
             },
         ];
@@ -52,10 +95,11 @@ const navGroups = computed<NavGroup[]>(() => {
             {
                 title: 'Kasir',
                 items: [
-                    { label: 'Kasir', href: '/pos' },
-                    { label: 'Pesanan', href: '/pos/orders' },
-                    { label: 'Shift', href: '/pos#shift' },
+                    { icon: 'pos', label: 'Kasir', href: '/pos' },
+                    { icon: 'list', label: 'Pesanan', href: '/pos/orders' },
+                    { icon: 'shift', label: 'Shift', href: '/pos#shift' },
                     {
+                        icon: 'transfer',
                         label: 'Terima barang',
                         href: '/pos/purchases',
                     },
@@ -68,9 +112,10 @@ const navGroups = computed<NavGroup[]>(() => {
         {
             title: 'Dapur',
             items: [
-                { label: 'Pesanan aktif', href: '/kitchen' },
-                { label: 'Stok bahan', href: '/kitchen/stock' },
+                { icon: 'kitchen', label: 'Pesanan aktif', href: '/kitchen' },
+                { icon: 'stock', label: 'Stok bahan', href: '/kitchen/stock' },
                 {
+                    icon: 'transfer',
                     label: 'Terima barang',
                     href: '/kitchen/purchases',
                 },
@@ -109,56 +154,76 @@ function logout(): void {
 </script>
 
 <template>
-    <div class="min-h-screen bg-canvas text-ink lg:flex">
+    <div
+        class="min-h-screen text-ink lg:flex"
+        :class="
+            page.component.startsWith('admin/')
+                ? 'admin-workspace bg-white'
+                : 'bg-canvas'
+        "
+    >
         <a
             href="#main"
-            class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-xl focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+            class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-brand focus:p-3 focus:text-white"
+            >Lewati ke konten</a
         >
-            Lewati ke konten
-        </a>
-
         <div
             v-if="sidebarOpen"
             class="fixed inset-0 z-30 bg-black/40 lg:hidden"
-            @click="sidebarOpen = false"
+            @click="closeDrawer"
         />
-
         <aside
             id="sidebar"
             ref="drawer"
-            class="fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-line bg-white transition-transform lg:static lg:z-auto lg:w-64 lg:translate-x-0"
-            :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+            class="fixed inset-y-0 left-0 z-40 w-72 max-w-[90vw] shrink-0 flex-col bg-forest text-white duration-200 ease-out motion-safe:transition-[width] lg:sticky lg:z-20 lg:flex lg:h-dvh [&_button]:cursor-pointer"
+            :class="[
+                sidebarOpen ? 'flex' : 'hidden',
+                compact ? 'lg:w-20' : 'lg:w-60',
+            ]"
             :role="sidebarOpen ? 'dialog' : undefined"
             :aria-modal="sidebarOpen ? 'true' : undefined"
             aria-label="Navigasi utama"
         >
-            <div
-                class="flex min-h-16 items-center justify-between border-b border-line px-5"
-            >
+            <div class="flex min-h-20 items-center justify-between px-4">
                 <Link
                     href="/"
-                    class="inline-flex min-h-12 items-center text-lg font-bold text-brand"
-                    @click="sidebarOpen = false"
+                    class="ml-2 text-xl font-semibold tracking-tight whitespace-nowrap hover:underline"
+                    :class="{ 'lg:hidden': compact }"
+                    @click="closeDrawer"
+                    >Pizza <span class="text-lime-accent">Fruzta</span></Link
                 >
-                    Pizza Fruzta
-                </Link>
                 <button
                     type="button"
-                    class="inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl px-3 text-sm font-semibold text-muted hover:bg-canvas hover:text-ink lg:hidden"
+                    class="size-12 hover:bg-white/10 lg:hidden"
                     aria-label="Tutup menu"
-                    @click="sidebarOpen = false"
+                    @click="closeDrawer"
                 >
                     Tutup
                 </button>
+                <button
+                    type="button"
+                    class="hidden size-12 items-center justify-center hover:bg-white/10 lg:flex"
+                    aria-controls="staff-menu"
+                    :aria-expanded="!compact"
+                    :title="compact ? 'Buka sidebar' : 'Ringkas sidebar'"
+                    @click="toggleSidebar"
+                >
+                    <StaffIcon name="panel" />
+                </button>
             </div>
-
             <nav
-                class="flex-1 space-y-5 overflow-y-auto px-3 py-5"
+                id="staff-menu"
+                class="flex-1 space-y-7 overflow-y-auto p-4"
                 aria-label="Menu"
             >
-                <div v-for="group in navGroups" :key="group.title">
+                <div
+                    v-for="group in navGroups"
+                    :key="group.title"
+                    class="space-y-1"
+                >
                     <p
-                        class="px-3 pb-1 text-xs font-semibold tracking-wide text-muted uppercase"
+                        class="px-3 pb-2 text-xs font-medium text-white/70"
+                        :class="{ 'lg:sr-only': compact }"
                     >
                         {{ group.title }}
                     </p>
@@ -167,53 +232,65 @@ function logout(): void {
                         :key="item.href"
                         :href="item.href"
                         :aria-current="isActive(item.href) ? 'page' : undefined"
-                        class="flex min-h-12 items-center rounded-xl px-3 text-sm font-semibold transition"
+                        class="group flex min-h-12 items-center gap-3.5 px-[15px] text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-white"
                         :class="
                             isActive(item.href)
-                                ? 'bg-brand text-white'
-                                : 'text-muted hover:bg-canvas hover:text-ink'
+                                ? 'bg-lime-accent text-forest hover:bg-lime-accent/90'
+                                : 'hover:bg-white/10'
                         "
-                        @click="sidebarOpen = false"
+                        @click="closeDrawer"
                     >
-                        {{ item.label }}
+                        <StaffIcon :name="item.icon" />
+                        <span :class="{ 'lg:sr-only': compact }">{{
+                            item.label
+                        }}</span>
+                        <span
+                            v-if="compact"
+                            aria-hidden="true"
+                            class="pointer-events-none fixed left-[5.25rem] z-50 hidden bg-forest px-3 py-2 text-white lg:group-hover:block lg:group-focus-visible:block"
+                            >{{ item.label }}</span
+                        >
                     </Link>
                 </div>
             </nav>
-
             <div
-                class="flex items-center justify-between gap-2 border-t border-line px-4 py-3"
+                class="mx-4 flex items-center justify-between border-t border-white/20 py-4"
             >
-                <span class="truncate text-sm text-muted">
-                    {{ user?.name }}
-                </span>
+                <span
+                    class="truncate pl-3 text-sm"
+                    :class="{ 'lg:hidden': compact }"
+                    >{{ user?.name }}</span
+                >
                 <button
                     type="button"
-                    class="min-h-12 shrink-0 rounded-xl px-3 text-sm font-semibold text-muted transition hover:bg-canvas hover:text-ink"
+                    title="Keluar"
+                    class="flex min-h-12 items-center gap-2 px-[15px] text-sm hover:bg-white/10"
                     @click="logout"
                 >
-                    Keluar
+                    <StaffIcon name="logout" /><span
+                        :class="{ 'lg:sr-only': compact }"
+                        >Keluar</span
+                    >
                 </button>
             </div>
         </aside>
-
         <div class="flex min-w-0 flex-1 flex-col">
             <header
-                class="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-white px-4 py-2 lg:hidden"
+                class="sticky top-0 z-20 flex items-center justify-between bg-forest px-4 py-2 text-white lg:hidden"
             >
                 <button
                     type="button"
-                    class="inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl border border-line px-4 text-sm font-semibold text-ink"
+                    class="inline-flex min-h-12 cursor-pointer items-center gap-2 px-2 text-sm hover:bg-white/10"
                     aria-controls="sidebar"
                     :aria-expanded="sidebarOpen"
                     @click="sidebarOpen = true"
                 >
-                    Menu
+                    <StaffIcon name="panel" /> Menu
                 </button>
-                <span class="text-sm font-semibold text-ink">
-                    Pizza Fruzta
-                </span>
+                <span class="font-semibold"
+                    >Pizza <span class="text-lime-accent">Fruzta</span></span
+                >
             </header>
-
             <main id="main" class="mx-auto w-full max-w-6xl px-4 py-6">
                 <slot />
             </main>

@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import Badge from '@/components/Badge.vue';
+import { computed, ref } from 'vue';
+import SalesOverview, {
+    type SalesOverviewProps,
+} from '@/components/admin/SalesOverview.vue';
+import StaffIcon from '@/components/StaffIcon.vue';
 import StaffLayout from '@/layouts/StaffLayout.vue';
 
 type LowStockRow = {
@@ -14,205 +18,298 @@ type LowStockRow = {
     branch_name: string;
 };
 
-defineProps<{
-    low_stock: LowStockRow[];
-    transfers_awaiting_receipt: number;
-    shift_attention: {
-        overdue: number;
-        unreconciled: number;
-        unpaid: number;
-    };
-}>();
+const props = defineProps<
+    SalesOverviewProps & {
+        low_stock: LowStockRow[];
+        transfers_awaiting_receipt: number;
+        shift_attention: {
+            overdue: number;
+            unreconciled: number;
+            unpaid: number;
+        };
+    }
+>();
+
+const query = ref('');
+const filters = ['Semua', 'Habis', 'Menipis'] as const;
+const filter = ref<(typeof filters)[number]>('Semua');
+const rows = computed(() => {
+    const term = query.value.trim().toLowerCase();
+    return props.low_stock.filter((row) => {
+        const status = row.quantity === 0 ? 'Habis' : 'Menipis';
+        return (
+            (filter.value === 'Semua' || filter.value === status) &&
+            [row.ingredient_name, row.branch_name, row.branch_code].some(
+                (value) => value.toLowerCase().includes(term),
+            )
+        );
+    });
+});
+const metrics = computed(() => [
+    {
+        label: 'Transfer menunggu penerimaan',
+        value: props.transfers_awaiting_receipt,
+        href: '/admin/stock/transfers?status=dispatched#daftar-transfer',
+    },
+    {
+        label: 'Shift lewat jadwal',
+        value: props.shift_attention.overdue,
+        href: '/admin/shifts?status=open',
+    },
+    {
+        label: 'Shift perlu rekonsiliasi',
+        value: props.shift_attention.unreconciled,
+        href: '/admin/shifts?status=unreconciled',
+    },
+    {
+        label: 'Shift dengan tagihan tertunda',
+        value: props.shift_attention.unpaid,
+        href: '/admin/shifts?status=open',
+    },
+]);
 </script>
 
 <template>
     <Head title="Dashboard" />
-
     <StaffLayout>
-        <div class="space-y-6">
-            <div>
-                <h1 class="text-2xl font-bold text-ink">Dashboard Pemilik</h1>
-                <p class="mt-1 text-sm text-muted">
-                    Kelola staf, cabang, dan operasional Pizza Fruzta.
-                </p>
-            </div>
-
-            <section class="rounded-2xl border border-line bg-white">
+        <div class="text-forest sm:px-3 xl:px-5">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <h1 class="text-3xl font-medium tracking-tight sm:text-4xl">
+                    Dashboard Pemilik
+                </h1>
                 <div
-                    class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-4"
+                    class="flex w-full gap-2 text-sm font-medium sm:w-auto sm:gap-3"
                 >
-                    <div>
-                        <h2 class="font-semibold text-ink">
-                            Stok perlu perhatian
-                        </h2>
-                        <p class="mt-1 text-sm text-muted">
-                            Bahan pada atau di bawah ambang minimum.
-                        </p>
-                    </div>
-                    <Badge :tone="low_stock.length > 0 ? 'warning' : 'success'">
-                        {{ low_stock.length }} bahan
-                    </Badge>
-                </div>
-
-                <div
-                    v-if="transfers_awaiting_receipt > 0"
-                    class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3 text-sm"
-                >
-                    <p>
-                        {{ transfers_awaiting_receipt }} transfer menunggu
-                        penerimaan
-                    </p>
                     <Link
-                        href="/admin/stock/transfers?status=dispatched#daftar-transfer"
-                        class="font-semibold text-brand underline"
-                        >Periksa transfer</Link
+                        class="flex min-h-11 flex-1 items-center justify-center gap-2 border border-line px-2 hover:bg-canvas sm:flex-none sm:px-4"
+                        href="/admin/reports/stock"
+                        ><StaffIcon
+                            class="hidden sm:block"
+                            name="stock"
+                        />Laporan stok</Link
+                    >
+                    <Link
+                        class="flex min-h-11 flex-1 items-center justify-center gap-2 bg-forest px-2 text-white hover:bg-brand sm:flex-none sm:px-4"
+                        :href="
+                            branch
+                                ? '/admin/reports/sales?branch=' + branch
+                                : '/admin/reports/sales'
+                        "
+                        ><StaffIcon
+                            class="hidden sm:block"
+                            name="sales"
+                        />Laporan penjualan</Link
                     >
                 </div>
-
-                <div
-                    v-if="low_stock.length === 0"
-                    class="px-5 py-8 text-center text-sm text-muted"
+            </div>
+            <SalesOverview
+                :branches="branches"
+                :branch="branch"
+                :trend="trend"
+                :top_product="top_product"
+            >
+                <section class="border border-line p-4 sm:p-5">
+                    <h2 class="text-lg font-medium">Operasional</h2>
+                    <p class="mt-1 mb-3 text-sm text-muted">Semua cabang</p>
+                    <Link
+                        v-for="metric in metrics"
+                        :key="metric.label"
+                        :href="metric.href"
+                        class="flex min-h-14 items-center gap-3 border-t border-line py-2 text-sm hover:bg-canvas"
+                    >
+                        <span
+                            class="min-w-8 text-center text-xl font-medium tabular-nums"
+                            :class="{ 'bg-lime-accent': metric.value }"
+                            >{{ metric.value }}</span
+                        >
+                        <span class="flex-1">{{ metric.label }}</span>
+                        <StaffIcon name="arrow" />
+                    </Link>
+                </section>
+            </SalesOverview>
+            <section class="mt-9" aria-labelledby="stock-title">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <h2
+                        id="stock-title"
+                        class="text-2xl font-medium tracking-tight"
+                    >
+                        Stok perlu perhatian
+                        <span
+                            class="ml-2 text-sm font-normal tracking-normal text-muted"
+                            >Semua cabang</span
+                        >
+                    </h2>
+                    <label
+                        v-if="low_stock.length"
+                        class="flex min-h-11 w-full items-center gap-2 border border-line px-3 focus-within:border-forest sm:w-72"
+                    >
+                        <span class="sr-only">Cari bahan atau cabang</span>
+                        <input
+                            v-model="query"
+                            type="search"
+                            placeholder="Cari bahan atau cabang"
+                            class="min-w-0 flex-1 text-base placeholder:text-muted sm:text-sm"
+                        />
+                        <StaffIcon name="search" class="text-muted" />
+                    </label>
+                </div>
+                <p
+                    v-if="!low_stock.length"
+                    class="mt-5 border-t border-line py-8 text-muted"
                 >
                     Semua stok di atas ambang minimum.
-                </div>
-
-                <div v-else class="divide-y divide-line">
+                </p>
+                <template v-else>
                     <div
-                        v-for="row in low_stock"
-                        :key="`${row.branch_id}-${row.ingredient_id}`"
-                        class="flex flex-wrap items-center justify-between gap-3 px-5 py-4"
+                        class="mt-3 flex items-center gap-4 border-b border-line sm:gap-7"
                     >
-                        <div>
-                            <p class="font-semibold text-ink">
-                                {{ row.ingredient_name }}
-                            </p>
-                            <p class="mt-0.5 text-sm text-muted">
-                                {{ row.branch_code }} — {{ row.branch_name }}
-                            </p>
-                        </div>
-                        <div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <p class="font-bold text-warning tabular-nums">
-                                    {{ row.quantity }} {{ row.unit }}
-                                </p>
-                                <Badge v-if="row.quantity === 0" tone="danger"
-                                    >Habis</Badge
-                                >
-                                <Badge v-else tone="warning">Menipis</Badge>
-                            </div>
-                            <p class="text-xs text-muted">
-                                Minimum {{ row.low_stock_threshold }}
-                                {{ row.unit }}
-                            </p>
-                        </div>
-                        <div
-                            class="flex flex-wrap items-center gap-3 text-sm font-semibold text-brand"
+                        <button
+                            v-for="name in filters"
+                            :key="name"
+                            type="button"
+                            :aria-pressed="filter === name"
+                            class="min-h-12 cursor-pointer border-b-2 border-transparent text-sm text-muted hover:text-forest aria-pressed:border-forest aria-pressed:font-semibold aria-pressed:text-forest"
+                            @click="filter = name"
                         >
-                            <Link
-                                class="underline underline-offset-2"
-                                :href="`/admin/purchases/create?branch=${row.branch_id}&ingredient=${row.ingredient_id}`"
-                                >Catat penerimaan</Link
-                            >
-                            <Link
-                                class="underline underline-offset-2"
-                                :href="`/admin/stock/transfers?destination=${row.branch_id}&ingredient=${row.ingredient_id}`"
-                                >Siapkan transfer masuk</Link
-                            >
-                            <Link
-                                class="underline underline-offset-2"
-                                :href="`/admin/stock/ingredients?branch=${row.branch_id}&ingredient=${row.ingredient_id}`"
-                                >Lihat stok</Link
-                            >
-                        </div>
+                            {{ name }}
+                        </button>
+                        <span
+                            class="ml-auto text-xs text-muted"
+                            aria-live="polite"
+                            >{{ rows.length }} dari {{ low_stock.length }}</span
+                        >
                     </div>
-                </div>
+                    <p
+                        v-if="!rows.length"
+                        role="status"
+                        class="py-8 text-muted"
+                    >
+                        Tidak ada stok yang cocok dengan pencarian dan filter
+                        ini.
+                    </p>
+                    <table
+                        v-else
+                        class="block w-full text-left text-sm min-[1200px]:table"
+                    >
+                        <thead
+                            class="hidden text-muted min-[1200px]:table-header-group"
+                        >
+                            <tr class="border-b border-line">
+                                <th>Bahan</th>
+                                <th>Cabang</th>
+                                <th>Stok</th>
+                                <th>Minimum</th>
+                                <th>Status</th>
+                                <th class="text-right">Tindakan</th>
+                            </tr>
+                        </thead>
+                        <tbody class="block min-[1200px]:table-row-group">
+                            <tr
+                                v-for="row in rows"
+                                :key="row.branch_id + '-' + row.ingredient_id"
+                                class="grid grid-cols-[1fr_auto] items-center gap-2 border-b border-line py-4 hover:bg-canvas/60 min-[1200px]:table-row"
+                            >
+                                <td class="col-span-2">
+                                    <Link
+                                        :href="`/admin/stock/ingredients?branch=${row.branch_id}&ingredient=${row.ingredient_id}`"
+                                        class="flex min-h-11 items-center gap-3 font-semibold hover:underline"
+                                        :aria-label="
+                                            'Lihat stok ' +
+                                            row.ingredient_name +
+                                            ' ' +
+                                            row.branch_code
+                                        "
+                                    >
+                                        <span
+                                            class="grid size-9 shrink-0 place-items-center rounded-full"
+                                            :class="
+                                                row.quantity === 0
+                                                    ? 'bg-forest text-white'
+                                                    : 'bg-lime-accent'
+                                            "
+                                            ><StaffIcon name="stock"
+                                        /></span>
+                                        {{ row.ingredient_name }}
+                                    </Link>
+                                </td>
+                                <td class="text-muted">
+                                    {{ row.branch_name
+                                    }}<span
+                                        class="ml-2 text-xs min-[1200px]:ml-0 min-[1200px]:block"
+                                        >{{ row.branch_code }}</span
+                                    >
+                                </td>
+                                <td
+                                    class="col-start-1 font-semibold tabular-nums"
+                                >
+                                    <span class="min-[1200px]:hidden"
+                                        >Stok </span
+                                    >{{ row.quantity }} {{ row.unit }}
+                                </td>
+                                <td class="text-muted tabular-nums">
+                                    <span class="min-[1200px]:hidden"
+                                        >Minimum </span
+                                    >{{ row.low_stock_threshold }}
+                                    {{ row.unit }}
+                                </td>
+                                <td
+                                    class="col-start-2 row-start-2 text-right min-[1200px]:text-left"
+                                >
+                                    <span
+                                        class="inline-block min-w-20 py-1 text-center text-xs font-medium"
+                                        :class="
+                                            row.quantity === 0
+                                                ? 'bg-red-50 text-danger'
+                                                : 'bg-amber-50 text-warning'
+                                        "
+                                        >{{
+                                            row.quantity === 0
+                                                ? 'Habis'
+                                                : 'Menipis'
+                                        }}</span
+                                    >
+                                </td>
+                                <td class="col-span-2">
+                                    <div
+                                        class="flex flex-wrap items-center gap-x-5 font-medium text-brand min-[1200px]:justify-end"
+                                    >
+                                        <Link
+                                            class="py-3 hover:underline"
+                                            :href="`/admin/purchases/create?branch=${row.branch_id}&ingredient=${row.ingredient_id}`"
+                                            >Catat penerimaan</Link
+                                        >
+                                        <Link
+                                            class="py-3 hover:underline"
+                                            :href="`/admin/stock/transfers?destination=${row.branch_id}&ingredient=${row.ingredient_id}`"
+                                            >Transfer masuk</Link
+                                        >
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </template>
             </section>
-
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <Link
-                    href="/admin/catalog/products"
-                    class="rounded-2xl border border-line bg-white p-5 transition hover:border-brand/40 hover:shadow-sm"
-                >
-                    <h2 class="font-semibold text-ink">Katalog</h2>
-                    <p class="mt-1 text-sm text-muted">
-                        Kelola kategori, produk, varian, dan modifier.
-                    </p>
-                </Link>
-
-                <Link
-                    href="/admin/stock/ingredients"
-                    class="rounded-2xl border border-line bg-white p-5 transition hover:border-brand/40 hover:shadow-sm"
-                >
-                    <h2 class="font-semibold text-ink">Stok</h2>
-                    <p class="mt-1 text-sm text-muted">
-                        Bahan, ledger, opname, dan stok menipis.
-                    </p>
-                </Link>
-
-                <Link
-                    href="/admin/reports/sales"
-                    class="rounded-2xl border border-line bg-white p-5 transition hover:border-brand/40 hover:shadow-sm"
-                >
-                    <h2 class="font-semibold text-ink">Laporan penjualan</h2>
-                    <p class="mt-1 text-sm text-muted">
-                        Omzet, metode bayar, dan jumlah produk terjual.
-                    </p>
-                </Link>
-
-                <Link
-                    href="/admin/reports/stock"
-                    class="rounded-2xl border border-line bg-white p-5 transition hover:border-brand/40 hover:shadow-sm"
-                >
-                    <h2 class="font-semibold text-ink">Laporan stok</h2>
-                    <p class="mt-1 text-sm text-muted">
-                        Saldo bahan, stok menipis, dan pergerakan.
-                    </p>
-                </Link>
-
-                <Link
-                    href="/admin/shifts?status=unreconciled"
-                    class="rounded-2xl border border-line bg-white p-5 transition hover:border-brand/40 hover:shadow-sm"
-                >
-                    <h2 class="font-semibold text-ink">
-                        Shift perlu perhatian
-                    </h2>
-                    <p class="mt-1 text-sm text-muted">
-                        {{ shift_attention.unreconciled }} perlu rekonsiliasi ·
-                        {{ shift_attention.overdue }} lewat jadwal ·
-                        {{ shift_attention.unpaid }} pesanan tertunda.
-                    </p>
-                </Link>
-
-                <Link
-                    href="/admin/audit"
-                    class="rounded-2xl border border-line bg-white p-5 transition hover:border-brand/40 hover:shadow-sm"
-                >
-                    <h2 class="font-semibold text-ink">Audit</h2>
-                    <p class="mt-1 text-sm text-muted">
-                        Riwayat tindakan penting dan perubahannya.
-                    </p>
-                </Link>
-
-                <Link
-                    href="/admin/staff"
-                    class="rounded-2xl border border-line bg-white p-5 transition hover:border-brand/40 hover:shadow-sm"
-                >
-                    <h2 class="font-semibold text-ink">Staf</h2>
-                    <p class="mt-1 text-sm text-muted">
-                        Tambah, ubah peran, dan nonaktifkan akun staf.
-                    </p>
-                </Link>
-
-                <Link
-                    href="/admin/branches"
-                    class="rounded-2xl border border-line bg-white p-5 transition hover:border-brand/40 hover:shadow-sm"
-                >
-                    <h2 class="font-semibold text-ink">Cabang</h2>
-                    <p class="mt-1 text-sm text-muted">
-                        Lihat dan kelola cabang yang beroperasi.
-                    </p>
-                </Link>
-            </div>
         </div>
     </StaffLayout>
 </template>
+<style scoped>
+th {
+    padding-block: 1rem;
+    font-weight: 400;
+}
+@media (min-width: 1200px) {
+    :is(th, td):first-child {
+        padding-left: 0.75rem;
+    }
+    :is(th, td):last-child {
+        padding-right: 0.75rem;
+    }
+    td {
+        padding-block: 0.75rem;
+    }
+    :is(td, th):not(:last-child) {
+        padding-right: 0.75rem;
+    }
+}
+</style>
