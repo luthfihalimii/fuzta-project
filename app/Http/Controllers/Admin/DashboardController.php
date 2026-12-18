@@ -2,17 +2,26 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Modules\Branches\Support\BranchPresenter;
 use App\Modules\Inventory\Enums\TransferStatus;
 use App\Modules\Inventory\Models\StockTransfer;
+use App\Modules\Reporting\Queries\DailySalesQuery;
+use App\Modules\Reporting\Queries\ProductSalesQuery;
 use App\Modules\Shifts\Models\CashierShift;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class DashboardController
 {
-    public function index(): Response
+    public function index(Request $request, DailySalesQuery $sales, ProductSalesQuery $products): Response
     {
+        $filters = $request->validate(['branch' => ['nullable', 'integer', 'exists:branches,id,is_active,1']]);
+        $branchId = isset($filters['branch']) ? (int) $filters['branch'] : null;
+        $today = CarbonImmutable::now('Asia/Jakarta');
+
         $lowStock = DB::table('branches')
             ->crossJoin('ingredients')
             ->leftJoin('stock_balances', function ($join): void {
@@ -70,6 +79,10 @@ class DashboardController
         ];
 
         return Inertia::render('admin/Dashboard', [
+            'branches' => BranchPresenter::options(),
+            'branch' => $branchId,
+            'trend' => $sales->trend($today, $branchId),
+            'top_product' => $products->topToday($today, $branchId),
             'low_stock' => $lowStock,
             'transfers_awaiting_receipt' => StockTransfer::query()
                 ->where('status', TransferStatus::Dispatched)
