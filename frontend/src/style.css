@@ -14,13 +14,9 @@
   h1, h2, h3 { text-wrap: balance; }
 }
 
-/* tepi sobek seperti kertas untuk section berwarna */
-.torn-bottom {
-  clip-path: polygon(0 0, 100% 0, 100% 90%, 96% 94%, 91% 91%, 85% 95%, 79% 92%, 72% 96%, 65% 92%, 58% 95%, 50% 91%, 43% 96%, 35% 92%, 28% 95%, 20% 91%, 12% 96%, 6% 92%, 0 95%);
-}
-.torn-both {
-  clip-path: polygon(0 5%, 6% 2%, 14% 6%, 22% 1%, 31% 5%, 40% 2%, 50% 6%, 60% 1%, 70% 5%, 80% 2%, 90% 6%, 100% 2%, 100% 96%, 92% 99%, 82% 95%, 72% 99%, 60% 95%, 50% 99%, 38% 95%, 28% 99%, 16% 95%, 6% 99%, 0 95%);
-}
+/* tepi sobek seperti kertas untuk section berwarna (tinggi kerutan tetap dalam px) */
+.torn-both { clip-path: polygon(0.0% 5px, 2.2% 2px, 4.3% 10px, 6.5% 1px, 8.7% 9px, 10.9% 6px, 13.0% 1px, 15.2% 8px, 17.4% 1px, 19.6% 7px, 21.7% 1px, 23.9% 1px, 26.1% 7px, 28.3% 13px, 30.4% 2px, 32.6% 4px, 34.8% 10px, 37.0% 15px, 39.1% 9px, 41.3% 6px, 43.5% 16px, 45.7% 1px, 47.8% 14px, 50.0% 5px, 52.2% 2px, 54.3% 2px, 56.5% 5px, 58.7% 13px, 60.9% 3px, 63.0% 9px, 65.2% 10px, 67.4% 6px, 69.6% 9px, 71.7% 1px, 73.9% 1px, 76.1% 3px, 78.3% 11px, 80.4% 7px, 82.6% 5px, 84.8% 9px, 87.0% 7px, 89.1% 5px, 91.3% 13px, 93.5% 11px, 95.7% 4px, 97.8% 9px, 100.0% 8px, 100.0% calc(100% - 16px), 97.8% calc(100% - 15px), 95.7% calc(100% - 16px), 93.5% calc(100% - 10px), 91.3% calc(100% - 8px), 89.1% calc(100% - 1px), 87.0% calc(100% - 16px), 84.8% calc(100% - 7px), 82.6% calc(100% - 4px), 80.4% calc(100% - 2px), 78.3% calc(100% - 14px), 76.1% calc(100% - 1px), 73.9% calc(100% - 2px), 71.7% calc(100% - 3px), 69.6% calc(100% - 8px), 67.4% calc(100% - 0px), 65.2% calc(100% - 12px), 63.0% calc(100% - 7px), 60.9% calc(100% - 5px), 58.7% calc(100% - 15px), 56.5% calc(100% - 18px), 54.3% calc(100% - 12px), 52.2% calc(100% - 13px), 50.0% calc(100% - 1px), 47.8% calc(100% - 12px), 45.7% calc(100% - 9px), 43.5% calc(100% - 17px), 41.3% calc(100% - 15px), 39.1% calc(100% - 8px), 37.0% calc(100% - 10px), 34.8% calc(100% - 11px), 32.6% calc(100% - 13px), 30.4% calc(100% - 6px), 28.3% calc(100% - 16px), 26.1% calc(100% - 10px), 23.9% calc(100% - 14px), 21.7% calc(100% - 12px), 19.6% calc(100% - 1px), 17.4% calc(100% - 9px), 15.2% calc(100% - 3px), 13.0% calc(100% - 14px), 10.9% calc(100% - 8px), 8.7% calc(100% - 2px), 6.5% calc(100% - 18px), 4.3% calc(100% - 5px), 2.2% calc(100% - 13px), 0.0% calc(100% - 16px)); }
+.torn-bottom { clip-path: polygon(0 0, 100% 0, 100.0% calc(100% - 16px), 97.8% calc(100% - 15px), 95.7% calc(100% - 16px), 93.5% calc(100% - 10px), 91.3% calc(100% - 8px), 89.1% calc(100% - 1px), 87.0% calc(100% - 16px), 84.8% calc(100% - 7px), 82.6% calc(100% - 4px), 80.4% calc(100% - 2px), 78.3% calc(100% - 14px), 76.1% calc(100% - 1px), 73.9% calc(100% - 2px), 71.7% calc(100% - 3px), 69.6% calc(100% - 8px), 67.4% calc(100% - 0px), 65.2% calc(100% - 12px), 63.0% calc(100% - 7px), 60.9% calc(100% - 5px), 58.7% calc(100% - 15px), 56.5% calc(100% - 18px), 54.3% calc(100% - 12px), 52.2% calc(100% - 13px), 50.0% calc(100% - 1px), 47.8% calc(100% - 12px), 45.7% calc(100% - 9px), 43.5% calc(100% - 17px), 41.3% calc(100% - 15px), 39.1% calc(100% - 8px), 37.0% calc(100% - 10px), 34.8% calc(100% - 11px), 32.6% calc(100% - 13px), 30.4% calc(100% - 6px), 28.3% calc(100% - 16px), 26.1% calc(100% - 10px), 23.9% calc(100% - 14px), 21.7% calc(100% - 12px), 19.6% calc(100% - 1px), 17.4% calc(100% - 9px), 15.2% calc(100% - 3px), 13.0% calc(100% - 14px), 10.9% calc(100% - 8px), 8.7% calc(100% - 2px), 6.5% calc(100% - 18px), 4.3% calc(100% - 5px), 2.2% calc(100% - 13px), 0.0% calc(100% - 16px)); }
 
 @layer components {
   .container-page {
@@ -42,15 +38,23 @@
   }
 
   .page-title {
-    @apply font-display text-3xl font-extrabold leading-[1.05] tracking-[-0.03em] text-emerald-950 sm:text-4xl;
+    @apply font-display text-3xl font-extrabold leading-[1.08] tracking-[-0.02em] text-emerald-950 sm:text-4xl;
+    font-stretch: 115%;
   }
 
   .section-title {
-    @apply font-display text-4xl font-extrabold leading-[1.02] tracking-[-0.035em] text-emerald-950 sm:text-5xl;
+    @apply font-display text-3xl font-extrabold leading-[1.1] tracking-[-0.025em] text-emerald-950 sm:text-[2.6rem];
+    font-stretch: 118%;
   }
 
   .display-hero {
-    @apply font-display text-[2.75rem] font-extrabold leading-[0.95] tracking-[-0.045em] sm:text-6xl lg:text-7xl;
+    @apply font-display text-[2.4rem] font-black leading-[1.02] tracking-[-0.03em] sm:text-5xl lg:text-[3.6rem];
+    font-stretch: 118%;
+  }
+
+  /* Judul section di tengah, seperti "Top Picks & Offers" pada referensi. */
+  .section-head {
+    @apply mx-auto mb-10 max-w-2xl text-center;
   }
 
   .lede {
@@ -59,15 +63,15 @@
 
   /* ---------- tombol ---------- */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-emerald-700 px-6 py-3 text-sm font-bold text-white shadow-soft transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-800 hover:shadow-lift active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white shadow-soft transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-800 hover:shadow-lift active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0;
   }
 
   .btn-amber {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-amber-400 px-6 py-3 text-sm font-bold text-emerald-950 shadow-soft transition duration-200 hover:-translate-y-0.5 hover:brightness-105 hover:shadow-lift active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-amber-400 px-6 py-3 text-sm font-bold text-emerald-950 shadow-soft transition duration-200 hover:-translate-y-0.5 hover:brightness-105 hover:shadow-lift active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-neutral-600 transition duration-200 hover:bg-emerald-50 hover:text-emerald-800 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-neutral-600 transition duration-200 hover:bg-emerald-50 hover:text-emerald-800 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   /* ---------- form ---------- */
@@ -90,6 +94,16 @@
 
   .chip-active {
     @apply bg-emerald-800 text-white shadow-soft;
+  }
+
+  /* ---------- tombol bergaris (mis. "Order Now") ---------- */
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-800/40 bg-white px-4 py-2 text-xs font-bold text-emerald-900 transition duration-200 hover:bg-emerald-800 hover:text-white;
+  }
+
+  /* ---------- banner halaman dalam (judul putih di atas hijau). Pasangkan dengan kelas torn-bottom. ---------- */
+  .page-banner {
+    @apply relative overflow-hidden bg-basil-glow pb-16 pt-10 text-white sm:pb-20 sm:pt-14;
   }
 
   /* ---------- skeleton ---------- */

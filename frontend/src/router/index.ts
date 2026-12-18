@@ -14,6 +14,7 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/', name: 'home', component: () => import('@/views/HomeView.vue') },
+    { path: '/tentang', name: 'about', component: () => import('@/views/AboutView.vue') },
     { path: '/menu', name: 'menu', component: () => import('@/views/MenuView.vue') },
     // Halaman Keranjang dihapus: keranjang diedit langsung di Checkout. Tautan lama tetap bekerja.
     { path: '/cart', name: 'cart', redirect: { name: 'checkout' } },

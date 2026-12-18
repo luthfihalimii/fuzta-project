@@ -324,6 +324,7 @@ test('customer recovers the original cart and resumes invoice creation', async (
     await expect(
         page.getByRole('button', { name: 'Pulihkan pesanan' }),
     ).toBeEnabled();
+    await page.reload();
     await page.getByRole('button', { name: 'Tambah Pizza Margherita' }).click();
     await page.getByRole('button', { name: 'Pulihkan pesanan' }).click();
 
@@ -349,6 +350,22 @@ test('customer recovers the original cart and resumes invoice creation', async (
         const last = JSON.parse(
             sessionStorage.getItem('pf_last_order') ?? '{}',
         );
+        last.paymentUrl = 'http://example.test/pay';
+        sessionStorage.setItem('pf_last_order', JSON.stringify(last));
+    });
+    await page.reload();
+    await expect(
+        page.getByText('Tautan pembayaran belum tersedia.'),
+    ).toBeVisible();
+    await expect(
+        page.getByRole('link', { name: /Bayar sekarang/ }),
+    ).toHaveCount(0);
+
+    await page.evaluate(() => {
+        const last = JSON.parse(
+            sessionStorage.getItem('pf_last_order') ?? '{}',
+        );
+        last.paymentUrl = 'https://example.test/pay';
         last.paymentExpiresAt = '2000-01-01T00:00:00Z';
         sessionStorage.setItem('pf_last_order', JSON.stringify(last));
     });
@@ -578,4 +595,37 @@ test('checkout refreshes a branch that reopens without losing the cart', async (
     await expect(
         page.getByText('Pizza Margherita', { exact: true }),
     ).toBeVisible();
+});
+
+test('home shows the selected branch in both the spotlight and menu', async ({
+    page,
+}) => {
+    await page.route('**/api/v1/branches', (route) =>
+        route.fulfill({
+            json: {
+                branches: [1, 2].map((id) => ({
+                    id,
+                    name: `Cabang ${id}`,
+                    opens_at: '09:00',
+                    closes_at: '21:00',
+                    is_open: true,
+                })),
+            },
+        }),
+    );
+    await page.route('**/api/v1/products?*', (route) => {
+        const id = new URL(route.request().url()).searchParams.get('branch_id');
+        return route.fulfill({
+            json: {
+                products: [{ id: 1, name: `Pizza ${id}`, base_price: 50000 }],
+            },
+        });
+    });
+
+    await page.goto('/');
+    await expect(page.getByText('Pizza 1', { exact: true })).toHaveCount(2);
+    await page.getByRole('button', { name: /Cabang 1/ }).click();
+    await page.getByRole('option', { name: /Cabang 2/ }).click();
+    await expect(page.getByText('Pizza 2', { exact: true })).toHaveCount(2);
+    await expect(page.getByText('Pizza 1', { exact: true })).toHaveCount(0);
 });

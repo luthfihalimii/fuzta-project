@@ -8,6 +8,10 @@ export default {
         sans: ['Inter', 'system-ui', 'sans-serif'],
         /** Grotesque tebal & rapat untuk judul — meniru tipografi referensi. */
         display: ['Archivo', 'Inter', 'system-ui', 'sans-serif'],
+        /** Halaman Tentang Kami (Design PRD v1.0): judul editorial, isi, dan angka. */
+        editorial: ['"Playfair Display"', 'Georgia', 'serif'],
+        about: ['Raleway', 'Inter', 'system-ui', 'sans-serif'],
+        figure: ['"Red Hat Mono"', 'ui-monospace', 'monospace'],
       },
       colors: {
         /** Latar hangat ala kertas roti, bukan putih dingin. */
@@ -17,9 +21,9 @@ export default {
         tomato: '#DC4B26',
       },
       borderRadius: {
-        card: '1.75rem',
-        'card-sm': '1.25rem',
-        'card-lg': '2.25rem',
+        card: '1.25rem',
+        'card-sm': '1rem',
+        'card-lg': '1.75rem',
       },
       boxShadow: {
         soft: '0 1px 2px rgba(28,25,23,0.04), 0 12px 32px -20px rgba(28,25,23,0.25)',

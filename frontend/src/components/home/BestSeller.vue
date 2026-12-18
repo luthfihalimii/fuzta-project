@@ -1,42 +1,18 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
 import ProductCard from '@/components/product/ProductCard.vue'
-import { productService } from '@/services/productService'
-import { useBranchStore } from '@/stores/branch'
 import type { Product } from '@/types/product'
 
-const branch = useBranchStore()
-const products = ref<Product[]>([])
-const loading = ref(true)
-const error = ref<string | null>(null)
-
-onMounted(async () => {
-  try {
-    // TODO(backend): bila tersedia flag/endpoint terlaris, ganti slice ini
-    await branch.load()
-    products.value = (await productService.getProducts(branch.selectedId || undefined)).slice(0, 4)
-  } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Gagal memuat menu.'
-  } finally {
-    loading.value = false
-  }
-})
+defineProps<{ products: Product[]; loading: boolean; error: string | null }>()
 </script>
 
 <template>
-  <section class="container-page py-6 sm:py-10">
-    <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
-      <h2 class="section-title">Menu terlaris</h2>
-      <RouterLink :to="{ name: 'menu' }" class="btn-ghost">
-        Lihat semua menu
-        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M5 12h14M13 6l6 6-6 6" />
-        </svg>
-      </RouterLink>
+  <section class="container-page pb-20 pt-14 sm:pt-16">
+    <div class="section-head">
+      <h2 class="section-title mt-2">Pilihan menu</h2>
     </div>
 
     <div v-if="loading" class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">
-      <div v-for="n in 4" :key="n" class="h-72 skeleton" />
+      <div v-for="n in 4" :key="n" class="h-80 skeleton" />
     </div>
 
     <div v-else-if="error" class="card mx-auto max-w-sm px-6 py-10 text-center" role="alert">
@@ -46,8 +22,19 @@ onMounted(async () => {
       <RouterLink :to="{ name: 'menu' }" class="btn-primary mt-5">Coba di halaman menu</RouterLink>
     </div>
 
+    <p v-else-if="!products.length" class="text-center">Belum ada menu. Coba pilih cabang lain.</p>
+
     <div v-else class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
       <ProductCard v-for="p in products" :key="p.id" :product="p" />
+    </div>
+
+    <div class="mt-10 text-center">
+      <RouterLink :to="{ name: 'menu' }" class="btn-outline px-6 py-3 text-sm">
+        Lihat semua menu
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      </RouterLink>
     </div>
   </section>
 </template>
