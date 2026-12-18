@@ -15,7 +15,6 @@ export interface ApiBranch {
   closes_at: string
   /** Dihitung server pada saat request. */
   is_open: boolean
-  is_closed_all_day?: boolean
   /** true bila cabang sudah punya `delivery_area_id` (bisa melayani delivery). */
   supports_delivery: boolean
 }
@@ -29,7 +28,6 @@ export interface Branch {
   opensAt: string
   closesAt: string
   isOpen: boolean
-  isClosedAllDay?: boolean
   supportsDelivery: boolean
 }
 
@@ -43,7 +41,6 @@ export function mapBranch(raw: ApiBranch): Branch {
     opensAt: raw.opens_at,
     closesAt: raw.closes_at,
     isOpen: raw.is_open,
-    isClosedAllDay: raw.is_closed_all_day ?? false,
     supportsDelivery: raw.supports_delivery,
   }
 }

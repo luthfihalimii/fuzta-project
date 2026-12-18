@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { authService } from '@/services/authService'
-import type { AuthSession, AuthUser, RegisterPayload } from '@/types/auth'
+import type { AuthSession, AuthUser } from '@/types/auth'
 
 const STORAGE_KEY = 'pf_session'
 
@@ -56,8 +56,8 @@ export const useAuthStore = defineStore('auth', () => {
     persist(await authService.login(phone, password))
   }
 
-  async function register(payload: RegisterPayload): Promise<void> {
-    persist(await authService.register(payload))
+  async function register(name: string, phone: string, password: string): Promise<void> {
+    persist(await authService.register({ name, phone, password }))
   }
 
   /** Ambil ulang profil dari server (mis. setelah halaman di-refresh). */

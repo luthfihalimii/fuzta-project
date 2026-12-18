@@ -8,6 +8,10 @@ export default {
         sans: ['Inter', 'system-ui', 'sans-serif'],
         /** Grotesque tebal & rapat untuk judul — meniru tipografi referensi. */
         display: ['Archivo', 'Inter', 'system-ui', 'sans-serif'],
+        /** Halaman Tentang Kami (Design PRD v1.0): judul editorial, isi, dan angka. */
+        editorial: ['"Playfair Display"', 'Georgia', 'serif'],
+        about: ['Raleway', 'Inter', 'system-ui', 'sans-serif'],
+        figure: ['"Red Hat Mono"', 'ui-monospace', 'monospace'],
       },
       colors: {
         /** Latar hangat ala kertas roti, bukan putih dingin. */

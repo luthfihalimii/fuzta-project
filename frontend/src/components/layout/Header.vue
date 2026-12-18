@@ -33,6 +33,7 @@ const navLinks = computed<NavLink[]>(() => {
   const links: NavLink[] = [
     { label: 'Beranda', to: { name: 'home' }, highlight: true },
     { label: 'Menu', to: { name: 'menu' }, highlight: true },
+    { label: 'Tentang kami', to: { name: 'about' }, highlight: true },
     { label: 'Cara pesan', to: { name: 'home', hash: '#cara-pesan' }, highlight: false },
   ]
   if (auth.isAuthenticated) {

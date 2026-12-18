@@ -58,23 +58,10 @@ export const authService = {
 
     const res = await api.post<ApiAuthResponse>(
       '/auth/register',
-      { ...payload, name: payload.name.trim(), email: payload.email.trim(), phone: normalizePhone(payload.phone) },
+      { name: payload.name.trim(), phone: normalizePhone(payload.phone), password: payload.password },
       { auth: false },
     )
     return mapSession(res)
-  },
-
-  async requestPasswordReset(email: string): Promise<{ message: string }> {
-    return api.post('/auth/forgot-password', { email }, { auth: false })
-  },
-
-  async resetPassword(email: string, code: string, password: string, confirmation: string): Promise<void> {
-    await api.post('/auth/reset-password', {
-      email,
-      code,
-      password,
-      password_confirmation: confirmation,
-    }, { auth: false })
   },
 
   /** `GET /me` — profil terbaru (id, nama, nomor HP). */

@@ -10,10 +10,10 @@ const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 
-type Field = 'name' | 'email' | 'phone' | 'password' | 'confirm'
+type Field = 'name' | 'phone' | 'password' | 'confirm'
 
-const form = reactive<Record<Field, string>>({ name: '', email: '', phone: '', password: '', confirm: '' })
-const touched = reactive<Record<Field, boolean>>({ name: false, email: false, phone: false, password: false, confirm: false })
+const form = reactive<Record<Field, string>>({ name: '', phone: '', password: '', confirm: '' })
+const touched = reactive<Record<Field, boolean>>({ name: false, phone: false, password: false, confirm: false })
 const loading = ref(false)
 const submitError = ref<string | null>(null)
 const fieldErrors = ref<Record<string, string[]>>({})
@@ -24,7 +24,6 @@ const MIN_PASSWORD = 8
 
 const localErrors = computed<Record<Field, string>>(() => ({
   name: form.name.trim().length < 2 ? 'Nama minimal 2 karakter.' : '',
-  email: /^[^\s@]+@[^\s@]+$/.test(form.email.trim()) ? '' : 'Masukkan alamat email yang valid.',
   phone: isValidPhone(form.phone) ? '' : 'Format nomor HP tidak valid, contoh 081234567890.',
   password: form.password.length < MIN_PASSWORD ? `Kata sandi minimal ${MIN_PASSWORD} karakter.` : '',
   confirm: form.confirm !== form.password ? 'Konfirmasi kata sandi belum sama.' : '',
@@ -66,7 +65,7 @@ async function submit(): Promise<void> {
 
   loading.value = true
   try {
-    await auth.register({ name: form.name, email: form.email, phone: normalizePhone(form.phone), password: form.password })
+    await auth.register(form.name.trim(), normalizePhone(form.phone), form.password)
     await router.push(safeRedirect(route.query.redirect))
   } catch (e) {
     if (e instanceof ApiError) {
@@ -82,18 +81,12 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <AuthShell title="Daftar akun" subtitle="Gunakan nomor HP untuk masuk dan email untuk pemulihan akun.">
+  <AuthShell title="Daftar akun" subtitle="Cukup nomor HP. Akun langsung aktif dan siap dipakai memesan.">
     <form class="grid gap-4" @submit.prevent="submit" novalidate>
       <div class="grid gap-1.5">
         <label for="name" class="text-sm font-semibold">Nama lengkap</label>
         <input id="name" v-model="form.name" type="text" autocomplete="name" placeholder="Budi Santoso" :class="inputClass('name')" :aria-invalid="!!errorFor('name')" aria-describedby="name-error" @blur="touched.name = true" />
         <p id="name-error" class="min-h-4 text-xs text-red-600" role="alert">{{ errorFor('name') }}</p>
-      </div>
-
-      <div class="grid gap-1.5">
-        <label for="email" class="text-sm font-semibold">Email</label>
-        <input id="email" v-model.trim="form.email" type="email" autocomplete="email" required maxlength="255" :class="inputClass('email')" :aria-invalid="!!errorFor('email')" aria-describedby="email-error" @blur="touched.email = true" @input="delete fieldErrors.email" />
-        <p id="email-error" class="min-h-4 text-xs text-red-600" role="alert">{{ errorFor('email') }}</p>
       </div>
 
       <div class="grid gap-1.5">

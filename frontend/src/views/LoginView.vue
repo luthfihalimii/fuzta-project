@@ -56,9 +56,6 @@ async function submit(): Promise<void> {
 
 <template>
   <AuthShell title="Masuk" subtitle="Gunakan nomor HP yang terdaftar.">
-    <p v-if="route.query.reset === '1'" class="mb-4 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800" role="status">
-      Kata sandi berhasil diubah. Silakan masuk kembali.
-    </p>
     <form class="grid gap-4" @submit.prevent="submit" novalidate>
       <div class="grid gap-1.5">
         <label for="phone" class="text-sm font-semibold">Nomor HP</label>
@@ -81,12 +78,7 @@ async function submit(): Promise<void> {
       </div>
 
       <div class="grid gap-1.5">
-        <div class="flex flex-wrap items-baseline justify-between gap-x-3">
-          <label for="password" class="text-sm font-semibold">Kata sandi</label>
-          <RouterLink v-if="!useMock" :to="{ name: 'reset-password', query: { redirect: route.query.redirect } }" class="text-sm font-semibold text-emerald-700 underline underline-offset-2">
-            Lupa kata sandi?
-          </RouterLink>
-        </div>
+        <label for="password" class="text-sm font-semibold">Kata sandi</label>
         <div class="relative">
           <input
             id="password"

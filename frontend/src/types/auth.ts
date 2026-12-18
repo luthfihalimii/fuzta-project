@@ -1,3 +1,11 @@
+/**
+ * Bentuk akun customer.
+ *
+ * Backend memakai NOMOR HP (bukan email): tabel `customers` hanya punya
+ * `name`, `phone`, `password`, `is_active`, `last_login_at`.
+ * Lihat docs/API_DOCUMENTATION.md §D.2–D.4.
+ */
+
 /** Apa adanya dari backend (`CustomerPayload`). */
 export interface ApiCustomer {
   id: number
@@ -30,7 +38,6 @@ export interface AuthSession {
 
 export interface RegisterPayload {
   name: string
-  email: string
   phone: string
   password: string
 }

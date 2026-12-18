@@ -22,6 +22,7 @@ import { useMock } from '@/config/env'
         <ul class="mt-3 grid gap-2.5 text-sm font-semibold">
           <li><RouterLink :to="{ name: 'home' }" class="text-neutral-600 transition hover:text-emerald-800">Beranda</RouterLink></li>
           <li><RouterLink :to="{ name: 'menu' }" class="text-neutral-600 transition hover:text-emerald-800">Menu pizza</RouterLink></li>
+          <li><RouterLink :to="{ name: 'about' }" class="text-neutral-600 transition hover:text-emerald-800">Tentang kami</RouterLink></li>
           <li><RouterLink :to="{ name: 'home', hash: '#cara-pesan' }" class="text-neutral-600 transition hover:text-emerald-800">Cara pesan</RouterLink></li>
         </ul>
       </nav>
