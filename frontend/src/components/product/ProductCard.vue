@@ -77,25 +77,19 @@ onBeforeUnmount(() => clearTimeout(timer))
 
 <template>
   <article class="group relative flex flex-col overflow-hidden rounded-card bg-white shadow-soft ring-1 ring-black/[0.06] transition duration-300 ease-out hover:-translate-y-1.5 hover:shadow-lift">
-    <!-- Panggung gambar -->
-    <div class="relative grid h-40 place-items-center overflow-hidden bg-gradient-to-br from-amber-100 via-crust to-amber-50">
-      <div class="absolute inset-0 bg-grain opacity-70" aria-hidden="true" />
-      <div class="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-amber-300/30 blur-2xl" aria-hidden="true" />
-
+    <!-- Foto penuh di bagian atas, seperti kartu produk pada referensi -->
+    <div class="relative h-44 overflow-hidden bg-gradient-to-br from-amber-100 via-crust to-amber-50">
       <img
         v-if="showImage"
         :src="product.imageUrl!"
         :alt="product.name"
         loading="lazy"
-        class="relative h-28 w-28 rounded-full object-cover shadow-xl ring-4 ring-white transition duration-500 group-hover:scale-105"
+        class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
         @error="imageFailed = true"
       />
-      <div
-        v-else
-        class="relative grid h-28 w-28 place-items-center rounded-full bg-white/70 text-6xl shadow-xl ring-4 ring-white backdrop-blur transition duration-500 group-hover:scale-105"
-        aria-hidden="true"
-      >
-        🍕
+      <div v-else class="grid h-full w-full place-items-center" aria-hidden="true">
+        <div class="absolute inset-0 bg-grain opacity-70" />
+        <span class="relative text-7xl drop-shadow-xl transition duration-500 group-hover:scale-110">🍕</span>
       </div>
 
       <!-- Jumlah di keranjang -->
@@ -109,7 +103,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 
       <span
         v-if="product.category"
-        class="absolute left-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-950 backdrop-blur"
+        class="absolute left-3 top-3 rounded-lg bg-tomato px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow-soft"
       >
         {{ product.category.name }}
       </span>
@@ -117,7 +111,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 
     <!-- Isi -->
     <div class="flex flex-1 flex-col p-4">
-      <h3 class="text-sm font-extrabold uppercase tracking-wide text-emerald-950">{{ product.name }}</h3>
+      <h3 class="font-display text-[15px] font-extrabold leading-snug text-emerald-950" style="font-stretch: 108%">{{ product.name }}</h3>
       <p class="mt-1 line-clamp-2 min-h-[2rem] text-xs leading-relaxed text-neutral-500">
         {{ product.description || 'Dibuat segar saat dipesan.' }}
       </p>
@@ -164,11 +158,14 @@ onBeforeUnmount(() => clearTimeout(timer))
           </button>
         </div>
 
+        <!-- Tombol bergaris seperti "Order Now" pada referensi; terisi hijau saat baru ditambahkan -->
         <button
           v-else
           type="button"
-          class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-bold text-white shadow-soft transition duration-200 hover:-translate-y-0.5 hover:shadow-lift active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
-          :class="added ? 'bg-emerald-600' : 'bg-emerald-800 hover:bg-emerald-900'"
+          class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-4 py-2.5 text-xs font-bold transition duration-200 hover:-translate-y-0.5 active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+          :class="added
+            ? 'border-emerald-600 bg-emerald-600 text-white'
+            : 'border-emerald-800/40 bg-white text-emerald-900 hover:border-emerald-800 hover:bg-emerald-800 hover:text-white'"
           @click="handleAdd"
         >
           <svg v-if="!added" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">

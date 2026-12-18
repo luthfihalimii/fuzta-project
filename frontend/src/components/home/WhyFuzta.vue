@@ -23,28 +23,23 @@ const reasons = [
 
 <template>
   <section class="container-page pb-20">
-    <div class="mb-8 max-w-xl">
+    <div class="section-head">
       <p class="eyebrow">Kenapa Fuzta</p>
-      <h2 class="section-title mt-1">Tiga alasan</h2>
+      <h2 class="section-title mt-2">Tiga alasan</h2>
       <p class="lede mt-3">Bukan sekadar pizza. Ini soal konsistensi rasa dan kemudahan pesan.</p>
     </div>
 
-    <div class="grid gap-4 md:grid-cols-3">
+    <div class="grid gap-5 md:grid-cols-3">
       <article
         v-for="reason in reasons"
         :key="reason.id"
-        class="card group relative overflow-hidden p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lift"
+        class="card group relative overflow-hidden p-6 text-center transition duration-300 hover:-translate-y-1 hover:shadow-lift"
       >
-        <div class="flex items-start justify-between gap-3">
-          <span class="font-display text-5xl font-extrabold leading-none tracking-[-0.04em] text-emerald-100 transition duration-300 group-hover:text-emerald-200">
-            {{ reason.id }}
-          </span>
-          <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-cream text-lg ring-1 ring-black/[0.05]" aria-hidden="true">
-            {{ reason.icon }}
-          </span>
-        </div>
+        <span class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-2xl ring-1 ring-emerald-100 transition duration-300 group-hover:bg-amber-100" aria-hidden="true">
+          {{ reason.icon }}
+        </span>
 
-        <h3 class="mt-4 text-base font-extrabold leading-snug text-emerald-950">{{ reason.title }}</h3>
+        <h3 class="mt-4 font-display text-base font-extrabold leading-snug text-emerald-950" style="font-stretch: 110%">{{ reason.title }}</h3>
         <p class="mt-2 text-sm leading-relaxed text-neutral-600">{{ reason.body }}</p>
 
         <span class="absolute inset-x-0 bottom-0 h-1 scale-x-0 bg-gradient-to-r from-emerald-600 to-amber-400 transition duration-300 group-hover:scale-x-100" aria-hidden="true" />

@@ -35,7 +35,7 @@ final class ProcessProductImage
         }
 
         $path = $file->getRealPath();
-        $exif = $path === false ? false : @exif_read_data($path);
+        $exif = $path === false || ! function_exists('exif_read_data') ? false : @exif_read_data($path);
         $orientation = $exif !== false && isset($exif['Orientation']) ? (int) $exif['Orientation'] : 1;
 
         $image = $this->applyOrientation($image, $orientation, $exif !== false);

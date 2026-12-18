@@ -58,43 +58,29 @@ async function handleLogout(): Promise<void> {
 </script>
 
 <template>
-  <header class="sticky top-0 z-30 border-b border-black/[0.06] bg-white/85 backdrop-blur-md">
-    <div class="container-page flex h-14 items-center sm:h-16 justify-between gap-4">
-      <RouterLink :to="{ name: 'home' }" class="shrink-0 transition hover:opacity-80" aria-label="Fuzta Pizza, ke beranda">
-        <img :src="logo" alt="Fuzta Pizza" class="h-9 w-auto" />
-      </RouterLink>
+  <!-- Strip gelap di paling atas (ikut tergulung): info singkat + akun, seperti referensi. -->
+  <div class="bg-emerald-950 text-[11px] font-semibold text-white/80 sm:text-xs">
+    <div class="container-page flex h-9 items-center justify-between gap-4">
+      <p class="hidden truncate sm:block">
+        Pizza halal bersertifikat <span class="mx-1.5 text-amber-300" aria-hidden="true">•</span> Dipanggang saat dipesan
+      </p>
 
-      <nav class="hidden items-center gap-1 text-sm font-semibold sm:flex" aria-label="Navigasi utama">
-        <RouterLink
-          v-for="link in navLinks"
-          :key="link.label"
-          :to="link.to"
-          class="rounded-full px-4 py-2 text-neutral-600 transition hover:bg-emerald-50 hover:text-emerald-800"
-          :exact-active-class="link.highlight ? '!bg-emerald-800 !text-white' : ''"
-        >
-          {{ link.label }}
-        </RouterLink>
-      </nav>
-
-      <div class="flex items-center gap-1.5 text-sm">
-        <!-- Sudah masuk: pintasan ke riwayat + profil (alamat & keluar ada di profil) -->
+      <div class="ml-auto flex items-center gap-1">
+        <!-- Sudah masuk: pintasan ke profil + keluar (alamat ada di profil) -->
         <template v-if="auth.isAuthenticated">
           <RouterLink
             :to="{ name: 'profile' }"
-            class="flex max-w-[11rem] items-center gap-2 rounded-full py-1 pl-1 pr-1 text-neutral-600 transition hover:bg-emerald-50 sm:pr-3.5"
+            class="flex max-w-[12rem] items-center gap-2 rounded-full py-1 pl-1 pr-3 transition hover:bg-white/10 hover:text-white"
             :title="auth.user?.phone"
             aria-label="Profil saya"
           >
-            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-emerald-800 text-xs font-bold text-white" aria-hidden="true">
+            <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-amber-400 text-[10px] font-extrabold text-emerald-950" aria-hidden="true">
               {{ nameInitial }}
             </span>
-            <span class="hidden truncate font-semibold text-emerald-950 sm:inline">{{ auth.user?.name }}</span>
+            <span class="truncate">{{ auth.user?.name }}</span>
           </RouterLink>
-          <button
-            type="button"
-            class="hidden rounded-full px-3 py-2 font-medium text-neutral-500 transition hover:bg-neutral-100 sm:block"
-            @click="handleLogout"
-          >
+          <span class="h-3 w-px bg-white/25" aria-hidden="true" />
+          <button type="button" class="rounded-full px-3 py-1 transition hover:bg-white/10 hover:text-white" @click="handleLogout">
             Keluar
           </button>
         </template>
@@ -103,14 +89,40 @@ async function handleLogout(): Promise<void> {
         <RouterLink
           v-else
           :to="{ name: 'login' }"
-          class="rounded-full px-3.5 py-2 font-semibold text-neutral-700 transition hover:bg-neutral-100"
+          class="rounded-full px-3 py-1 transition hover:bg-white/10 hover:text-white"
         >
           Masuk
+        </RouterLink>
+      </div>
+    </div>
+  </div>
+
+  <header class="sticky top-0 z-30 bg-white/95 shadow-[0_1px_0_rgba(28,25,23,0.07)] backdrop-blur-md">
+    <div class="container-page flex h-16 items-center justify-between gap-4 sm:h-[4.5rem]">
+      <RouterLink :to="{ name: 'home' }" class="shrink-0 transition hover:opacity-80" aria-label="Fuzta Pizza, ke beranda">
+        <img :src="logo" alt="Fuzta Pizza" class="h-10 w-auto sm:h-11" />
+      </RouterLink>
+
+      <nav class="hidden items-center gap-1 text-[13px] font-semibold sm:flex" aria-label="Navigasi utama">
+        <RouterLink
+          v-for="link in navLinks"
+          :key="link.label"
+          :to="link.to"
+          class="relative rounded-lg px-3.5 py-2 text-neutral-600 transition hover:text-emerald-800"
+          :exact-active-class="link.highlight ? '!text-emerald-800 after:absolute after:inset-x-3.5 after:bottom-0 after:h-0.5 after:rounded-full after:bg-amber-400' : ''"
+        >
+          {{ link.label }}
+        </RouterLink>
+      </nav>
+
+      <div class="flex items-center gap-2 text-sm">
+        <RouterLink :to="{ name: 'menu' }" class="btn-primary hidden px-5 py-2.5 sm:inline-flex">
+          Pesan sekarang
         </RouterLink>
 
         <RouterLink
           :to="{ name: 'checkout' }"
-          class="relative grid h-10 w-10 place-items-center rounded-full bg-emerald-50 text-emerald-800 transition hover:bg-emerald-100"
+          class="relative grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-800 transition hover:bg-emerald-100"
           exact-active-class="!bg-emerald-800 !text-white"
           :aria-label="cartLabel"
         >
@@ -121,7 +133,7 @@ async function handleLogout(): Promise<void> {
           </svg>
           <span
             v-if="cart.totalQuantity > 0"
-            class="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-tomato px-1 text-[11px] font-bold leading-none text-white ring-2 ring-white animate-pop-in"
+            class="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-tomato px-1 text-[11px] font-bold leading-none text-white ring-2 ring-white animate-pop-in"
             aria-hidden="true"
           >
             {{ badgeText }}
@@ -148,11 +160,10 @@ async function handleLogout(): Promise<void> {
         {{ link.label }}
       </RouterLink>
     </nav>
-
   </header>
 
   <!-- Di luar <header> yang sticky: ikut tergulung agar header di HP tidak terlalu tinggi. -->
-  <div v-if="showModeBar" class="border-b border-black/[0.06] bg-cream/80">
+  <div v-if="showModeBar" class="border-b border-black/[0.06] bg-cream">
     <div class="container-page py-2">
       <OrderModeBar />
     </div>

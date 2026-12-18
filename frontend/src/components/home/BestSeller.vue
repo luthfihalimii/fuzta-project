@@ -24,22 +24,14 @@ onMounted(async () => {
 </script>
 
 <template>
-  <section class="container-page pb-20">
-    <div class="mb-8 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <p class="eyebrow">Paling dicari</p>
-        <h2 class="section-title mt-1">Menu Terlaris</h2>
-      </div>
-      <RouterLink :to="{ name: 'menu' }" class="btn-ghost">
-        Lihat semua menu
-        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M5 12h14M13 6l6 6-6 6" />
-        </svg>
-      </RouterLink>
+  <section class="container-page pb-20 pt-14 sm:pt-16">
+    <div class="section-head">
+      <p class="eyebrow">Paling dicari</p>
+      <h2 class="section-title mt-2">Menu Terlaris</h2>
     </div>
 
     <div v-if="loading" class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">
-      <div v-for="n in 4" :key="n" class="h-72 skeleton" />
+      <div v-for="n in 4" :key="n" class="h-80 skeleton" />
     </div>
 
     <div v-else-if="error" class="card mx-auto max-w-sm px-6 py-10 text-center" role="alert">
@@ -51,6 +43,15 @@ onMounted(async () => {
 
     <div v-else class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
       <ProductCard v-for="p in products" :key="p.id" :product="p" />
+    </div>
+
+    <div class="mt-10 text-center">
+      <RouterLink :to="{ name: 'menu' }" class="btn-outline px-6 py-3 text-sm">
+        Lihat semua menu
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      </RouterLink>
     </div>
   </section>
 </template>

@@ -82,11 +82,22 @@ const filtered = computed(() => {
 </script>
 
 <template>
-  <section class="container-page py-6 sm:py-10">
-    <div class="mb-5">
-      <h1 class="page-title">Mau pizza apa hari ini?</h1>
-      <p class="lede mt-1.5">Ketuk tambah, lalu lanjut ke pesanan. Tanpa perlu daftar.</p>
+  <!-- Banner halaman: judul putih di atas hijau dengan tepi sobek, seperti halaman "Categories" pada referensi. -->
+  <div class="page-banner torn-bottom">
+    <div class="pointer-events-none absolute inset-0 bg-grain opacity-60" aria-hidden="true" />
+    <div class="pointer-events-none absolute -right-20 -top-16 h-64 w-64 rounded-full bg-emerald-400/20 blur-3xl" aria-hidden="true" />
+    <div class="container-page relative text-center">
+      <h1 class="font-display text-3xl font-black leading-[1.1] tracking-[-0.025em] sm:text-5xl" style="font-stretch: 118%">
+        Mau pizza apa hari ini?
+      </h1>
+      <p class="mt-3 text-sm text-white/85">Ketuk tambah, lalu lanjut ke pesanan. Tanpa perlu daftar.</p>
+      <p class="mt-4 text-xs font-semibold text-amber-300" aria-hidden="true">
+        <span class="text-white/70">Beranda</span> <span class="mx-1">/</span> Menu
+      </p>
     </div>
+  </div>
+
+  <section class="container-page py-8 sm:py-10">
 
     <!-- Pencarian & kategori -->
     <div v-if="!loading && !error" class="mb-6 grid gap-3">
