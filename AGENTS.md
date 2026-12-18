@@ -163,6 +163,8 @@ MVP only unless told otherwise. The following are **out of scope** for the MVP: 
 - Follow existing conventions in the surrounding code before introducing new patterns.
 - Prefer clarity over cleverness; restaurant staff-facing flows should need minimal steps.
 - Keep POS item entry on the catalog until the cashier opens the cart. Keep active kitchen orders visible together and retain each server-side status transition.
+- Keep dashboard sales aligned with the sales report (paid, non-cancelled orders by creation date in Asia/Jakarta). The dashboard branch selector scopes sales only. Sidebar width is a per-user browser preference.
+- Keep the kitchen display free of a permanent sidebar. Show the full ticket number alongside its short sequence, retain item notes and modifiers, and keep the configured late threshold.
 - If requirements are ambiguous or a change affects money, stock, or permissions, state your assumption explicitly or ask before proceeding.
 - Never run destructive commands (dropping databases, `migrate:fresh`, force-push) against any shared or production environment.
 - Update `PRD.md`, this file, and API docs when behavior or conventions change.
