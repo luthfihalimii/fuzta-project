@@ -100,6 +100,42 @@ export const authService = {
       headers: { Authorization: `Bearer ${token}` },
     })
   },
+
+  /** `POST /auth/forgot-password` — kirim kode reset ke email terdaftar. */
+  async requestPasswordReset(email: string): Promise<{ message: string }> {
+    if (useMock) {
+      await sleep(300)
+      return { message: 'Jika email terdaftar, kode reset sudah dikirim.' }
+    }
+    return api.post<{ message: string }>(
+      '/auth/forgot-password',
+      { email: email.trim().toLowerCase() },
+      { auth: false },
+    )
+  },
+
+  /** `POST /auth/reset-password` — tukar kode 6 digit dengan kata sandi baru. */
+  async resetPassword(
+    email: string,
+    code: string,
+    password: string,
+    passwordConfirmation: string,
+  ): Promise<void> {
+    if (useMock) {
+      await sleep(300)
+      return
+    }
+    await api.post<void>(
+      '/auth/reset-password',
+      {
+        email: email.trim().toLowerCase(),
+        code,
+        password,
+        password_confirmation: passwordConfirmation,
+      },
+      { auth: false },
+    )
+  },
 }
 
 /** Dipakai mock agar tetap membaca sesi yang tersimpan. */
