@@ -1,8 +1,8 @@
 # Fuzta Pizza (Vue 3 + TypeScript + Tailwind + Vue Router + Pinia)
 
-    npm install
+    bun install --frozen-lockfile
     cp .env.example .env.local
-    npm run dev
+    bun run dev
 
 Restart dev server setiap kali mengubah `.env.local`.
 

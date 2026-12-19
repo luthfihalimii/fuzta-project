@@ -39,6 +39,8 @@ PRD.md            Product requirements (source of product truth)
 AGENTS.md         This file
 ```
 
+Use Bun for JavaScript dependency management, audits, and scripts in the root and frontend. Keep their bun.lock files separate.
+
 ## Commands
 
 > Standard defaults. Replace with the real commands once they exist, and keep this list accurate.
@@ -63,8 +65,8 @@ bun run check                # format + lint + types; drift format lolos commit 
 bun run test:e2e e2e/order-flow.spec.ts # gunakan database fixture lokal dengan seed dan shift kasir aktif
 
 # Customer web
-npm --prefix frontend ci
-npm --prefix frontend run build
+bun install --cwd frontend --frozen-lockfile
+bun run --cwd frontend build
 bun run test:e2e --config playwright.customer.config.ts # API disimulasikan dari browser
 
 # Gerbang otoritatif — sama persis dengan CI (format, types, vitest, build, pint, phpunit):

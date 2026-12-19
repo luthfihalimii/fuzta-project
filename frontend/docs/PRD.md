@@ -128,7 +128,7 @@ Pilih cabang → Ambil sendiri / Diantar
 
 ## 8. Kriteria Penerimaan
 
-- [ ] `npm run build` keluar dengan kode 0 (vue-tsc + vite).
+- [ ] `bun run build` keluar dengan kode 0 (vue-tsc + vite).
 - [ ] Beranda menampilkan produk dari API, bukan data mock.
 - [ ] Produk bervarian membuka modal; harga berubah saat pilihan berubah.
 - [ ] Total di keranjang = Σ(harga satuan × jumlah) dan cocok dengan server.

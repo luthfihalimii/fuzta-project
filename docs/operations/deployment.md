@@ -30,7 +30,7 @@ sudo apt install -y nginx postgresql php8.3-fpm php8.3-cli php8.3-pgsql \
   unzip git curl
 ```
 
-Install Composer 2 and Node.js 22+ on the build host. Node is not needed at runtime once assets are built.
+Install Composer 2, Bun 1.4.3 and Node.js 22+ on the build host. Node is not needed at runtime once assets are built.
 
 Create the database and a least-privilege application user:
 
@@ -162,8 +162,8 @@ Run from the release directory, in this order:
 
 ```bash
 composer install --no-dev --prefer-dist --optimize-autoloader
-npm ci
-npm run build
+bun install --frozen-lockfile
+bun run build
 php artisan migrate --force
 php artisan storage:link
 php artisan optimize
@@ -247,7 +247,7 @@ Then `sudo systemctl restart php8.3-fpm`.
 2. Put the app in maintenance mode if the release changes schema: `php artisan down --retry=60`.
 3. Deploy the new code and keep the previous release available for rollback.
 4. `composer install --no-dev --prefer-dist --optimize-autoloader`.
-5. `npm ci && npm run build` (or copy the CI-built `public/build`).
+5. `bun install --frozen-lockfile && bun run build` (or copy the CI-built `public/build`).
 6. `php artisan migrate --force`.
 7. `php artisan optimize`.
 8. `php artisan optimize:clear` first if `.env` changed, then `php artisan optimize` again.
