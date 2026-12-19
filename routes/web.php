@@ -88,6 +88,7 @@ Route::middleware(['auth', 'role:kitchen,owner'])->group(function () {
 
 Route::middleware(['auth', 'role:owner'])->prefix('admin')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('admin.dashboard');
+    Route::post('/ai', [DashboardController::class, 'ai'])->middleware('throttle:10,1')->name('admin.ai');
 
     Route::get('/shifts', [AdminShiftController::class, 'index'])->name('admin.shifts.index');
     Route::get('/shifts/{shift}', [AdminShiftController::class, 'show'])->name('admin.shifts.show');

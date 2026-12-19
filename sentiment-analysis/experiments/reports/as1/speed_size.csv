@@ -1,0 +1,6 @@
+,"inferensi_ms_per_ulasan (batch, CPU)",ukuran_MB
+Logistic Regression,0.567,2.95
+Linear SVM,0.078,2.29
+Complement NB,0.17,2.38
+BiLSTM,1.495,8.62
+TextCNN,0.637,6.37

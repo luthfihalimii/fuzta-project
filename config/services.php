@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'ai' => [
+        'enabled' => env('AI_ENABLED', false),
+        'url' => env('CHATBOT_URL', 'http://127.0.0.1:8002'),
+        'key' => env('CHATBOT_OWNER_KEY'),
+        'sentiment_url' => env('SENTIMENT_URL', 'http://127.0.0.1:8001'),
+        'branches' => [
+            'Karah' => env('AI_KARAH_CODE'),
+            'Medokan' => env('AI_MEDOKAN_CODE'),
+        ],
+    ],
 
     /*
     |--------------------------------------------------------------------------

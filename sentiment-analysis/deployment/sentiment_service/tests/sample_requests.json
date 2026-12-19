@@ -1,0 +1,10 @@
+{
+    "valid": [
+        "Pizzanya enak banget, kejunya melimpah!",
+        "Pengiriman lama dan pizzanya sudah dingin.",
+        "Harga standar, rasanya biasa saja.",
+        "gak enak, nggak bakal beli lagi",
+        "Pesan 2 large pepperoni via GoFood."
+    ],
+    "invalid": ["", "   ", "!!!"]
+}
