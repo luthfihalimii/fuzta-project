@@ -103,7 +103,7 @@ test.describe('stock and purchasing admin flows', () => {
             .check();
         await page
             .getByLabel('Cabang stok awal')
-            .selectOption({ label: 'Pizza Fruzta Pusat' });
+            .selectOption({ label: 'Pizza Fuzta Pusat' });
         await page.getByLabel('Jumlah stok awal').fill('125');
         const reason = unique('Stok awal uji');
         await page.getByLabel('Alasan stok awal').fill(reason);
@@ -135,7 +135,7 @@ test.describe('stock and purchasing admin flows', () => {
         ).toHaveText(`${name} (g)`);
         await expect(
             page.getByLabel('Cabang asal').locator('option:checked'),
-        ).toHaveText('Pizza Fruzta Pusat');
+        ).toHaveText('Pizza Fuzta Pusat');
     });
 
     test('receive a purchase and see it in the purchase list', async ({
@@ -195,10 +195,10 @@ test.describe('stock and purchasing admin flows', () => {
         await page.goto('/admin/stock/transfers');
         await page
             .getByLabel('Cabang asal')
-            .selectOption({ label: 'Pizza Fruzta Pusat' });
+            .selectOption({ label: 'Pizza Fuzta Pusat' });
         await page
             .getByLabel('Cabang tujuan')
-            .selectOption({ label: 'Pizza Fruzta Cabang 2' });
+            .selectOption({ label: 'Pizza Fuzta Cabang 2' });
         await page
             .getByLabel('Bahan')
             .selectOption({ label: `${ingredient} (g)` });

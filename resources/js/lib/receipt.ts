@@ -120,7 +120,7 @@ export function toEscPos(payload: ReceiptPayload, columns = 32): string {
     push(`${ESC}@`);
     push(`${ESC}a${String.fromCharCode(1)}`);
     push(`${ESC}E${String.fromCharCode(1)}`);
-    push(center('PIZZA FRUZTA', columns));
+    push(center('PIZZA FUZTA', columns));
     push(`${ESC}E${String.fromCharCode(0)}`);
 
     if (payload.branch) {
@@ -213,7 +213,7 @@ export function toEscPos(payload: ReceiptPayload, columns = 32): string {
     push(separator(columns));
     push(`${ESC}a${String.fromCharCode(1)}`);
     push(center('Terima kasih telah memesan', columns));
-    push(center('di Pizza Fruzta.', columns));
+    push(center('di Pizza Fuzta.', columns));
     push('\n\n\n');
     push(`${GS}V${String.fromCharCode(0)}`);
 

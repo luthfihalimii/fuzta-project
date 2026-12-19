@@ -29,7 +29,7 @@ class CustomerOrderPushTest extends TestCase
         parent::setUp();
 
         config([
-            'services.fcm.project_id' => 'pizza-fruzta-test',
+            'services.fcm.project_id' => 'pizza-fuzta-test',
             'services.fcm.credentials_path' => self::credentialsPath(),
         ]);
 
@@ -60,7 +60,7 @@ class CustomerOrderPushTest extends TestCase
         Http::assertSent(fn (Request $request): bool => $request->url() === 'https://oauth2.googleapis.com/token');
 
         foreach ($devices as $device) {
-            Http::assertSent(fn (Request $request): bool => $request->url() === 'https://fcm.googleapis.com/v1/projects/pizza-fruzta-test/messages:send'
+            Http::assertSent(fn (Request $request): bool => $request->url() === 'https://fcm.googleapis.com/v1/projects/pizza-fuzta-test/messages:send'
                 && $request->hasHeader('Authorization', 'Bearer test-access-token')
                 && $request['message']['token'] === $device->token
                 && str_contains($request['message']['notification']['title'], $order->order_number)
@@ -189,7 +189,7 @@ class CustomerOrderPushTest extends TestCase
                 'expires_in' => 3600,
             ]),
             'https://fcm.googleapis.com/*' => Http::response([
-                'name' => 'projects/pizza-fruzta-test/messages/1',
+                'name' => 'projects/pizza-fuzta-test/messages/1',
             ]),
         ]);
     }
@@ -221,9 +221,9 @@ class CustomerOrderPushTest extends TestCase
 
         file_put_contents($path, (string) json_encode([
             'type' => 'service_account',
-            'project_id' => 'pizza-fruzta-test',
+            'project_id' => 'pizza-fuzta-test',
             'private_key' => $pem,
-            'client_email' => 'fcm-test@pizza-fruzta-test.iam.gserviceaccount.com',
+            'client_email' => 'fcm-test@pizza-fuzta-test.iam.gserviceaccount.com',
         ]));
 
         return self::$credentialsPath = $path;

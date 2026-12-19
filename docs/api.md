@@ -1,4 +1,4 @@
-# Kontrak API Customer — Pizza Fruzta
+# Kontrak API Customer — Pizza Fuzta
 
 Dokumen ini adalah kontrak REST untuk developer frontend (website/aplikasi customer). Spesifikasi mesin tersedia di [`openapi.yaml`](openapi.yaml) (OpenAPI 3.0). Route katalog & checkout tamu publik (tanpa autentikasi); endpoint akun customer (`/me*`, `/auth/logout`) menuntut token bearer (lihat **Autentikasi customer** di bawah). Sumber kebenaran perilaku = kode (`routes/api.php` + modul `app/Modules`); bila dokumen ini dan kode berbeda, kode yang benar.
 
@@ -118,7 +118,7 @@ Respons `200`:
         {
             "id": 1,
             "code": "PF-01",
-            "name": "Pizza Fruzta Kemang",
+            "name": "Pizza Fuzta Kemang",
             "address": "Jl. Kemang Raya No. 1, Jakarta Selatan",
             "phone": "081234567890",
             "opens_at": "10:00",

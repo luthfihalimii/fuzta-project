@@ -1,7 +1,7 @@
 /**
  * Tautan sosial resmi.
  *
- * TODO: isi dengan akun resmi Fuzta Pizza. Selama masih string kosong,
+ * TODO: isi dengan akun resmi Pizza Fuzta. Selama masih string kosong,
  * tombolnya tidak ditampilkan — supaya situs tidak menautkan ke akun
  * yang belum tentu ada.
  */

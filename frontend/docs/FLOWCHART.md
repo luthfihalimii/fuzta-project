@@ -1,7 +1,7 @@
 > **Catatan:** alur di dokumen ini adalah versi lama. Keranjang, wajib login saat checkout, dan halaman Sukses sudah diganti.
 > Lihat `docs/PERUBAHAN_ALUR.md` untuk alur terbaru.
 
-# Flowchart — Fuzta Pizza
+# Flowchart — Pizza Fuzta
 
 Diagram alur aplikasi customer. Semua langkah bersumber dari kode di `src/`.
 

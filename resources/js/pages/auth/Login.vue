@@ -26,7 +26,7 @@ function submit(): void {
             class="w-full max-w-sm rounded-2xl border border-line bg-white p-6 shadow-sm"
         >
             <p class="text-sm font-semibold tracking-wide text-brand uppercase">
-                Pizza Fruzta
+                Pizza Fuzta
             </p>
             <h1 class="mt-2 text-2xl font-bold text-ink">
                 Masuk ke operasional

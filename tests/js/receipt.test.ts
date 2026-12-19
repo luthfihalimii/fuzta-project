@@ -9,7 +9,7 @@ const payload: ReceiptPayload = {
     branch: {
         id: 1,
         code: 'PF-01',
-        name: 'Pizza Fruzta Pusat',
+        name: 'Pizza Fuzta Pusat',
         address: 'Jl. Merdeka 1',
         phone: '021-123456',
         is_active: true,
@@ -58,8 +58,8 @@ describe('toEscPos', () => {
         const output = toEscPos(payload);
 
         expect(output.startsWith('\x1B@')).toBe(true);
-        expect(output).toContain('PIZZA FRUZTA');
-        expect(output).toContain('Pizza Fruzta Pusat');
+        expect(output).toContain('PIZZA FUZTA');
+        expect(output).toContain('Pizza Fuzta Pusat');
         expect(output).toContain('PF-20261026-0001');
         expect(output).toContain('2x Pizza Margherita');
         expect(output).toContain('Large');

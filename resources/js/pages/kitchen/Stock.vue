@@ -121,7 +121,7 @@ function logout(): void {
                         href="/"
                         class="inline-flex min-h-12 shrink-0 items-center text-lg font-black tracking-tight text-brand-yellow"
                     >
-                        Pizza Fruzta
+                        Pizza Fuzta
                     </Link>
                     <h1 class="text-sm font-semibold text-white/60">
                         Stok Dapur

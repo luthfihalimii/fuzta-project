@@ -4,7 +4,7 @@ Tanggal: 2026-10-28. Cabang basis: `feat/in-branch-operations` (setelah fitur re
 
 ## Niat & Mengapa
 
-Pizza Fruzta punya 2 cabang dengan stok bahan terpisah. Bahan sering berpindah antar cabang
+Pizza Fuzta punya 2 cabang dengan stok bahan terpisah. Bahan sering berpindah antar cabang
 (umumnya pusat → cabang, kadang sebaliknya) lewat kurir antar-cabang. PRD §7.9 P0:
 "Transfer stock between warehouse and branches through explicit statuses: draft, dispatched,
 received, cancelled. Dispatch reduces source available stock and records stock in transit;

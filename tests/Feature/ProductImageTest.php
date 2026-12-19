@@ -58,7 +58,7 @@ class ProductImageTest extends TestCase
         $category = Category::factory()->create();
 
         $response = $this->actingAs($owner)->post('/admin/catalog/products', [
-            'name' => 'Pizza Fruzta',
+            'name' => 'Pizza Fuzta',
             'category_id' => $category->id,
             'base_price' => 50000,
             'image' => UploadedFile::fake()->image('foto.jpg', 1600, 900),
@@ -118,7 +118,7 @@ class ProductImageTest extends TestCase
         Storage::set('public', $mock);
 
         $response = $this->actingAs($owner)->post('/admin/catalog/products', [
-            'name' => 'Pizza Fruzta',
+            'name' => 'Pizza Fuzta',
             'category_id' => $category->id,
             'base_price' => 50000,
             'image' => UploadedFile::fake()->image('foto.jpg', 800, 600),

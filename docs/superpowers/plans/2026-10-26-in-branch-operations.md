@@ -1,8 +1,8 @@
-# Pizza Fruzta In-Branch Operations Implementation Plan
+# Pizza Fuzta In-Branch Operations Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Ship the first release: phone-friendly POS, kitchen display, manual stock ledger, daily reports, branch-scoped roles, and audit for two Pizza Fruzta branches.
+**Goal:** Ship the first release: phone-friendly POS, kitchen display, manual stock ledger, daily reports, branch-scoped roles, and audit for two Pizza Fuzta branches.
 
 **Architecture:** Laravel 13 modular monolith with Inertia and Vue 3. Business logic lives in module actions under `app/Modules`. Controllers validate, authorize, call one action, and return an Inertia or JSON response. PostgreSQL is the only database. Kitchen updates poll every 5 seconds. No Redis, no WebSockets, no API version in this release.
 

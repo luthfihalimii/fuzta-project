@@ -55,7 +55,7 @@
 - DokuPaymentTest
 - ProductImageTest.php
 - Recipes UI
-- Kontrak API Customer — Pizza Fruzta
+- Kontrak API Customer — Pizza Fuzta
 - Units Admin UI
 - Kitchen Orders UI
 - Shift Kasir Design
@@ -74,8 +74,8 @@
 - Stock Report UI
 - CheckoutView.vue
 - Unit Admin Tests
-- Pizza Fruzta: First Release Design (In-Branch Operations)
-- DESIGN.md — Pizza Fruzta
+- Pizza Fuzta: First Release Design (In-Branch Operations)
+- DESIGN.md — Pizza Fuzta
 - router/index.ts
 - Build Toolchain Deps
 - Catalog Tests
@@ -126,7 +126,7 @@
 - OrderChannel
 - Approval
 - CSS Utilities
-- AGENTS.md — Pizza Fruzta
+- AGENTS.md — Pizza Fuzta
 - VoidOrder.php
 - CustomerCheckoutTest
 - .imageUrl
@@ -196,18 +196,18 @@
 - Desain: Laporan Penjualan per Channel
 - 2026_11_07_000002_add_email_to_customers_table.php
 - InventoryReconcileTest
-- Penjelasan Lengkap Website Fuzta Pizza
+- Penjelasan Lengkap Website Pizza Fuzta
 - CatalogApiTest
 - CustomerDeviceTest
 - Review Focus
-- PRD — Fuzta Pizza (Aplikasi Customer)
-- Flowchart — Fuzta Pizza
+- PRD — Pizza Fuzta (Aplikasi Customer)
+- Flowchart — Pizza Fuzta
 - DeviceController.php
 - BranchTest
 - CustomerFoundationTest
 - ShiftWindowTest
 - Illuminate\Http\JsonResponse
-- Pizza Fruzta — Digital Ordering & Multi-Branch Operations Platform
+- Pizza Fuzta — Digital Ordering & Multi-Branch Operations Platform
 -   7. Functional Requirements
 - 2026_12_13_000002_add_doku_request_to_orders.php
 - Struktur Modul
@@ -223,7 +223,7 @@
 - contact_links
 - pull_request_template.md
 - 2026_10_26_000020_create_stock_balances_table.php
-- Pizza Fruzta
+- Pizza Fuzta
 - 2026_10_28_000008_create_stock_transfer_items_table.php
 - OrderItem
 - Panduan Kontribusi
@@ -265,11 +265,11 @@
 - PurchaseOrderController.php
 - Sales.vue
 - Receipt printing — operations checklist
-- Pizza Fruzta In-Branch Operations Implementation Plan
+- Pizza Fuzta In-Branch Operations Implementation Plan
 - BiteshipDeliveryTest.php
 - Desain: Jam Operasional Cabang
 - PurchaseOrderTest
-- Fuzta Pizza (Vue 3 + TypeScript + Tailwind + Vue Router + Pinia)
+- Pizza Fuzta (Vue 3 + TypeScript + Tailwind + Vue Router + Pinia)
 -   11. Data Model — Initial Entities
 -   4. Users and Roles
 - ReportController.php
@@ -316,7 +316,7 @@
 - StockActivityQuery.php
 - AlertLowStock.php
 - StockTransferItem
-- Audit API Backend Pizza Fruzta — untuk Persiapan Integrasi Frontend
+- Audit API Backend Pizza Fuzta — untuk Persiapan Integrasi Frontend
 -   10. State Management (Pinia)
 - Task 2: CreateStockTransfer (draft) + store route
 -   4. Customer surfaces (website and Flutter app)
@@ -516,7 +516,7 @@ Nodes (9): CreateDokuPayment, {closure#1}(), SettleDokuPayment, DokuClient, Doku
 Cohesion: 0.08
 Nodes (18): cancelEdit(), deleteForm, deletingRecipe, editingId, form, ingredientOptions, IngredientRow, ItemForm (+10 more)
 
-### Community 35 - "Kontrak API Customer — Pizza Fruzta"
+### Community 35 - "Kontrak API Customer — Pizza Fuzta"
 
 Cohesion: 0.05
 Nodes (41): 1. `GET /branches`, 2. `GET /products?branch_id={id}`, 3. `GET /delivery/areas?query={teks}`, 4. `POST /checkout/quote`, 5. `POST /orders`, 6. `GET /orders/{token}`, 7. `POST /webhooks/doku` — internal, 8. `POST /webhooks/biteship` — internal (+33 more)
@@ -596,12 +596,12 @@ Nodes (10): ActivityDetail, ActivitySummary, BalanceRow, BranchOption, filteredM
 Cohesion: 0.05
 Nodes (47): optionKey(), useDeliveryQuote(), cancelAreaSearch(), loadQuote(), onAreaInput(), pickArea(), resetArea(), setAreaById() (+39 more)
 
-### Community 54 - "Pizza Fruzta: First Release Design (In-Branch Operations)"
+### Community 54 - "Pizza Fuzta: First Release Design (In-Branch Operations)"
 
 Cohesion: 0.08
 Nodes (25): 10. Server rules, 11. Architecture, 12. Screens, 13. Design direction, 14. Printing, 15. Security, 16. Testing, 17. Rollout (+17 more)
 
-### Community 55 - "DESIGN.md — Pizza Fruzta"
+### Community 55 - "DESIGN.md — Pizza Fuzta"
 
 Cohesion: 0.14
 Nodes (13): 10. Motion, 12. Open design questions (ask, do not assume), 13. Review checklist (before merging UI changes), 1. Design intent, 2. Design principles, 5. POS (browser, phone, tablet and desktop), 6. Kitchen display, 7. Admin (+5 more)
@@ -791,10 +791,10 @@ Nodes (6): {closure#1}(), DecideApproval, {closure#2}(), ApprovalController, {cl
 Cohesion: 0.33
 Nodes (4): clsx@^2.1.1, tailwind-merge@^3.7.1, clsx, tailwind-merge
 
-### Community 109 - "AGENTS.md — Pizza Fruzta"
+### Community 109 - "AGENTS.md — Pizza Fuzta"
 
 Cohesion: 0.14
-Nodes (13): AGENTS.md — Pizza Fruzta, Architecture rules, Commands, Definition of done, Do NOT decide these yourself — ask, Non-negotiable business rules, Project summary, Repository layout (+5 more)
+Nodes (13): AGENTS.md — Pizza Fuzta, Architecture rules, Commands, Definition of done, Do NOT decide these yourself — ask, Non-negotiable business rules, Project summary, Repository layout (+5 more)
 
 ### Community 110 - "VoidOrder.php"
 
@@ -961,7 +961,7 @@ Nodes (14): {closure#1}(), StoreModifierGroupRequest, {closure#1}(), UpdateModif
 Cohesion: 0.29
 Nodes (6): Desain, Desain: Laporan Penjualan per Channel, Keputusan owner (2026-10-31), Niat & mengapa, Non-goal, Yang ditinggalkan untuk builder
 
-### Community 195 - "Penjelasan Lengkap Website Fuzta Pizza"
+### Community 195 - "Penjelasan Lengkap Website Pizza Fuzta"
 
 Cohesion: 0.18
 Nodes (10): 16. Aksesibilitas, 17. Mode Demo (Mock), 19. Batasan dan Placeholder, 1. Ringkasan Produk, 2. Teknologi yang Digunakan, 4. Konfigurasi Environment, 5. Struktur Folder, Daftar Isi (+2 more)
@@ -971,12 +971,12 @@ Nodes (10): 16. Aksesibilitas, 17. Mode Demo (Mock), 19. Batasan dan Placeholder
 Cohesion: 0.17
 Nodes (10): CustomerOrderSummaryPayload, Akun Customer (Login, Riwayat Order, Alamat) Implementation Plan, Global Constraints, Review Focus, Self-review, Task 1: Skema, model, middleware, limiter, CORS, Task 2: Register, login, logout, token, prune, Task 3: Profil + alamat (+2 more)
 
-### Community 199 - "PRD — Fuzta Pizza (Aplikasi Customer)"
+### Community 199 - "PRD — Pizza Fuzta (Aplikasi Customer)"
 
 Cohesion: 0.15
 Nodes (12): 10. Status Verifikasi, 1. Ringkasan Produk, 2. Pengguna & Peran, 3. Masalah yang Diselesaikan, 4.1 Termasuk (dibangun), 4.2 Tidak termasuk (di luar MVP), 4. Ruang Lingkup, 5. Alur Utama (+4 more)
 
-### Community 200 - "Flowchart — Fuzta Pizza"
+### Community 200 - "Flowchart — Pizza Fuzta"
 
 Cohesion: 0.20
 Nodes (9): 1. Peta Aplikasi (halaman & route), 2. Alur Belanja (customer), 3. Alur Checkout (detail), 4. Alur Autentikasi, 5. Alur Lacak Pesanan, 6. Alur Riwayat & Alamat, 7. Alur Data (lapisan), 8. Titik Temu dengan Staf (+1 more)
@@ -991,7 +991,7 @@ Nodes (4): StoreCustomerDeviceRequest, RegisterCustomerDevice, DeviceController,
 Cohesion: 0.25
 Nodes (3): AddressController, OrderHistoryController, BiteshipWebhookController
 
-### Community 206 - "Pizza Fruzta — Digital Ordering & Multi-Branch Operations Platform"
+### Community 206 - "Pizza Fuzta — Digital Ordering & Multi-Branch Operations Platform"
 
 Cohesion: 0.15
 Nodes (12): 14. Risks and Mitigations, 16. Delivery Plan, 17. Definition of Done, 18. Final Recommendation, 2. Problem Statement, 3.1 Goals, 3.2 Initial Success Metrics, 3. Goals and Success Metrics (+4 more)
@@ -1046,10 +1046,10 @@ Nodes (5): blank_issues_enabled, contact_links, about, name, url
 Cohesion: 0.33
 Nodes (5): Cara pengujian, Catatan untuk reviewer, Jenis perubahan, Ringkasan, Tangkapan layar
 
-### Community 222 - "Pizza Fruzta"
+### Community 222 - "Pizza Fuzta"
 
 Cohesion: 0.17
-Nodes (12): Cashier shifts, Customer API (`/api/v1`), Known open items, Local setup, Operations, Pizza Fruzta, Product photos, Project layout (+4 more)
+Nodes (12): Cashier shifts, Customer API (`/api/v1`), Known open items, Local setup, Operations, Pizza Fuzta, Product photos, Project layout (+4 more)
 
 ### Community 224 - "OrderItem"
 
@@ -1146,10 +1146,10 @@ Nodes (14): Task 2: Section "Order per channel" di Sales.vue + PRD, branch, Bran
 Cohesion: 0.29
 Nodes (7): Fallback and limitations, Printer model and connection options, RawBT setup, Receipt printing — operations checklist, Recording the hardware check, Test print checklist, What the software produces
 
-### Community 269 - "Pizza Fruzta In-Branch Operations Implementation Plan"
+### Community 269 - "Pizza Fuzta In-Branch Operations Implementation Plan"
 
 Cohesion: 0.18
-Nodes (10): Global Constraints, Phase 2: Catalog and ordering, Phase 3: Payments, POS, and kitchen, Phase 4: Inventory and reporting, Pizza Fruzta In-Branch Operations Implementation Plan, Review Focus, Self-Review, Task 6: Kitchen display with polling and status history (+2 more)
+Nodes (10): Global Constraints, Phase 2: Catalog and ordering, Phase 3: Payments, POS, and kitchen, Phase 4: Inventory and reporting, Pizza Fuzta In-Branch Operations Implementation Plan, Review Focus, Self-Review, Task 6: Kitchen display with polling and status history (+2 more)
 
 ### Community 270 - "BiteshipDeliveryTest.php"
 
@@ -1161,10 +1161,10 @@ Nodes (5): {closure#1}(), {closure#10}(), {closure#3}(), {closure#5}(), {closure
 Cohesion: 0.18
 Nodes (7): Desain, Desain: Jam Operasional Cabang, Keputusan owner (2026-10-31), Niat & mengapa, Non-goal, Tes, isOpenNow()
 
-### Community 273 - "Fuzta Pizza (Vue 3 + TypeScript + Tailwind + Vue Router + Pinia)"
+### Community 273 - "Pizza Fuzta (Vue 3 + TypeScript + Tailwind + Vue Router + Pinia)"
 
 Cohesion: 0.29
-Nodes (6): Alur pesan (disederhanakan), Fuzta Pizza (Vue 3 + TypeScript + Tailwind + Vue Router + Pinia), Mode demo vs backend, Placeholder, Saat dokumentasi API backend datang, Struktur
+Nodes (6): Alur pesan (disederhanakan), Pizza Fuzta (Vue 3 + TypeScript + Tailwind + Vue Router + Pinia), Mode demo vs backend, Placeholder, Saat dokumentasi API backend datang, Struktur
 
 ### Community 274 - "11. Data Model — Initial Entities"
 
@@ -1311,10 +1311,10 @@ Nodes (4): CustomerOrderData, Customer API (Katalog + Checkout + DOKU + Biteship
 Cohesion: 0.53
 Nodes (3): {closure#2}(), {closure#3}(), {closure#4}()
 
-### Community 322 - "Audit API Backend Pizza Fruzta — untuk Persiapan Integrasi Frontend"
+### Community 322 - "Audit API Backend Pizza Fuzta — untuk Persiapan Integrasi Frontend"
 
 Cohesion: 0.12
-Nodes (16): 1. Hal yang harus kamu verifikasi sendiri, 2. Pertanyaan untuk tim backend, 3. Rekomendasi urutan implementasi, Audit API Backend Pizza Fruzta — untuk Persiapan Integrasi Frontend, G. CORS, I.1 Dibaca penuh, I.2 Tidak ada / tidak bisa diakses, I.3 Hasil pemindaian rahasia ter-commit (+8 more)
+Nodes (16): 1. Hal yang harus kamu verifikasi sendiri, 2. Pertanyaan untuk tim backend, 3. Rekomendasi urutan implementasi, Audit API Backend Pizza Fuzta — untuk Persiapan Integrasi Frontend, G. CORS, I.1 Dibaca penuh, I.2 Tidak ada / tidak bisa diakses, I.3 Hasil pemindaian rahasia ter-commit (+8 more)
 
 ### Community 323 - "10. State Management (Pinia)"
 

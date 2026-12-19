@@ -1,4 +1,4 @@
-# Pizza Fruzta: First Release Design (In-Branch Operations)
+# Pizza Fuzta: First Release Design (In-Branch Operations)
 
 - Date: 26 October 2026
 - Status: Draft for approval
@@ -7,7 +7,7 @@
 
 ## 1. Intent and why
 
-Pizza Fruzta runs two branches with paper-based ordering and stock records. The two biggest daily problems are:
+Pizza Fuzta runs two branches with paper-based ordering and stock records. The two biggest daily problems are:
 
 1. Cashiers must walk to the kitchen to relay every order. This wastes cashier time and causes missed or misheard orders.
 2. Stock is checked manually at closing. There is no history, no shared visibility, and no reliable low-stock signal.
@@ -273,11 +273,11 @@ All data screens have loading, empty, error, and success states. All destructive
 
 ## 13. Design direction
 
-A deliberately quiet, operational interface with the Pizza Fruzta brand, not a generic dashboard.
+A deliberately quiet, operational interface with the Pizza Fuzta brand, not a generic dashboard.
 
 - Brand green: `#056A4D` (provided).
 - Yellow, orange, and red accents: taken provisionally from the supplied logo image. The provided hex codes for yellow and orange were identical to the green, so they are treated as a typo and must be confirmed before final polish.
-- Logo: text wordmark "Pizza Fruzta". No logo is invented.
+- Logo: text wordmark "Pizza Fuzta". No logo is invented.
 - Typography: Plus Jakarta Sans, chosen for a friendly, modern Indonesian character and strong small-size readability. No monospace headings.
 - Surfaces: light theme for POS and admin because counters are bright and legibility matters. Dark theme for the kitchen display because it is often viewed in a dimmer kitchen and on a large screen. No user theme toggle in this release; each surface has one fixed, tested theme.
 - Dials: ENERGY 2, RHYTHM 2, MOTION 1.

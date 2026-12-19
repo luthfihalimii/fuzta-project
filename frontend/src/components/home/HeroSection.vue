@@ -53,7 +53,7 @@ const badges = computed(() => {
           </h1>
 
           <p class="mx-auto mt-6 max-w-[32rem] text-[15px] leading-[1.7] text-white/85 lg:mx-0">
-            Dari loyang klasik sampai varian keju berlapis, Fuzta Pizza hadir dengan
+            Dari loyang klasik sampai varian keju berlapis, Pizza Fuzta hadir dengan
             adonan segar dan mozzarella bersertifikat halal.
           </p>
 

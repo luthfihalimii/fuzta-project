@@ -72,7 +72,9 @@ Only `storage/` and `bootstrap/cache/` need to be writable by `www-data`. `scrip
 Start from `.env.example` and set at least:
 
 ```dotenv
-APP_NAME="Pizza Fruzta"
+APP_NAME="Pizza Fuzta"
+VITE_APP_NAME="${APP_NAME}"
+MAILKETING_FROM_NAME="${APP_NAME}"
 APP_ENV=production
 APP_KEY=                      # php artisan key:generate --show
 APP_DEBUG=false
@@ -112,6 +114,8 @@ R2_BUCKET=...
 R2_ENDPOINT=https://<ACCOUNT_ID>.r2.cloudflarestorage.com
 R2_PUBLIC_BASE_URL=https://pub-xxx.r2.dev
 ```
+
+For existing installations, set the display names above before rebuilding assets and caching configuration. Preserve the current values of `SESSION_COOKIE`, `CACHE_PREFIX` and `REDIS_PREFIX` if they were derived from the previous app name. The migration updates only the default names of PF-01 and PF-02. Review custom branch names separately.
 
 `APP_TIMEZONE=UTC` is intentional: store UTC and display `Asia/Jakarta` through the app formatters. The backup schedule explicitly uses `Asia/Jakarta`.
 
@@ -195,7 +199,7 @@ The app uses the database queue for background work. Install `/etc/systemd/syste
 
 ```ini
 [Unit]
-Description=Pizza Fruzta queue worker
+Description=Pizza Fuzta queue worker
 After=network.target postgresql.service
 
 [Service]

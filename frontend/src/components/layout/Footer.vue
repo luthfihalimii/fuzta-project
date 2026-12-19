@@ -8,7 +8,7 @@ import { useMock } from '@/config/env'
   <footer class="mt-8 border-t border-black/[0.06] bg-crust/60">
     <div class="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr]">
       <div>
-        <img :src="logo" alt="Fuzta Pizza" class="h-10 w-auto" />
+        <img :src="logo" alt="Pizza Fuzta" class="h-10 w-auto" />
         <p class="lede mt-3 max-w-xs">
           Pizza halal dengan adonan segar, dipanggang saat dipesan, dan diantar panas ke pintu Anda.
         </p>
@@ -42,7 +42,7 @@ import { useMock } from '@/config/env'
 
     <div class="border-t border-black/[0.06] bg-emerald-950">
       <div class="container-page flex flex-col items-center justify-between gap-2 py-4 text-xs text-white/70 sm:flex-row">
-        <p>© {{ new Date().getFullYear() }} Fuzta Pizza. Semua hak dilindungi.</p>
+        <p>© {{ new Date().getFullYear() }} Pizza Fuzta. Semua hak dilindungi.</p>
         <p>Dibuat dengan 🍕 di Indonesia</p>
       </div>
     </div>

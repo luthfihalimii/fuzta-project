@@ -49,7 +49,7 @@ class SendPasswordResetCode
         try {
             $this->mailer->send(
                 (string) $customer->email,
-                'Kode reset password Pizza Fruzta',
+                'Kode reset password Pizza Fuzta',
                 $this->html($customer, $code),
             );
         } catch (Throwable $exception) {
@@ -67,7 +67,7 @@ class SendPasswordResetCode
         return <<<HTML
         <html><body>
         <p>Halo {$name},</p>
-        <p>Kode reset password Pizza Fruzta kamu:</p>
+        <p>Kode reset password Pizza Fuzta kamu:</p>
         <p style="font-size:28px;letter-spacing:6px"><strong>{$code}</strong></p>
         <p>Kode berlaku 10 menit. Abaikan email ini jika kamu tidak meminta reset.</p>
         </body></html>

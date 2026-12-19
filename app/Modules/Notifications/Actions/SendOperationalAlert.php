@@ -72,7 +72,7 @@ class SendOperationalAlert
         <html><body>
         <h2>{$title}</h2>
         <ul>{$items}</ul>
-        <p>Pizza Fruzta</p>
+        <p>Pizza Fuzta</p>
         </body></html>
         HTML;
     }

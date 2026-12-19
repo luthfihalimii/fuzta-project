@@ -190,7 +190,7 @@ function logout(): void {
                     class="ml-2 text-xl font-semibold tracking-tight whitespace-nowrap hover:underline"
                     :class="{ 'lg:hidden': compact }"
                     @click="closeDrawer"
-                    >Pizza <span class="text-lime-accent">Fruzta</span></Link
+                    >Pizza <span class="text-lime-accent">Fuzta</span></Link
                 >
                 <button
                     type="button"
@@ -288,7 +288,7 @@ function logout(): void {
                     <StaffIcon name="panel" /> Menu
                 </button>
                 <span class="font-semibold"
-                    >Pizza <span class="text-lime-accent">Fruzta</span></span
+                    >Pizza <span class="text-lime-accent">Fuzta</span></span
                 >
             </header>
             <main id="main" class="mx-auto w-full max-w-6xl px-4 py-6">

@@ -54,7 +54,7 @@ Create each order in the POS and confirm the receipt page.
 Receipt text for the cash order:
 
 ```text
-Pizza Fruzta Pusat
+Pizza Fuzta Pusat
 No. pesanan: PF-PF-01-20261027-0001
 Waktu: 27 Okt 2026, 09:42
 Tipe: Dine-in    Meja: A-01
@@ -137,7 +137,7 @@ Keju Mozzarella balance: 1100 g
 
 Signed in as `kasir.pf-02@pizzafruzta.test` and opened `/pos/orders?branch=1` to try to read branch 1 data.
 
-- Branch shown: Pizza Fruzta Cabang 2.
+- Branch shown: Pizza Fuzta Cabang 2.
 - PF-01 cash order: not visible.
 - PF-01 QRIS order: not visible.
 - PF-01 unpaid order: not visible.

@@ -1,10 +1,10 @@
-# AGENTS.md — Pizza Fruzta
+# AGENTS.md — Pizza Fuzta
 
 Instructions for AI coding agents working in this repository. Read this file first, then `PRD.md` for product context. If the two conflict, stop and ask; do not guess.
 
 ## Project summary
 
-Pizza Fruzta is a digital ordering and multi-branch operations platform for a pizza business (initially 2 branches, Indonesia). One shared backend serves:
+Pizza Fuzta is a digital ordering and multi-branch operations platform for a pizza business (initially 2 branches, Indonesia). One shared backend serves:
 
 - Public website and customer ordering (Vue)
 - POS, kitchen display, and admin (Vue)

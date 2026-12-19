@@ -63,7 +63,7 @@ return [
     'mailketing' => [
         'token' => env('MAILKETING_TOKEN'),
         'from_email' => env('MAILKETING_FROM_EMAIL'),
-        'from_name' => env('MAILKETING_FROM_NAME', 'Pizza Fruzta'),
+        'from_name' => env('MAILKETING_FROM_NAME', 'Pizza Fuzta'),
         'base_url' => env('MAILKETING_BASE_URL', 'https://api.mailketing.co.id/api/v2'),
     ],
 

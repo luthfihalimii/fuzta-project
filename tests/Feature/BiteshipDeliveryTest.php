@@ -35,9 +35,9 @@ class BiteshipDeliveryTest extends TestCase
         'api_key' => 'KEY-TEST',
         'base_url' => 'https://api.biteship.com',
         'couriers' => ['gojek'],
-        'shipper_name' => 'Kirim Pizza Fruzta',
+        'shipper_name' => 'Kirim Pizza Fuzta',
         'shipper_phone' => '081100000001',
-        'shipper_email' => 'ops@pizzafruzta.test',
+        'shipper_email' => 'ops@pizzafuzta.test',
         'webhook_key' => 'X-Biteship-Signature',
         'webhook_secret' => 'WH-SECRET-TEST',
     ];

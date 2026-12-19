@@ -9,7 +9,7 @@ import halal from '@/assets/logo-halal.png'
         <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-400">Janji kami</p>
         <h2 class="mt-1 font-display text-5xl font-extrabold leading-[1.0] tracking-[-0.04em] sm:text-6xl">Garansi</h2>
         <p class="mx-auto my-5 max-w-sm text-sm leading-relaxed text-white/80 md:mx-0">
-          Segar, panas, dan dikemas rapi. Seluruh menu Fuzta Pizza bersertifikat halal dan diantar tepat waktu.
+          Segar, panas, dan dikemas rapi. Seluruh menu Pizza Fuzta bersertifikat halal dan diantar tepat waktu.
         </p>
         <RouterLink :to="{ name: 'menu' }" class="btn-amber">Lihat menu</RouterLink>
       </div>

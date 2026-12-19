@@ -1,4 +1,4 @@
-# Fuzta Pizza (Vue 3 + TypeScript + Tailwind + Vue Router + Pinia)
+# Pizza Fuzta (Vue 3 + TypeScript + Tailwind + Vue Router + Pinia)
 
     bun install --frozen-lockfile
     cp .env.example .env.local

@@ -19,7 +19,7 @@ class DatabaseSeeder extends Seeder
         $first = Branch::query()->firstOrCreate(
             ['code' => 'PF-01'],
             [
-                'name' => 'Pizza Fruzta Pusat',
+                'name' => 'Pizza Fuzta Pusat',
                 'address' => 'Cabang pusat',
                 'phone' => '081200000001',
                 'is_active' => true,
@@ -29,7 +29,7 @@ class DatabaseSeeder extends Seeder
         $second = Branch::query()->firstOrCreate(
             ['code' => 'PF-02'],
             [
-                'name' => 'Pizza Fruzta Cabang 2',
+                'name' => 'Pizza Fuzta Cabang 2',
                 'address' => 'Cabang kedua',
                 'phone' => '081200000002',
                 'is_active' => true,

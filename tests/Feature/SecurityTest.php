@@ -41,7 +41,7 @@ class SecurityTest extends TestCase
         }
 
         $this->post('/login', [
-            'email' => 'other@pizzafruzta.test',
+            'email' => 'other@pizzafuzta.test',
             'password' => 'wrong',
         ])->assertRedirect();
     }

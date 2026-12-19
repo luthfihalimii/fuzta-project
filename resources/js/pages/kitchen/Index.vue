@@ -418,8 +418,7 @@ onUnmounted(() => {
                     <Link
                         href="/"
                         class="hidden text-xl font-semibold tracking-tight whitespace-nowrap hover:underline xl:block"
-                        >Pizza
-                        <span class="text-lime-accent">Fruzta</span></Link
+                        >Pizza <span class="text-lime-accent">Fuzta</span></Link
                     >
                     <h1
                         class="flex items-center gap-2 text-lg font-semibold xl:border-l xl:border-white/25 xl:pl-4"

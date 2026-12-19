@@ -1,4 +1,4 @@
-# PRD — Fuzta Pizza (Aplikasi Customer)
+# PRD — Pizza Fuzta (Aplikasi Customer)
 
 **Versi:** 1.0 (final)
 **Tanggal:** 5 November 2026

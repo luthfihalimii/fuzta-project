@@ -1,4 +1,4 @@
-# Audit API Backend Pizza Fruzta — untuk Persiapan Integrasi Frontend
+# Audit API Backend Pizza Fuzta — untuk Persiapan Integrasi Frontend
 
 **Tahap: ANALISIS SAJA. Tidak ada kode frontend maupun backend yang diubah.**
 
@@ -94,7 +94,7 @@ Buka `http://127.0.0.1:8000`.
 | Seeder | Isi |
 |---|---|
 | `UnitSeeder` | satuan (`database/seeders/UnitSeeder.php`) |
-| *(inline di DatabaseSeeder)* | 2 cabang: `PF-01` "Pizza Fruzta Pusat", `PF-02` "Pizza Fruzta Cabang 2" |
+| *(inline di DatabaseSeeder)* | 2 cabang: `PF-01` "Pizza Fuzta Pusat", `PF-02` "Pizza Fuzta Cabang 2" |
 | *(inline di DatabaseSeeder)* | User staf: owner + kasir & dapur per cabang (semua password `password`) |
 | `SupplierSeeder` | supplier (`database/seeders/SupplierSeeder.php`) |
 | `PilotDemoSeeder` | katalog contoh: kategori, produk, varian, modifier group, bahan — **hanya bila bukan production** (`app()->isProduction()` guard) |

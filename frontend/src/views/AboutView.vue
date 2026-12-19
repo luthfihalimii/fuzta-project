@@ -7,7 +7,7 @@ import halal from '@/assets/logo-halal.png'
 const branch = useBranchStore()
 
 onMounted(() => {
-  document.title = 'Tentang Kami – Fuzta Pizza'
+  document.title = 'Tentang Kami – Pizza Fuzta'
   branch.load().catch(() => undefined)
 })
 
@@ -33,7 +33,7 @@ const stats = computed(() => {
           Dipanggang segar setiap hari
         </span>
         <h1 class="mt-6 max-w-3xl font-editorial text-[2rem] font-extrabold leading-[1.08] sm:text-5xl lg:text-6xl">
-          Tentang Fuzta Pizza
+          Tentang Pizza Fuzta
         </h1>
         <p class="mt-5 max-w-xl text-[15px] font-medium leading-[1.75] text-white/85">
           Pizza halal dengan adonan segar, dibuat dengan tangan, dan diantar selagi panas.
@@ -50,7 +50,7 @@ const stats = computed(() => {
             <img
               v-if="aboutPhotoUrl"
               :src="aboutPhotoUrl"
-              alt="Pizzaiolo Fuzta Pizza menguleni adonan"
+              alt="Pizzaiolo Pizza Fuzta menguleni adonan"
               class="aspect-[4/5] w-full object-cover"
               loading="lazy"
             />
@@ -58,7 +58,7 @@ const stats = computed(() => {
               v-else
               class="relative grid aspect-[4/5] place-items-center bg-gradient-to-br from-amber-100 via-white to-crust"
               role="img"
-              aria-label="Ilustrasi dapur Fuzta Pizza"
+              aria-label="Ilustrasi dapur Pizza Fuzta"
             >
               <div class="absolute h-4/5 w-4/5 rounded-full bg-white/70" aria-hidden="true" />
               <span class="relative text-[7rem] drop-shadow-xl" aria-hidden="true">🍕</span>
@@ -81,7 +81,7 @@ const stats = computed(() => {
               yang sabar. Karena itu setiap loyang dibuat setelah pesanan masuk, bukan disiapkan dari kemarin.
             </p>
             <p>
-              Dari loyang klasik sampai varian keju berlapis, semua menu Fuzta Pizza bersertifikat halal,
+              Dari loyang klasik sampai varian keju berlapis, semua menu Pizza Fuzta bersertifikat halal,
               sehingga Anda dan keluarga bisa makan dengan tenang.
             </p>
           </div>
@@ -104,7 +104,7 @@ const stats = computed(() => {
     </section>
 
     <!-- ===== Angka ===== -->
-    <section v-if="stats.length > 0" class="container-page pb-12 sm:pb-20" aria-label="Fuzta Pizza dalam angka">
+    <section v-if="stats.length > 0" class="container-page pb-12 sm:pb-20" aria-label="Pizza Fuzta dalam angka">
       <dl class="grid divide-y divide-black/[0.08] rounded-card bg-white shadow-soft ring-1 ring-black/[0.06] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <div v-for="stat in stats" :key="stat.label" class="px-6 py-6 text-center">
           <dd class="font-figure text-2xl font-bold tabular-nums text-emerald-800 sm:text-3xl">{{ stat.value }}</dd>
