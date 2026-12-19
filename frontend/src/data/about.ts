@@ -11,12 +11,11 @@ export interface Pillar {
   id: string
   title: string
   body: string
-  icon: string
 }
 
 export const pillars: Pillar[] = [
-  { id: 'fresh', title: 'Bahan segar', body: 'Adonan dibuat segar, mozzarella dan topping dipilih ketat. Tidak ada stok semalaman.', icon: '🌿' },
-  { id: 'handcrafted', title: 'Dibuat dengan tangan', body: 'Setiap loyang diuleni, ditata, dan dipanggang setelah pesanan Anda masuk.', icon: '🤲' },
-  { id: 'passion', title: 'Cinta pada makanan', body: 'Kami makan apa yang kami jual. Rasa yang kami sendiri mau habiskan, itu standarnya.', icon: '🔥' },
-  { id: 'guest', title: 'Kepuasan pelanggan', body: 'Halal bersertifikat, dikemas rapi, diantar panas. Ada yang kurang? Kami perbaiki.', icon: '😋' },
+  { id: 'fresh', title: 'Bahan segar', body: 'Adonan dibuat segar, mozzarella dan topping dipilih ketat. Tidak ada stok semalaman.' },
+  { id: 'handcrafted', title: 'Dibuat dengan tangan', body: 'Setiap loyang diuleni, ditata, dan dipanggang setelah pesanan Anda masuk.' },
+  { id: 'passion', title: 'Cinta pada makanan', body: 'Kami makan apa yang kami jual. Rasa yang kami sendiri mau habiskan, itu standarnya.' },
+  { id: 'guest', title: 'Kepuasan pelanggan', body: 'Halal bersertifikat, dikemas rapi, diantar panas. Ada yang kurang? Kami perbaiki.' },
 ]

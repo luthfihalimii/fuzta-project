@@ -9,7 +9,7 @@ export default {
         /** Grotesque tebal & rapat untuk judul — meniru tipografi referensi. */
         display: ['Archivo', 'Inter', 'system-ui', 'sans-serif'],
         /** Halaman Tentang Kami (Design PRD v1.0): judul editorial, isi, dan angka. */
-        editorial: ['"Playfair Display"', 'Georgia', 'serif'],
+        editorial: ['Archivo', 'Inter', 'sans-serif'],
         about: ['Raleway', 'Inter', 'system-ui', 'sans-serif'],
         figure: ['"Red Hat Mono"', 'ui-monospace', 'monospace'],
       },

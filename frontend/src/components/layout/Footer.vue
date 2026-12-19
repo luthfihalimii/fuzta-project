@@ -43,7 +43,7 @@ import { useMock } from '@/config/env'
     <div class="border-t border-black/[0.06] bg-emerald-950">
       <div class="container-page flex flex-col items-center justify-between gap-2 py-4 text-xs text-white/70 sm:flex-row">
         <p>© {{ new Date().getFullYear() }} Fuzta Pizza. Semua hak dilindungi.</p>
-        <p>Dibuat dengan 🍕 di Indonesia</p>
+        <p>Dibuat di Indonesia</p>
       </div>
     </div>
   </footer>

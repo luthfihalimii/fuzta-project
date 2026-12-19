@@ -10,7 +10,6 @@ const showSocial = hasSocialLinks(socialLinks)
     <div class="relative overflow-hidden rounded-card-lg bg-basil-glow p-6 text-white shadow-lift sm:p-10">
       <div class="pointer-events-none absolute inset-0 bg-grain opacity-50" aria-hidden="true" />
       <div class="pointer-events-none absolute -right-10 -top-10 h-56 w-56 rounded-full bg-amber-300/20 blur-3xl" aria-hidden="true" />
-      <span class="pointer-events-none absolute -bottom-5 right-4 hidden rotate-[-12deg] text-[7.5rem] leading-none opacity-90 drop-shadow-2xl md:block" aria-hidden="true">🍕</span>
 
       <div class="relative grid items-center gap-6 md:grid-cols-[1.3fr_1fr]">
         <div>
@@ -23,7 +22,7 @@ const showSocial = hasSocialLinks(socialLinks)
           </p>
         </div>
 
-        <div class="grid gap-2.5 md:justify-items-end md:pr-32">
+        <div class="grid gap-2.5 md:justify-items-end">
           <RouterLink
             :to="{ name: 'menu' }"
             class="inline-flex w-full items-center justify-center rounded-xl bg-white px-6 py-3 text-sm font-bold text-emerald-950 shadow-soft transition hover:-translate-y-0.5 hover:bg-amber-50 motion-reduce:hover:translate-y-0 md:w-auto"

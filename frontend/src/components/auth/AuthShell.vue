@@ -17,21 +17,14 @@ defineProps<{ title: string; subtitle: string }>()
           </h2>
         </div>
 
-        <div class="relative mt-10 grid place-items-center">
-          <span class="animate-float text-[7rem] drop-shadow-2xl" aria-hidden="true">🍕</span>
-        </div>
-
-        <ul class="relative mt-10 grid gap-2.5 text-xs font-medium text-white/80">
-          <li class="flex items-center gap-2">
-            <span class="grid h-4 w-4 place-items-center rounded-full bg-amber-400 text-[10px] font-black text-emerald-950" aria-hidden="true">✓</span>
+        <ul class="relative mt-auto grid gap-2.5 text-xs font-medium text-white/80">
+          <li class="flex items-center gap-3 border-t border-white/15 pt-2.5">
             Pesan tanpa antre
           </li>
-          <li class="flex items-center gap-2">
-            <span class="grid h-4 w-4 place-items-center rounded-full bg-amber-400 text-[10px] font-black text-emerald-950" aria-hidden="true">✓</span>
+          <li class="flex items-center gap-3 border-t border-white/15 pt-2.5">
             Simpan alamat favorit
           </li>
-          <li class="flex items-center gap-2">
-            <span class="grid h-4 w-4 place-items-center rounded-full bg-amber-400 text-[10px] font-black text-emerald-950" aria-hidden="true">✓</span>
+          <li class="flex items-center gap-3 border-t border-white/15 pt-2.5">
             Lacak status pesanan
           </li>
         </ul>

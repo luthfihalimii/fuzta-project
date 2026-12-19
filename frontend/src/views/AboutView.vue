@@ -24,15 +24,13 @@ const stats = computed(() => {
 </script>
 
 <template>
-  <div class="font-about">
+  <div>
     <!-- ===== Pembuka ===== -->
     <section class="relative overflow-hidden bg-basil-glow text-white">
       <div class="pointer-events-none absolute inset-0 bg-grain opacity-60" aria-hidden="true" />
       <div class="container-page relative py-14 sm:py-20">
-        <span class="inline-flex animate-float items-center gap-2 rounded-full bg-amber-400 px-4 py-2 text-xs font-bold text-emerald-950 shadow-soft">
-          Dipanggang segar setiap hari
-        </span>
-        <h1 class="mt-6 max-w-3xl font-editorial text-[2rem] font-extrabold leading-[1.08] sm:text-5xl lg:text-6xl">
+        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-300">Dipanggang segar setiap hari</p>
+        <h1 class="mt-6 max-w-3xl font-display text-[2rem] font-extrabold leading-[1.08] sm:text-5xl lg:text-6xl">
           Tentang Fuzta Pizza
         </h1>
         <p class="mt-5 max-w-xl text-[15px] font-medium leading-[1.75] text-white/85">
@@ -43,26 +41,16 @@ const stats = computed(() => {
 
     <!-- ===== Editorial: foto kiri, cerita + pilar kanan ===== -->
     <section class="container-page py-12 sm:py-20" aria-labelledby="about-story">
-      <div class="grid items-start gap-10 lg:grid-cols-2 lg:gap-16">
+      <div class="grid items-start gap-10 lg:gap-16" :class="aboutPhotoUrl ? 'lg:grid-cols-2' : 'mx-auto max-w-3xl'">
         <!-- Foto -->
-        <figure class="relative lg:sticky lg:top-28">
-          <div class="overflow-hidden rounded-[2rem] bg-crust shadow-lift ring-1 ring-black/[0.06]">
+        <figure v-if="aboutPhotoUrl" class="relative lg:sticky lg:top-28">
+          <div class="overflow-hidden rounded-2xl bg-crust ring-1 ring-black/[0.06]">
             <img
-              v-if="aboutPhotoUrl"
               :src="aboutPhotoUrl"
               alt="Pizzaiolo Fuzta Pizza menguleni adonan"
               class="aspect-[4/5] w-full object-cover"
               loading="lazy"
             />
-            <div
-              v-else
-              class="relative grid aspect-[4/5] place-items-center bg-gradient-to-br from-amber-100 via-white to-crust"
-              role="img"
-              aria-label="Ilustrasi dapur Fuzta Pizza"
-            >
-              <div class="absolute h-4/5 w-4/5 rounded-full bg-white/70" aria-hidden="true" />
-              <span class="relative text-[7rem] drop-shadow-xl" aria-hidden="true">🍕</span>
-            </div>
           </div>
           <figcaption class="absolute -bottom-4 left-5 flex items-center gap-3 rounded-full bg-white py-2 pl-2 pr-5 shadow-soft ring-1 ring-black/[0.06]">
             <img :src="halal" alt="" class="h-9 w-auto" />
@@ -72,7 +60,7 @@ const stats = computed(() => {
 
         <!-- Narasi + pilar -->
         <div class="min-w-0 pt-2 lg:pt-0">
-          <h2 id="about-story" class="font-editorial text-[2rem] font-extrabold leading-[1.1] text-emerald-950 sm:text-4xl">
+          <h2 id="about-story" class="font-display text-[2rem] font-extrabold leading-[1.1] text-emerald-950 sm:text-4xl">
             Pizza yang dibuat untuk dinikmati, bukan sekadar dikirim
           </h2>
           <div class="mt-5 grid max-w-prose gap-4 text-[15px] font-medium leading-[1.8] text-neutral-600">
@@ -86,19 +74,24 @@ const stats = computed(() => {
             </p>
           </div>
 
-          <ul class="mt-8 grid gap-4 sm:grid-cols-2">
+          <div v-if="!aboutPhotoUrl" class="mt-6 inline-flex items-center gap-3 rounded-full bg-white py-2 pl-2 pr-5 ring-1 ring-black/[0.08]">
+            <img :src="halal" alt="" class="h-9 w-auto" />
+            <span class="text-xs font-bold text-emerald-950">Bersertifikat Halal Indonesia</span>
+          </div>
+
+          <ol class="mt-10 border-t border-black/10">
             <li
-              v-for="pillar in pillars"
+              v-for="(pillar, i) in pillars"
               :key="pillar.id"
-              class="rounded-card-sm bg-crust p-5 ring-1 ring-black/[0.04]"
+              class="flex gap-5 border-b border-black/10 py-5"
             >
-              <span class="grid h-11 w-11 place-items-center rounded-full bg-white text-xl shadow-soft" aria-hidden="true">
-                {{ pillar.icon }}
-              </span>
-              <h3 class="mt-4 font-editorial text-lg font-bold leading-snug text-emerald-950">{{ pillar.title }}</h3>
-              <p class="mt-1.5 text-sm font-medium leading-relaxed text-neutral-600">{{ pillar.body }}</p>
+              <span class="w-8 shrink-0 font-figure text-sm font-bold tabular-nums text-emerald-700">{{ String(i + 1).padStart(2, '0') }}</span>
+              <div>
+                <h3 class="font-display text-base font-extrabold text-emerald-950">{{ pillar.title }}</h3>
+                <p class="mt-1 text-sm font-medium leading-relaxed text-neutral-600">{{ pillar.body }}</p>
+              </div>
             </li>
-          </ul>
+          </ol>
         </div>
       </div>
     </section>
@@ -118,7 +111,7 @@ const stats = computed(() => {
       <div class="relative overflow-hidden rounded-card-lg bg-amber-glow p-8 text-emerald-950 shadow-soft sm:p-12">
         <div class="pointer-events-none absolute inset-0 bg-grain opacity-50" aria-hidden="true" />
         <div class="relative flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
-          <h2 class="max-w-md font-editorial text-3xl font-extrabold leading-[1.1] sm:text-4xl">
+          <h2 class="max-w-md font-display text-3xl font-extrabold leading-[1.1] sm:text-4xl">
             Lapar? Pizza hangat tinggal satu klik.
           </h2>
           <RouterLink :to="{ name: 'menu' }" class="btn-primary shrink-0 px-8 py-4 text-base">Lihat menu</RouterLink>
@@ -128,8 +121,3 @@ const stats = computed(() => {
   </div>
 </template>
 
-<style scoped>
-@media (prefers-reduced-motion: reduce) {
-  .animate-float { animation: none; }
-}
-</style>
