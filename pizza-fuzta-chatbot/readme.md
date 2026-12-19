@@ -1,7 +1,7 @@
 # 🍕 Pizza Fuzta Chatbot
 ### AI-Powered Business Assistant for UMKM Pizza Fuzta
 
-## 1. Project Overview
+## 1. About ProjectProject Overview
 
 Pizza Fuzta Chatbot merupakan sistem chatbot berbasis Artificial Intelligence (AI) yang dikembangkan untuk membantu operasional bisnis dan menyediakan informasi bagi pemilik usaha, kasir, serta pelanggan Pizza Fuzta.
 
@@ -23,18 +23,15 @@ Tujuan pengembangan Pizza Fuzta Chatbot adalah:
 - Menerapkan pembatasan akses berdasarkan peran pengguna.
 
 ## 3. Business Problem
+### Permasalahan yang Ingin Diselesaikan
 
-Dalam menjalankan operasional bisnis, Pizza Fuzta membutuhkan akses informasi yang cepat dan terstruktur untuk mendukung aktivitas bisnis sehari-hari.
+Dalam menjalankan operasional bisnis, Pizza Fuzta yang memiliki dua outlet, yaitu Karah dan Medokan, menghasilkan berbagai data, mulai dari transaksi penjualan, omzet, persediaan stok, hingga informasi produk dan layanan. Data tersebut memiliki peran penting dalam mendukung aktivitas bisnis sehari-hari. Namun, banyaknya informasi yang perlu dipantau menjadi tantangan tersendiri bagi owner, terutama dalam memperoleh gambaran kondisi bisnis dari kedua outlet secara cepat dan menyeluruh. Proses pemeriksaan data yang masih dilakukan secara manual membuat owner perlu meluangkan waktu untuk mencari dan mengolah informasi sebelum dapat mengetahui perkembangan penjualan, memantau kondisi inventaris, maupun mengevaluasi performa masing-masing outlet.
 
-Beberapa kebutuhan yang menjadi dasar pengembangan sistem ini meliputi:
+Selain kebutuhan pemantauan operasional, owner juga membutuhkan informasi analitis yang dapat digunakan sebagai dasar dalam menentukan strategi dan mengambil keputusan bisnis. Informasi mengenai produk terlaris dan produk yang jarang dibeli pelanggan dapat membantu owner memahami pola pembelian serta mengevaluasi performa setiap produk. Data transaksi juga memiliki potensi untuk dimanfaatkan dalam menghasilkan prediksi pendapatan pada periode mendatang, sehingga owner dapat memperoleh gambaran mengenai potensi penjualan sebagai bahan pertimbangan dalam menyusun perencanaan bisnis. Di sisi lain, pemantauan stok bahan baku perlu dilakukan secara terpisah berdasarkan masing-masing outlet agar ketersediaan inventaris dapat dikelola sesuai dengan kebutuhan operasional setiap cabang.
 
-- Pemilik usaha membutuhkan informasi omzet, penjualan, dan kondisi inventaris.
-- Pemantauan stok bahan baku perlu dilakukan berdasarkan masing-masing outlet.
-- Informasi produk dan layanan perlu tersedia bagi pelanggan.
-- Data transaksi dapat dimanfaatkan untuk menghasilkan informasi analitis.
-- Informasi bisnis perlu disajikan melalui antarmuka yang mudah digunakan.
+Tidak hanya berfokus pada kebutuhan internal bisnis, Pizza Fuzta juga perlu menyediakan akses informasi yang mudah bagi pelanggan. Informasi mengenai produk, menu, dan layanan perlu tersedia secara cepat agar pelanggan dapat memperoleh informasi yang dibutuhkan tanpa harus selalu bertanya secara langsung kepada pihak usaha. Selain itu, feedback pelanggan merupakan aspek penting yang perlu diperhatikan untuk memahami pengalaman dan tingkat kepuasan pelanggan. Melalui pemantauan dan analisis feedback, owner dapat mengidentifikasi tanggapan pelanggan serta mengetahui aspek produk maupun layanan yang perlu dipertahankan atau ditingkatkan.
 
-Untuk menjawab kebutuhan tersebut, dikembangkan chatbot yang mengintegrasikan data bisnis, LLM, dan model machine learning dalam satu sistem.
+Berdasarkan berbagai kebutuhan tersebut, Pizza Fuzta memerlukan suatu sistem yang mampu mengintegrasikan data bisnis dan menyajikan informasi secara cepat, terstruktur, serta mudah diakses. Untuk menjawab kebutuhan tersebut, dikembangkan chatbot AI yang mengintegrasikan data bisnis dari database, Large Language Model (LLM), dan model machine learning dalam satu sistem. Chatbot ini memungkinkan owner memperoleh informasi operasional dan analitis melalui pertanyaan menggunakan bahasa sehari-hari, sementara pelanggan dapat mengakses informasi terkait produk dan layanan dengan lebih mudah. Integrasi model machine learning(khususnya deep learning) juga memungkinkan sistem menyediakan kemampuan prediksi pendapatan serta analisis data lainnya sesuai dengan fungsi yang dikembangkan. Dengan demikian, sistem ini diharapkan dapat mengurangi ketergantungan pada pemeriksaan data secara manual, mempermudah akses informasi, serta mendukung proses evaluasi dan pengambilan keputusan bisnis Pizza Fuzta berdasarkan data.
 
 ## 4. Proposed Solution
 
