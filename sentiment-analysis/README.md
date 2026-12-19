@@ -362,7 +362,11 @@ Keterangan:
 - `deployment/sentiment_service/` berisi paket inferensi final yang digunakan oleh backend.
 - `experiments/` berisi notebook dan laporan eksperimen. Folder ini digunakan untuk training dan evaluasi, bukan untuk menjalankan API produksi.
 - `tools/build_handover.py` membantu membangun dan memverifikasi kesesuaian paket eksperimen dengan paket deployment.
-- File model biner `.pt` dan `.joblib` dapat didistribusikan terpisah melalui paket handover atau release karena dikecualikan dari Git oleh `.gitignore`.
+- Worker di `main.py` memakai model dari `artifacts/`. Untuk menjalankan FastAPI, salin tiga berkas biner dari folder worker sebelum memeriksa checksum di bagian 6.5. Jalankan dari `sentiment-analysis/`.
+
+```bash
+cp artifacts/models/*.pt artifacts/models/*.joblib deployment/sentiment_service/artifacts/models/
+```
 
 ## 6. Installation & Setup
 
