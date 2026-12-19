@@ -31,72 +31,72 @@ File hasil akan disimpan pada direktori kerja saat notebook dijalankan.
 
 1. **Memuat Data Historis**
 
-   Dataset historis Medokan dibaca dari file Excel pada sheet `Data Transaksi Medokan`. Nilai kosong pada kolom `Metode Pembayaran` diisi dengan `Tunai` agar tidak mengganggu proses pengelompokan.
+    Dataset historis Medokan dibaca dari file Excel pada sheet `Data Transaksi Medokan`. Nilai kosong pada kolom `Metode Pembayaran` diisi dengan `Tunai` agar tidak mengganggu proses pengelompokan.
 
 2. **Menghitung Harga Satuan Produk**
 
-   Harga satuan dihitung dari total penjualan dibagi kuantitas produk. Selanjutnya, nilai median digunakan sebagai harga referensi untuk setiap kombinasi produk dan jenis order.
+    Harga satuan dihitung dari total penjualan dibagi kuantitas produk. Selanjutnya, nilai median digunakan sebagai harga referensi untuk setiap kombinasi produk dan jenis order.
 
 3. **Menghitung Probabilitas Transaksi**
 
-   Probabilitas dihitung berdasarkan frekuensi kemunculan kombinasi Produk, Jenis Order, dan Metode Pembayaran. Distribusi kuantitas juga dihitung berdasarkan frekuensi jumlah PCS pada data historis.
+    Probabilitas dihitung berdasarkan frekuensi kemunculan kombinasi Produk, Jenis Order, dan Metode Pembayaran. Distribusi kuantitas juga dihitung berdasarkan frekuensi jumlah PCS pada data historis.
 
 4. **Menentukan Target Omzet Bulanan**
 
-   Target omzet ditentukan untuk masing-masing bulan Juli hingga Oktober 2026. Setiap bulan memiliki periode dan target penjualan yang berbeda.
+    Target omzet ditentukan untuk masing-masing bulan Juli hingga Oktober 2026. Setiap bulan memiliki periode dan target penjualan yang berbeda.
 
 5. **Menghasilkan Data Dummy**
 
-   Transaksi dibuat secara acak berdasarkan probabilitas kombinasi transaksi dan distribusi kuantitas historis. Tanggal transaksi dipilih secara acak dengan bobot akhir pekan sebesar 1,33 kali dibandingkan hari biasa agar pola transaksi akhir pekan lebih padat.
+    Transaksi dibuat secara acak berdasarkan probabilitas kombinasi transaksi dan distribusi kuantitas historis. Tanggal transaksi dipilih secara acak dengan bobot akhir pekan sebesar 1,33 kali dibandingkan hari biasa agar pola transaksi akhir pekan lebih padat.
 
 6. **Menyesuaikan Target Omzet**
 
-   Proses generasi berlangsung sampai omzet mencapai target bulanan. Apabila transaksi berikutnya menyebabkan omzet melebihi target, sistem mencari kombinasi produk dengan harga satuan paling rendah yang masih dapat dimasukkan ke dalam sisa target, menggunakan kuantitas satu.
+    Proses generasi berlangsung sampai omzet mencapai target bulanan. Apabila transaksi berikutnya menyebabkan omzet melebihi target, sistem mencari kombinasi produk dengan harga satuan paling rendah yang masih dapat dimasukkan ke dalam sisa target, menggunakan kuantitas satu.
 
-   Apabila tidak ditemukan produk yang sesuai, proses generasi untuk bulan tersebut dihentikan. Dengan demikian, omzet akhir dapat sedikit lebih rendah daripada target.
+    Apabila tidak ditemukan produk yang sesuai, proses generasi untuk bulan tersebut dihentikan. Dengan demikian, omzet akhir dapat sedikit lebih rendah daripada target.
 
 7. **Mengekspor Data Dummy**
 
-   Data yang dihasilkan disusun menggunakan struktur kolom yang sama dengan data historis, kemudian diurutkan berdasarkan waktu order dan disimpan dalam file `Medokan_Data_Dummy_Juli_Okt.xlsx`.
+    Data yang dihasilkan disusun menggunakan struktur kolom yang sama dengan data historis, kemudian diurutkan berdasarkan waktu order dan disimpan dalam file `Medokan_Data_Dummy_Juli_Okt.xlsx`.
 
 8. **Menggabungkan Data Historis dan Dummy**
 
-   Data historis diberi label `Historis`, sedangkan data hasil generasi diberi label `Dummy` pada kolom `Sumber Data`. Kedua dataset kemudian digabungkan, diurutkan berdasarkan waktu order, dan diberi nomor identifikasi baris melalui kolom `ID_Baris`.
+    Data historis diberi label `Historis`, sedangkan data hasil generasi diberi label `Dummy` pada kolom `Sumber Data`. Kedua dataset kemudian digabungkan, diurutkan berdasarkan waktu order, dan diberi nomor identifikasi baris melalui kolom `ID_Baris`.
 
-   Hasil penggabungan disimpan dalam file `Medokan_Historis_Dummy_Gabungan.xlsx`.
+    Hasil penggabungan disimpan dalam file `Medokan_Historis_Dummy_Gabungan.xlsx`.
 
 ## Target Omzet
 
 Target omzet yang digunakan dalam proses generasi:
 
-| Bulan | Periode | Target Omzet (Rp) |
-|---|---|---:|
-| Juli | 10–31 Juli 2026 | 10.337.500 |
-| Agustus | 1–31 Agustus 2026 | 18.318.000 |
-| September | 1–30 September 2026 | 21.751.000 |
-| Oktober | 1–31 Oktober 2026 | 23.314.000 |
-| **Total** | | **73.720.500** |
+| Bulan     | Periode             | Target Omzet (Rp) |
+| --------- | ------------------- | ----------------: |
+| Juli      | 10–31 Juli 2026     |        10.337.500 |
+| Agustus   | 1–31 Agustus 2026   |        18.318.000 |
+| September | 1–30 September 2026 |        21.751.000 |
+| Oktober   | 1–31 Oktober 2026   |        23.314.000 |
+| **Total** |                     |    **73.720.500** |
 
 ## Kolom Data
 
 Data Dummy menggunakan struktur kolom yang sama dengan data kasir asli:
 
-| Kolom | Keterangan |
-|---|---|
-| Waktu Order | Tanggal transaksi dilakukan. |
-| Waktu Bayar | Tanggal pembayaran transaksi. |
-| Outlet | Nama outlet, yaitu Medokan. |
-| kode produk | Kode produk yang diambil dari data historis. |
-| Produk | Nama produk yang dibeli. |
-| Kuantitas | Jumlah produk yang dibeli dalam PCS. |
-| Jenis Order | Jenis pesanan berdasarkan data historis. |
-| Metode Pembayaran | Metode pembayaran berdasarkan probabilitas historis. |
-| Sisa Tagihan (Rp.) | Sisa tagihan transaksi, diisi 0. |
-| Total Penjualan (Rp) | Hasil perkalian harga satuan dengan kuantitas. |
-| Bayar | Diisi dengan `Owner`. |
-| Order | Diisi dengan `Owner`. |
-| Sumber Data | Penanda asal data, yaitu `Historis` atau `Dummy`. |
-| ID_Baris | Nomor identifikasi baris yang ditambahkan pada dataset gabungan. |
+| Kolom                | Keterangan                                                       |
+| -------------------- | ---------------------------------------------------------------- |
+| Waktu Order          | Tanggal transaksi dilakukan.                                     |
+| Waktu Bayar          | Tanggal pembayaran transaksi.                                    |
+| Outlet               | Nama outlet, yaitu Medokan.                                      |
+| kode produk          | Kode produk yang diambil dari data historis.                     |
+| Produk               | Nama produk yang dibeli.                                         |
+| Kuantitas            | Jumlah produk yang dibeli dalam PCS.                             |
+| Jenis Order          | Jenis pesanan berdasarkan data historis.                         |
+| Metode Pembayaran    | Metode pembayaran berdasarkan probabilitas historis.             |
+| Sisa Tagihan (Rp.)   | Sisa tagihan transaksi, diisi 0.                                 |
+| Total Penjualan (Rp) | Hasil perkalian harga satuan dengan kuantitas.                   |
+| Bayar                | Diisi dengan `Owner`.                                            |
+| Order                | Diisi dengan `Owner`.                                            |
+| Sumber Data          | Penanda asal data, yaitu `Historis` atau `Dummy`.                |
+| ID_Baris             | Nomor identifikasi baris yang ditambahkan pada dataset gabungan. |
 
 ## Pengaturan yang Bisa Diubah
 

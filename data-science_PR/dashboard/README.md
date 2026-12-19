@@ -43,15 +43,15 @@ Secara garis besar, prosesnya meliputi:
 
 Folder `dashboard/` pada repository berisi:
 
-| File/folder | Fungsi |
-|---|---|
-| `app.py` | Aplikasi utama Streamlit: membaca Data Mart, menampilkan filter, KPI, grafik, tabel, dan bagian pengelompokan produk. |
-| `clustering_service.py` | Fungsi untuk membaca tabel staging dan membentuk fitur serta hasil clustering produk untuk dashboard. |
-| `etl_fact_sales_from_staging.py` | Script ETL untuk membangun ulang tabel fakta pada Data Mart dari `mart.stg_transaksi_bersih`. |
-| `load_dummy_to_staging.py` | Script validasi dan pemuatan CSV transaksi dummy ke tabel staging PostgreSQL. |
-| `assets/logo.png` | Aset logo yang digunakan aplikasi. |
-| `requirements.txt` | Daftar dependensi Python aplikasi. |
-| `README.md` | Dokumentasi aplikasi dan cara konfigurasi. |
+| File/folder                      | Fungsi                                                                                                                |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `app.py`                         | Aplikasi utama Streamlit: membaca Data Mart, menampilkan filter, KPI, grafik, tabel, dan bagian pengelompokan produk. |
+| `clustering_service.py`          | Fungsi untuk membaca tabel staging dan membentuk fitur serta hasil clustering produk untuk dashboard.                 |
+| `etl_fact_sales_from_staging.py` | Script ETL untuk membangun ulang tabel fakta pada Data Mart dari `mart.stg_transaksi_bersih`.                         |
+| `load_dummy_to_staging.py`       | Script validasi dan pemuatan CSV transaksi dummy ke tabel staging PostgreSQL.                                         |
+| `assets/logo.png`                | Aset logo yang digunakan aplikasi.                                                                                    |
+| `requirements.txt`               | Daftar dependensi Python aplikasi.                                                                                    |
+| `README.md`                      | Dokumentasi aplikasi dan cara konfigurasi.                                                                            |
 
 Koneksi database berada di `config/database.py` pada **root proyek**, bukan di dalam folder `dashboard/`. Aplikasi mengimpor `engine` dari modul tersebut.
 
@@ -107,17 +107,17 @@ Jalankan perintah dari **root proyek** (folder yang memiliki `config/`, `dashboa
 1. Buat dan aktifkan virtual environment.
 2. Install dependensi:
 
-   ```bash
-   pip install -r dashboard/requirements.txt
-   ```
+    ```bash
+    pip install -r dashboard/requirements.txt
+    ```
 
 3. Siapkan `.env` pada root proyek sesuai kebutuhan `config/database.py`.
 4. Pastikan database PostgreSQL dapat diakses dan tabel yang dibutuhkan sudah tersedia.
 5. Jalankan aplikasi:
 
-   ```bash
-   streamlit run dashboard/app.py
-   ```
+    ```bash
+    streamlit run dashboard/app.py
+    ```
 
 Jangan mengunggah `.env` yang berisi kredensial ke GitHub.
 

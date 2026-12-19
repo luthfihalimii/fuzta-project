@@ -8,10 +8,10 @@ Metode yang digunakan merupakan **unsupervised learning**. Tidak terdapat label 
 
 Pipeline pada repository terdiri dari tiga notebook:
 
-| Notebook | Fungsi |
-|---|---|
-| `FE_Klaster_Produk_Periodik_Historis.ipynb` | Membentuk fitur produk menggunakan transaksi aktual pada periode historis bersama. |
-| `FE_Klaster_Produk_Periodik_Dummy.ipynb` | Membentuk fitur pada skenario yang memasukkan data dummy untuk eksplorasi/sensitivitas. |
+| Notebook                                            | Fungsi                                                                                                                   |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `FE_Klaster_Produk_Periodik_Historis.ipynb`         | Membentuk fitur produk menggunakan transaksi aktual pada periode historis bersama.                                       |
+| `FE_Klaster_Produk_Periodik_Dummy.ipynb`            | Membentuk fitur pada skenario yang memasukkan data dummy untuk eksplorasi/sensitivitas.                                  |
 | `Modeling_Klaster_Produk_Periodik_PostgreSQL.ipynb` | Memilih jumlah cluster, membandingkan algoritma, mengevaluasi stabilitas, membentuk profil cluster, dan menyimpan hasil. |
 
 Lokasi notebook:
@@ -31,11 +31,11 @@ modelling/
 
 Kedua notebook Feature Engineering mengambil data langsung dari PostgreSQL, bukan membaca ulang CSV transaksi mentah.
 
-| Data | Tabel PostgreSQL |
-|---|---|
-| Transaksi | `mart.stg_transaksi_bersih` |
-| Referensi harga produk | `mart.stg_harga_produk` |
-| Referensi komposisi combo | `mart.stg_harga_combo` |
+| Data                      | Tabel PostgreSQL            |
+| ------------------------- | --------------------------- |
+| Transaksi                 | `mart.stg_transaksi_bersih` |
+| Referensi harga produk    | `mart.stg_harga_produk`     |
+| Referensi komposisi combo | `mart.stg_harga_combo`      |
 
 Notebook mengimpor `engine` dari `config/database.py` pada root proyek. Karena itu, jalankan notebook dalam environment yang memiliki akses ke root proyek dan konfigurasi koneksi PostgreSQL yang valid.
 
@@ -82,16 +82,16 @@ Notebook FE melakukan proses utama berikut:
 
 ### 4.1 Parameter utama pada notebook FE
 
-| Parameter | Nilai pada notebook | Keterangan |
-|---|---:|---|
-| `TGL_MULAI` | `2025-07-30` | Awal periode analisis. |
-| `TGL_AKHIR_UTAMA` | `2026-07-09` | Akhir periode historis. |
-| `TGL_AKHIR_DUMMY` | `2026-12-12` | Akhir periode skenario dummy. |
-| `MIN_QTY` | `30` | Ambang minimum total kuantitas produk. |
-| `MIN_HARI_TERJUAL` | `10` | Ambang minimum jumlah hari produk terjual. |
-| `JENDELA_TREN` | `90` | Jendela perhitungan tren. |
-| `BATAS_SKEW_LOG` | `1.0` | Ambang skewness untuk transformasi log. |
-| `BATAS_KORELASI` | `0.90` | Ambang korelasi untuk seleksi fitur. |
+| Parameter          | Nilai pada notebook | Keterangan                                 |
+| ------------------ | ------------------: | ------------------------------------------ |
+| `TGL_MULAI`        |        `2025-07-30` | Awal periode analisis.                     |
+| `TGL_AKHIR_UTAMA`  |        `2026-07-09` | Akhir periode historis.                    |
+| `TGL_AKHIR_DUMMY`  |        `2026-12-12` | Akhir periode skenario dummy.              |
+| `MIN_QTY`          |                `30` | Ambang minimum total kuantitas produk.     |
+| `MIN_HARI_TERJUAL` |                `10` | Ambang minimum jumlah hari produk terjual. |
+| `JENDELA_TREN`     |                `90` | Jendela perhitungan tren.                  |
+| `BATAS_SKEW_LOG`   |               `1.0` | Ambang skewness untuk transformasi log.    |
+| `BATAS_KORELASI`   |              `0.90` | Ambang korelasi untuk seleksi fitur.       |
 
 Jumlah fitur akhir dapat berubah mengikuti data dan hasil seleksi fitur. Kategori dan ukuran produk digunakan sebagai metadata untuk interpretasi, bukan sebagai fitur clustering.
 
@@ -99,14 +99,14 @@ Jumlah fitur akhir dapat berubah mengikuti data dan hasil seleksi fitur. Kategor
 
 Skenario historis menghasilkan file pada `data/features/clustering/historical/`, sedangkan skenario dummy menghasilkan file pada `data/features/clustering/dummy/`.
 
-| File | Isi |
-|---|---|
-| `menu_harian.csv` | Agregasi penjualan harian per outlet dan produk. |
-| `produk_fitur_full.csv` | Informasi dan fitur seluruh produk, termasuk status kelayakan clustering. |
+| File                       | Isi                                                                                              |
+| -------------------------- | ------------------------------------------------------------------------------------------------ |
+| `menu_harian.csv`          | Agregasi penjualan harian per outlet dan produk.                                                 |
+| `produk_fitur_full.csv`    | Informasi dan fitur seluruh produk, termasuk status kelayakan clustering.                        |
 | `produk_fitur_klaster.csv` | Matriks fitur terpilih yang telah diproses dan distandardisasi; menjadi input notebook modeling. |
-| `produk_dikecualikan.csv` | Produk yang tidak memenuhi kriteria beserta alasan pengecualiannya. |
-| `scaler_produk.joblib` | Scaler dan informasi fitur yang digunakan. |
-| `periode.json` | Metadata mode, periode, jumlah transaksi, jumlah baris dummy, dan jumlah produk. |
+| `produk_dikecualikan.csv`  | Produk yang tidak memenuhi kriteria beserta alasan pengecualiannya.                              |
+| `scaler_produk.joblib`     | Scaler dan informasi fitur yang digunakan.                                                       |
+| `periode.json`             | Metadata mode, periode, jumlah transaksi, jumlah baris dummy, dan jumlah produk.                 |
 
 ## 5. Modeling Clustering
 
@@ -141,15 +141,15 @@ DBSCAN tidak termasuk dalam perbandingan final pada notebook ini.
 
 ### 5.2 Metrik evaluasi
 
-| Metrik | Interpretasi umum |
-|---|---|
-| Inertia / Elbow | Membantu melihat perubahan inertia untuk beberapa nilai `k`. |
-| Silhouette Score | Semakin tinggi umumnya semakin baik pemisahan dan kekompakan cluster. |
-| Davies-Bouldin Index | Semakin rendah umumnya semakin baik. |
-| Calinski-Harabasz Index | Semakin tinggi umumnya semakin baik. |
-| ARI antar-seed | Mengukur kesamaan hasil pada inisialisasi acak berbeda. |
-| ARI bootstrap | Mengukur konsistensi hasil pada pengambilan sampel ulang. |
-| ARI antar-model | Mengukur kesamaan hasil pengelompokan antaralgoritma. |
+| Metrik                  | Interpretasi umum                                                     |
+| ----------------------- | --------------------------------------------------------------------- |
+| Inertia / Elbow         | Membantu melihat perubahan inertia untuk beberapa nilai `k`.          |
+| Silhouette Score        | Semakin tinggi umumnya semakin baik pemisahan dan kekompakan cluster. |
+| Davies-Bouldin Index    | Semakin rendah umumnya semakin baik.                                  |
+| Calinski-Harabasz Index | Semakin tinggi umumnya semakin baik.                                  |
+| ARI antar-seed          | Mengukur kesamaan hasil pada inisialisasi acak berbeda.               |
+| ARI bootstrap           | Mengukur konsistensi hasil pada pengambilan sampel ulang.             |
+| ARI antar-model         | Mengukur kesamaan hasil pengelompokan antaralgoritma.                 |
 
 Nomor label cluster antaralgoritma tidak menunjukkan kelompok yang otomatis sama. Interpretasi perlu melihat profil dan anggota cluster, bukan hanya nomor label.
 
@@ -161,12 +161,12 @@ Bagian ini merangkum file output yang ada pada arsip proyek yang diperiksa. Angk
 
 Output `data/outputs/clustering/historical/perbandingan_empat_model.csv` mencatat:
 
-| Algoritma | Jumlah cluster | Silhouette |
-|---|---:|---:|
-| K-Means | 5 | 0.234841 |
-| Ward | 5 | 0.211632 |
-| GMM (diag) | 5 | 0.020644 |
-| K-Medoids (PAM) | 5 | 0.232507 |
+| Algoritma       | Jumlah cluster | Silhouette |
+| --------------- | -------------: | ---------: |
+| K-Means         |              5 |   0.234841 |
+| Ward            |              5 |   0.211632 |
+| GMM (diag)      |              5 |   0.020644 |
+| K-Medoids (PAM) |              5 |   0.232507 |
 
 Pada output tersebut, K-Means memiliki Silhouette tertinggi di antara empat algoritma yang dibandingkan. Namun, nilai Silhouette sekitar 0.235 masih menunjukkan pemisahan cluster yang relatif lemah. Hasil sebaiknya digunakan sebagai segmentasi deskriptif/eksploratif, bukan sebagai kelompok produk yang terpisah secara tegas.
 
@@ -199,21 +199,21 @@ Kandidat aksi pada `kandidat_aksi.csv` merupakan bahan pemeriksaan lebih lanjut,
 
 Notebook modeling menyimpan hasil utama pada `data/outputs/clustering/historical/` dan hasil perbandingan sensitivitas dummy pada `data/outputs/clustering/comparison/` jika uji tersebut berhasil dijalankan.
 
-| File | Isi |
-|---|---|
-| `produk_klaster.csv` | Label cluster K-Means dan informasi produk/fitur terkait. |
-| `produk_klaster_semua_model.csv` | Label cluster dari algoritma pembanding. |
-| `perbandingan_empat_model.csv` | Ringkasan metrik empat algoritma. |
-| `profil_semua_model.csv` | Profil fitur cluster dari masing-masing algoritma. |
-| `ari_antar_model.csv` | Kesamaan hasil antaralgoritma berdasarkan ARI. |
-| `ringkasan_cluster.csv` | Jumlah anggota, profil, silhouette, dan stabilitas cluster. |
-| `kandidat_aksi.csv` | Kandidat produk untuk ditinjau dari sisi bisnis. |
-| `metrik_k.csv` | Metrik evaluasi untuk beberapa nilai `k`. |
-| `model_klaster.joblib` | Model dan metadata pendukung untuk penggunaan ulang. |
-| `pemilihan_k.png` | Visualisasi evaluasi pemilihan jumlah cluster. |
-| `dendrogram.png` | Visualisasi hierarki untuk analisis Ward. |
-| `profil_cluster.png` | Visualisasi profil cluster. |
-| `pca_klaster.png` | Proyeksi dua dimensi hasil PCA. |
+| File                             | Isi                                                         |
+| -------------------------------- | ----------------------------------------------------------- |
+| `produk_klaster.csv`             | Label cluster K-Means dan informasi produk/fitur terkait.   |
+| `produk_klaster_semua_model.csv` | Label cluster dari algoritma pembanding.                    |
+| `perbandingan_empat_model.csv`   | Ringkasan metrik empat algoritma.                           |
+| `profil_semua_model.csv`         | Profil fitur cluster dari masing-masing algoritma.          |
+| `ari_antar_model.csv`            | Kesamaan hasil antaralgoritma berdasarkan ARI.              |
+| `ringkasan_cluster.csv`          | Jumlah anggota, profil, silhouette, dan stabilitas cluster. |
+| `kandidat_aksi.csv`              | Kandidat produk untuk ditinjau dari sisi bisnis.            |
+| `metrik_k.csv`                   | Metrik evaluasi untuk beberapa nilai `k`.                   |
+| `model_klaster.joblib`           | Model dan metadata pendukung untuk penggunaan ulang.        |
+| `pemilihan_k.png`                | Visualisasi evaluasi pemilihan jumlah cluster.              |
+| `dendrogram.png`                 | Visualisasi hierarki untuk analisis Ward.                   |
+| `profil_cluster.png`             | Visualisasi profil cluster.                                 |
+| `pca_klaster.png`                | Proyeksi dua dimensi hasil PCA.                             |
 
 File `uji_dummy.csv` berada pada `data/outputs/clustering/comparison/` dan hanya tersedia jika uji sensitivitas dummy berhasil dijalankan.
 

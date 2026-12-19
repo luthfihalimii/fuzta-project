@@ -1,36 +1,36 @@
 {
-  "created_at": "2026-12-11T14:45:20",
-  "seed": 42,
-  "namespace": "3b755d63",
-  "namespace_run_lama": "3b755d63",
-  "identik_dengan_run_lama": true,
-  "rows": {
-    "train": 14136,
-    "val": 1529,
-    "test": 1551
-  },
-  "label_distribution": {
-    "train": {
-      "Positive": 9937,
-      "Negative": 2257,
-      "Neutral": 1942
+    "created_at": "2026-12-11T14:45:20",
+    "seed": 42,
+    "namespace": "3b755d63",
+    "namespace_run_lama": "3b755d63",
+    "identik_dengan_run_lama": true,
+    "rows": {
+        "train": 14136,
+        "val": 1529,
+        "test": 1551
     },
-    "val": {
-      "Positive": 911,
-      "Negative": 378,
-      "Neutral": 240
+    "label_distribution": {
+        "train": {
+            "Positive": 9937,
+            "Negative": 2257,
+            "Neutral": 1942
+        },
+        "val": {
+            "Positive": 911,
+            "Negative": 378,
+            "Neutral": 240
+        },
+        "test": {
+            "Positive": 937,
+            "Negative": 376,
+            "Neutral": 238
+        }
     },
-    "test": {
-      "Positive": 937,
-      "Negative": 376,
-      "Neutral": 238
-    }
-  },
-  "sources_train": {
-    "GMaps_FnB": 6934,
-    "SmSA": 4317,
-    "HoASA": 1973,
-    "NusaX": 912
-  },
-  "emoji_version": "2.16.0"
+    "sources_train": {
+        "GMaps_FnB": 6934,
+        "SmSA": 4317,
+        "HoASA": 1973,
+        "NusaX": 912
+    },
+    "emoji_version": "2.16.0"
 }

@@ -1,4 +1,5 @@
 # 🍕 Pizza Fuzta Chatbot
+
 ### AI-Powered Business Assistant for UMKM Pizza Fuzta
 
 ## 1. About ProjectProject Overview
@@ -23,6 +24,7 @@ Tujuan pengembangan Pizza Fuzta Chatbot adalah:
 - Menerapkan pembatasan akses berdasarkan peran pengguna.
 
 ## 3. Business Problem
+
 ### Permasalahan yang Ingin Diselesaikan
 
 Dalam menjalankan operasional bisnis, Pizza Fuzta yang memiliki dua outlet, yaitu Karah dan Medokan, menghasilkan berbagai data, mulai dari transaksi penjualan, omzet, persediaan stok, hingga informasi produk dan layanan. Data tersebut memiliki peran penting dalam mendukung aktivitas bisnis sehari-hari. Namun, banyaknya informasi yang perlu dipantau menjadi tantangan tersendiri bagi owner, terutama dalam memperoleh gambaran kondisi bisnis dari kedua outlet secara cepat dan menyeluruh. Proses pemeriksaan data yang masih dilakukan secara manual membuat owner perlu meluangkan waktu untuk mencari dan mengolah informasi sebelum dapat mengetahui perkembangan penjualan, memantau kondisi inventaris, maupun mengevaluasi performa masing-masing outlet.
@@ -83,16 +85,16 @@ Sistem dikembangkan menggunakan arsitektur modular yang memisahkan antarmuka pen
 
 Komponen utama:
 
-| Komponen | Fungsi |
-|---|---|
-| Web Application | Antarmuka chatbot berbasis web |
-| Telegram Bot | Antarmuka chatbot melalui Telegram |
-| FastAPI | Menyediakan layanan REST API |
-| Chatbot Core | Mengelola proses percakapan |
-| RAG | Mengambil informasi berdasarkan konteks pertanyaan |
-| PostgreSQL | Menyimpan data bisnis |
-| LLM | Menghasilkan respons berbasis bahasa alami |
-| Machine Learning Models | Mendukung forecasting dan analisis bisnis |
+| Komponen                | Fungsi                                             |
+| ----------------------- | -------------------------------------------------- |
+| Web Application         | Antarmuka chatbot berbasis web                     |
+| Telegram Bot            | Antarmuka chatbot melalui Telegram                 |
+| FastAPI                 | Menyediakan layanan REST API                       |
+| Chatbot Core            | Mengelola proses percakapan                        |
+| RAG                     | Mengambil informasi berdasarkan konteks pertanyaan |
+| PostgreSQL              | Menyimpan data bisnis                              |
+| LLM                     | Menghasilkan respons berbasis bahasa alami         |
+| Machine Learning Models | Mendukung forecasting dan analisis bisnis          |
 
 ## 7. Retrieval-Augmented Generation (RAG)
 
@@ -142,11 +144,11 @@ Jika chatbot tidak dapat menjawab pertanyaan atau informasi yang dibutuhkan tida
 
 Sistem mengintegrasikan layanan LLM untuk memproses pertanyaan dan menghasilkan respons dalam bahasa alami.
 
-| Teknologi | Fungsi |
-|---|---|
-| Google Gemini API | Model LLM utama |
-| Groq API | Model LLM backup 1 |
-| OpenRouter API | Model LLM backup 2 |
+| Teknologi         | Fungsi             |
+| ----------------- | ------------------ |
+| Google Gemini API | Model LLM utama    |
+| Groq API          | Model LLM backup 1 |
+| OpenRouter API    | Model LLM backup 2 |
 
 Model dan provider yang digunakan mengikuti konfigurasi yang tersedia pada environment project.
 
@@ -204,23 +206,23 @@ Contoh pertanyaan:
 
 ## 10. Tech Stack
 
-| Teknologi | Kegunaan |
-|---|---|
-| Python | Bahasa pemrograman utama |
-| FastAPI | Backend REST API |
-| PostgreSQL | Database |
-| SQLAlchemy | Interaksi dengan database |
-| Google Gemini API | Integrasi LLM |
-| Groq API | Integrasi LLM |
-| OpenRouter API | Integrasi LLM |
-| TensorFlow | Integrasi model deep learning |
-| Scikit-learn | Machine learning |
-| Pandas | Pengolahan data |
-| NumPy | Komputasi numerik |
-| Joblib | Penyimpanan dan pemuatan model |
-| HTTPX | Komunikasi HTTP |
-| Python Telegram Bot | Integrasi Telegram |
-| Python-dotenv | Pengelolaan environment variables |
+| Teknologi           | Kegunaan                          |
+| ------------------- | --------------------------------- |
+| Python              | Bahasa pemrograman utama          |
+| FastAPI             | Backend REST API                  |
+| PostgreSQL          | Database                          |
+| SQLAlchemy          | Interaksi dengan database         |
+| Google Gemini API   | Integrasi LLM                     |
+| Groq API            | Integrasi LLM                     |
+| OpenRouter API      | Integrasi LLM                     |
+| TensorFlow          | Integrasi model deep learning     |
+| Scikit-learn        | Machine learning                  |
+| Pandas              | Pengolahan data                   |
+| NumPy               | Komputasi numerik                 |
+| Joblib              | Penyimpanan dan pemuatan model    |
+| HTTPX               | Komunikasi HTTP                   |
+| Python Telegram Bot | Integrasi Telegram                |
+| Python-dotenv       | Pengelolaan environment variables |
 
 ## 11. Project Structure
 
@@ -270,21 +272,21 @@ pizza-fuzta-chatbot/
 
 ### Penjelasan Modul
 
-| File | Fungsi |
-|---|---|
-| `app/api.py` | API untuk Pizza Fuzta Chatbot menggunakan FastAPI. Tugas utamanya adalah menjadi penghubung antara sistem chatbot dengan dua platform, yaitu Laravel dan Telegram. |
-| `app/telegram.py` | Menghubungkan pengguna Telegram dengan chatbot Pizza Fuzta melalui FastAPI. |
-| `src/chatbot.py` | Mengatur bagaimana chatbot menerima pertanyaan pengguna, memahami maksud pertanyaan, memilih fungsi yang sesuai, mengambil data, kemudian menghasilkan jawaban. |
-| `src/config.py` | Membaca file konfigurasi `links.json` dan menyimpan isinya ke variabel `LINKS` agar bisa digunakan oleh chatbot. |
-| `src/database.py` | Mengatur konfigurasi koneksi PostgreSQL, membuat database engine menggunakan SQLAlchemy, dan menguji koneksi database. |
-| `src/forecasting.py` | Mengatur berjalannya model forecasting. |
-| `src/inventory.py` | Mengambil informasi mengenai kondisi stok. |
-| `src/llm.py` | Mengatur koneksi chatbot ke provider (Gemini, Groq, OpenRouter). |
-| `src/product_analysis.py` | Melakukan analisis transaksi seperti produk terlaris dan sebagainya. |
-| `src/rag.py` | Menghubungkan pertanyaan chatbot Pizza Fuzta dengan data dari PostgreSQL. |
-| `src/sales.py` | Mengambil dan mengolah data penjualan Pizza Fuzta dari PostgreSQL. |
-| `src/sentiment_analysis.py` | Mengatur berjalannya model sentimen. |
-| `config/links.json` | Berisi link dan informasi outlet Pizza Fuzta, seperti link ShopeeFood dan sebagainya. |
+| File                        | Fungsi                                                                                                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `app/api.py`                | API untuk Pizza Fuzta Chatbot menggunakan FastAPI. Tugas utamanya adalah menjadi penghubung antara sistem chatbot dengan dua platform, yaitu Laravel dan Telegram. |
+| `app/telegram.py`           | Menghubungkan pengguna Telegram dengan chatbot Pizza Fuzta melalui FastAPI.                                                                                        |
+| `src/chatbot.py`            | Mengatur bagaimana chatbot menerima pertanyaan pengguna, memahami maksud pertanyaan, memilih fungsi yang sesuai, mengambil data, kemudian menghasilkan jawaban.    |
+| `src/config.py`             | Membaca file konfigurasi `links.json` dan menyimpan isinya ke variabel `LINKS` agar bisa digunakan oleh chatbot.                                                   |
+| `src/database.py`           | Mengatur konfigurasi koneksi PostgreSQL, membuat database engine menggunakan SQLAlchemy, dan menguji koneksi database.                                             |
+| `src/forecasting.py`        | Mengatur berjalannya model forecasting.                                                                                                                            |
+| `src/inventory.py`          | Mengambil informasi mengenai kondisi stok.                                                                                                                         |
+| `src/llm.py`                | Mengatur koneksi chatbot ke provider (Gemini, Groq, OpenRouter).                                                                                                   |
+| `src/product_analysis.py`   | Melakukan analisis transaksi seperti produk terlaris dan sebagainya.                                                                                               |
+| `src/rag.py`                | Menghubungkan pertanyaan chatbot Pizza Fuzta dengan data dari PostgreSQL.                                                                                          |
+| `src/sales.py`              | Mengambil dan mengolah data penjualan Pizza Fuzta dari PostgreSQL.                                                                                                 |
+| `src/sentiment_analysis.py` | Mengatur berjalannya model sentimen.                                                                                                                               |
+| `config/links.json`         | Berisi link dan informasi outlet Pizza Fuzta, seperti link ShopeeFood dan sebagainya.                                                                              |
 
 ## 12. Installation & Setup
 

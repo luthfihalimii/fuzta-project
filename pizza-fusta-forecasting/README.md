@@ -1,7 +1,9 @@
 # 📈 Pizza Fuzta Sales Forecasting
+
 ### Sistem Peramalan Omzet Penjualan Harian Pizza Fuzta Menggunakan BiLSTM dan Random Forest Regressor
 
 ## 1. about project
+
 ### 1.1 Project Overview
 
 Pizza Fuzta Sales Forecasting merupakan project AI Engineer yang dikembangkan untuk melakukan peramalan omzet penjualan harian pada dua outlet Pizza Fuzta, yaitu Karah dan Medokan.
@@ -13,6 +15,7 @@ Selain pengembangan model forecasting, project ini juga menerapkan algoritma Ran
 Pengembangan dilakukan secara terpisah untuk masing-masing outlet karena setiap outlet memiliki karakteristik dan pola penjualan yang berbeda.
 
 ### 1.2 Business problem
+
 Pizza Fuzta membutuhkan kemampuan untuk memperkirakan pendapatan pada periode mendatang sebagai dasar dalam menyusun perencanaan dan strategi bisnis. Selama ini, data penjualan historis belum sepenuhnya dimanfaatkan untuk menghasilkan estimasi hasil penjualan yang dapat membantu hasil penjualan mengantisipasi perkembangan penjualan. Tanpa adanya prediksi yang memadai, owner akan kesulitan memperkirakan potensi pendapatan, menentukan target penjualan, serta merencanakan kebutuhan operasional berdasarkan kondisi bisnis yang mungkin terjadi di masa mendatang.
 
 Permasalahan ini juga perlu diperhatikan karena Pizza Fuzta memiliki dua outlet, yaitu Karah dan Medokan, yang memiliki pola penjualan berbeda. Oleh karena itu, diperlukan forecasting omzet secara terpisah untuk masing-masing outlet dengan memanfaatkan data penjualan historis. Hasil peramalan diharapkan dapat memberikan gambaran mengenai estimasi pendapatan setiap outlet pada periode mendatang, sehingga owner dapat melakukan perencanaan dan mengambil keputusan bisnis secara lebih terarah berdasarkan tren penjualan sebelumnya.
@@ -123,16 +126,16 @@ Target utama forecasting adalah omzet penjualan harian yang direpresentasikan ol
 
 ### 5.2 Teknologi yang Digunakan
 
-| Teknologi | Kegunaan |
-|---|---|
-| Python | Bahasa pemrograman utama |
-| TensorFlow / Keras | Pengembangan model BiLSTM |
-| Scikit-learn | Preprocessing dan Random Forest |
-| Pandas | Pengolahan data |
-| NumPy | Komputasi numerik |
-| Matplotlib | Visualisasi data |
-| Joblib | Penyimpanan dan pemuatan model |
-| Jupyter Notebook | Eksperimen dan pengembangan model |
+| Teknologi          | Kegunaan                          |
+| ------------------ | --------------------------------- |
+| Python             | Bahasa pemrograman utama          |
+| TensorFlow / Keras | Pengembangan model BiLSTM         |
+| Scikit-learn       | Preprocessing dan Random Forest   |
+| Pandas             | Pengolahan data                   |
+| NumPy              | Komputasi numerik                 |
+| Matplotlib         | Visualisasi data                  |
+| Joblib             | Penyimpanan dan pemuatan model    |
+| Jupyter Notebook   | Eksperimen dan pengembangan model |
 
 ### 5.3 Project Structure
 
@@ -178,22 +181,22 @@ pizza-fusta-forecasting/
 
 ### Penjelasan Direktori / File
 
-| Direktori / File | Fungsi |
-|---|---|
-| `models/` | Menyimpan model forecasting, model imputasi, scaler, dan metadata. |
-| `outputs/figure/` | Menyimpan hasil visualisasi. |
-| `outputs/figures/` | Menyimpan kumpulan visualisasi eksperimen. |
-| `outputs/predictions/` | Menyimpan hasil prediksi. |
-| `src/data_loader.py` | Mengelola pengambilan data. |
-| `src/database.py` | Mengelola koneksi database. |
-| `src/forecasting.py` | Mengelola proses forecasting. |
-| `src/imputation.py` | Mengelola proses imputasi data. |
-| `src/preprocessing.py` | Mengelola preprocessing data. |
-| `src/visualization.py` | Mengelola visualisasi hasil. |
-| `main.py` | Titik masuk eksekusi program. |
-| `forecasting.ipynb` | Notebook untuk menghasilkan model forecasting. |
-| `random_forest.ipynb` | Notebook untuk menghasilkan model Random Forest untuk imputasi. |
-| `main.ipynb` | Notebook testing. |
+| Direktori / File       | Fungsi                                                             |
+| ---------------------- | ------------------------------------------------------------------ |
+| `models/`              | Menyimpan model forecasting, model imputasi, scaler, dan metadata. |
+| `outputs/figure/`      | Menyimpan hasil visualisasi.                                       |
+| `outputs/figures/`     | Menyimpan kumpulan visualisasi eksperimen.                         |
+| `outputs/predictions/` | Menyimpan hasil prediksi.                                          |
+| `src/data_loader.py`   | Mengelola pengambilan data.                                        |
+| `src/database.py`      | Mengelola koneksi database.                                        |
+| `src/forecasting.py`   | Mengelola proses forecasting.                                      |
+| `src/imputation.py`    | Mengelola proses imputasi data.                                    |
+| `src/preprocessing.py` | Mengelola preprocessing data.                                      |
+| `src/visualization.py` | Mengelola visualisasi hasil.                                       |
+| `main.py`              | Titik masuk eksekusi program.                                      |
+| `forecasting.ipynb`    | Notebook untuk menghasilkan model forecasting.                     |
+| `random_forest.ipynb`  | Notebook untuk menghasilkan model Random Forest untuk imputasi.    |
+| `main.ipynb`           | Notebook testing.                                                  |
 
 ## 6. Installation & Setup
 

@@ -1,7 +1,8 @@
 # Pizza Fuzta: Sentiment Analysis
+
 ### Klasifikasi Sentimen Ulasan Pelanggan Menggunakan Ensemble Machine Learning dan Deep Learning Tanpa Transformer
 
-Proyek **Sentiment Analysis Pizza Fuzta** dikembangkan oleh Tim Capstone Asah 2026 **A26-CS173** untuk mengelompokkan ulasan pelanggan ke dalam tiga kategori, yaitu **Negative, Neutral, dan Positive**. Model final menggunakan pendekatan *soft voting ensemble* yang menggabungkan BiLSTM, Logistic Regression, dan Linear SVM.
+Proyek **Sentiment Analysis Pizza Fuzta** dikembangkan oleh Tim Capstone Asah 2026 **A26-CS173** untuk mengelompokkan ulasan pelanggan ke dalam tiga kategori, yaitu **Negative, Neutral, dan Positive**. Model final menggunakan pendekatan _soft voting ensemble_ yang menggabungkan BiLSTM, Logistic Regression, dan Linear SVM.
 
 Layanan inferensi disediakan melalui FastAPI agar model dapat digunakan oleh aplikasi utama Pizza Fuzta. Model dapat memproses satu ulasan maupun sekumpulan ulasan tanpa melakukan training ulang.
 
@@ -17,11 +18,11 @@ Sistem mengolah teks ulasan melalui preprocessing, kemudian memprediksi sentimen
 
 Kelas sentimen yang digunakan:
 
-| Kelas | Definisi |
-|---|---|
-| **Positive** | Ulasan mengekspresikan penilaian atau pengalaman positif. |
-| **Neutral** | Ulasan tidak menunjukkan penilaian yang jelas, berisi informasi atau pertanyaan, atau memuat penilaian positif dan negatif sekaligus. |
-| **Negative** | Ulasan mengekspresikan penilaian atau pengalaman negatif. |
+| Kelas        | Definisi                                                                                                                              |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **Positive** | Ulasan mengekspresikan penilaian atau pengalaman positif.                                                                             |
+| **Neutral**  | Ulasan tidak menunjukkan penilaian yang jelas, berisi informasi atau pertanyaan, atau memuat penilaian positif dan negatif sekaligus. |
+| **Negative** | Ulasan mengekspresikan penilaian atau pengalaman negatif.                                                                             |
 
 Rating bintang pada file ulasan Pizza Fuzta tidak digunakan sebagai label sentimen. Label evaluasi eksternal dibaca dari kolom `sentiment_label`.
 
@@ -43,13 +44,13 @@ Tujuan pengembangan proyek ini adalah:
 
 Dataset utama dibentuk dari empat sumber data publik yang disaring agar lebih relevan dengan domain makanan, restoran, dan hospitality.
 
-| Dataset | Sumber | Baris awal | Baris setelah validasi | Penggunaan |
-|---|---|---:|---:|---|
-| **SmSA** | [IndoNLU](https://github.com/IndoNLP/indonlu) | 12.760 | 6.170 | Training, validation, dan testing |
-| **NusaX-Senti** | [NusaX](https://github.com/IndoNLP/nusax) | 3.000 | 1.290 | Training, validation, dan testing |
-| **HoASA** | [IndoNLU – HoASA ABSA-Airy](https://github.com/IndoNLP/indonlu) | 2.854 | 2.832 | Training, validation, dan testing |
-| **GMaps_FnB** | [FoodSense](https://github.com/athiazhr/foodsense-app), [GeoSentimenPadang](https://github.com/RozhakDev/GeoSentimenPadang), dan [Zenodo 19238471](https://zenodo.org/records/19238471) | 6.987 | 6.937 | Training saja (*train-only*) |
-| **Total** |  | **25.601** | **17.229** |  |
+| Dataset         | Sumber                                                                                                                                                                                  | Baris awal | Baris setelah validasi | Penggunaan                        |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------: | ---------------------: | --------------------------------- |
+| **SmSA**        | [IndoNLU](https://github.com/IndoNLP/indonlu)                                                                                                                                           |     12.760 |                  6.170 | Training, validation, dan testing |
+| **NusaX-Senti** | [NusaX](https://github.com/IndoNLP/nusax)                                                                                                                                               |      3.000 |                  1.290 | Training, validation, dan testing |
+| **HoASA**       | [IndoNLU – HoASA ABSA-Airy](https://github.com/IndoNLP/indonlu)                                                                                                                         |      2.854 |                  2.832 | Training, validation, dan testing |
+| **GMaps_FnB**   | [FoodSense](https://github.com/athiazhr/foodsense-app), [GeoSentimenPadang](https://github.com/RozhakDev/GeoSentimenPadang), dan [Zenodo 19238471](https://zenodo.org/records/19238471) |      6.987 |                  6.937 | Training saja (_train-only_)      |
+| **Total**       |                                                                                                                                                                                         | **25.601** |             **17.229** |                                   |
 
 Keterangan sumber:
 
@@ -66,12 +67,12 @@ Selain dataset utama, model dievaluasi menggunakan ulasan asli Pizza Fuzta dari 
 
 Setelah menghapus teks kosong dan duplikat berdasarkan teks serta label, terdapat **203 ulasan berlabel** dengan distribusi berikut:
 
-| Label | Jumlah | Persentase |
-|---|---:|---:|
-| Negative | 18 | 8,87% |
-| Neutral | 32 | 15,76% |
-| Positive | 153 | 75,37% |
-| **Total** | **203** | **100%** |
+| Label     |  Jumlah | Persentase |
+| --------- | ------: | ---------: |
+| Negative  |      18 |      8,87% |
+| Neutral   |      32 |     15,76% |
+| Positive  |     153 |     75,37% |
+| **Total** | **203** |   **100%** |
 
 File ulasan asli merupakan data mitra dan tidak disertakan dalam repository. Untuk mengulang evaluasi eksternal, siapkan file tersebut secara lokal dengan kolom teks seperti `review_text` dan kolom label seperti `sentiment_label`.
 
@@ -79,23 +80,23 @@ File ulasan asli merupakan data mitra dan tidak disertakan dalam repository. Unt
 
 Variabel utama yang digunakan dalam proses pengolahan data:
 
-| Variabel | Keterangan |
-|---|---|
-| `text` | Teks ulasan asli. |
-| `label` | Label sentimen: Negative, Neutral, atau Positive. |
-| `source` | Sumber dataset, misalnya SmSA, NusaX, HoASA, atau GMaps_FnB. |
-| `language` | Kode bahasa teks, seperti `ind`, `jav`, `eng`, atau `ind_mixed`. |
-| `train_only` | Penanda data yang hanya boleh digunakan pada training. |
-| `group_id` | Identitas kelompok untuk menjaga teks duplikat/serupa tetap berada pada split yang sama. |
-| `split` | Pembagian data: train, validation, atau test. |
+| Variabel     | Keterangan                                                                               |
+| ------------ | ---------------------------------------------------------------------------------------- |
+| `text`       | Teks ulasan asli.                                                                        |
+| `label`      | Label sentimen: Negative, Neutral, atau Positive.                                        |
+| `source`     | Sumber dataset, misalnya SmSA, NusaX, HoASA, atau GMaps_FnB.                             |
+| `language`   | Kode bahasa teks, seperti `ind`, `jav`, `eng`, atau `ind_mixed`.                         |
+| `train_only` | Penanda data yang hanya boleh digunakan pada training.                                   |
+| `group_id`   | Identitas kelompok untuk menjaga teks duplikat/serupa tetap berada pada split yang sama. |
+| `split`      | Pembagian data: train, validation, atau test.                                            |
 
 Mapping label pada model:
 
-| Label | `label_id` |
-|---|---:|
-| Negative | 0 |
-| Neutral | 1 |
-| Positive | 2 |
+| Label    | `label_id` |
+| -------- | ---------: |
+| Negative |          0 |
+| Neutral  |          1 |
+| Positive |          2 |
 
 Urutan label harus dipertahankan karena digunakan oleh artefak model dan respons API.
 
@@ -105,37 +106,37 @@ Dataset gabungan awal memiliki **25.601 baris**. Setelah pemeriksaan kualitas, p
 
 Distribusi label setelah validasi:
 
-| Label | Jumlah | Persentase |
-|---|---:|---:|
-| Negative | 3.020 | 17,53% |
-| Neutral | 2.421 | 14,05% |
-| Positive | 11.788 | 68,42% |
-| **Total** | **17.229** | **100%** |
+| Label     |     Jumlah | Persentase |
+| --------- | ---------: | ---------: |
+| Negative  |      3.020 |     17,53% |
+| Neutral   |      2.421 |     14,05% |
+| Positive  |     11.788 |     68,42% |
+| **Total** | **17.229** |   **100%** |
 
 ![Distribusi kelas pada dataset setelah validasi](experiments/reports/figures/eda_class_distribution.png)
 
-Kelas Positive merupakan kelas mayoritas, sedangkan Neutral merupakan kelas minoritas. Rasio kelas mayoritas terhadap minoritas sekitar **4,87:1**. Kondisi ini menjadi alasan penggunaan strategi penanganan *class imbalance* selama training.
+Kelas Positive merupakan kelas mayoritas, sedangkan Neutral merupakan kelas minoritas. Rasio kelas mayoritas terhadap minoritas sekitar **4,87:1**. Kondisi ini menjadi alasan penggunaan strategi penanganan _class imbalance_ selama training.
 
 ### 3.5 Pembagian Dataset
 
-Pembagian benchmark dataset dilakukan secara *stratified* dan *group-aware* menggunakan `StratifiedGroupKFold`. Kelompok teks duplikat, teks yang sangat mirip, serta terjemahan paralel NusaX dijaga agar tidak tersebar ke split berbeda.
+Pembagian benchmark dataset dilakukan secara _stratified_ dan _group-aware_ menggunakan `StratifiedGroupKFold`. Kelompok teks duplikat, teks yang sangat mirip, serta terjemahan paralel NusaX dijaga agar tidak tersebar ke split berbeda.
 
-Data benchmark dibagi dengan proporsi 70% training, 15% validation, dan 15% testing. Data GMaps_FnB ditambahkan hanya ke training. Karena tambahan *train-only* tersebut, proporsi akhir seluruh baris menjadi:
+Data benchmark dibagi dengan proporsi 70% training, 15% validation, dan 15% testing. Data GMaps_FnB ditambahkan hanya ke training. Karena tambahan _train-only_ tersebut, proporsi akhir seluruh baris menjadi:
 
-| Split | Jumlah | Persentase dari seluruh data akhir |
-|---|---:|---:|
-| Training | 14.136 | 82,11% |
-| Validation | 1.529 | 8,88% |
-| Testing | 1.551 | 9,01% |
-| **Total** | **17.216** | **100%** |
+| Split      |     Jumlah | Persentase dari seluruh data akhir |
+| ---------- | ---------: | ---------------------------------: |
+| Training   |     14.136 |                             82,11% |
+| Validation |      1.529 |                              8,88% |
+| Testing    |      1.551 |                              9,01% |
+| **Total**  | **17.216** |                           **100%** |
 
 Distribusi kelas setelah split:
 
-| Split | Negative | Neutral | Positive | Total |
-|---|---:|---:|---:|---:|
-| Training | 2.257 | 1.942 | 9.937 | 14.136 |
-| Validation | 378 | 240 | 911 | 1.529 |
-| Testing | 376 | 238 | 937 | 1.551 |
+| Split      | Negative | Neutral | Positive |  Total |
+| ---------- | -------: | ------: | -------: | -----: |
+| Training   |    2.257 |   1.942 |    9.937 | 14.136 |
+| Validation |      378 |     240 |      911 |  1.529 |
+| Testing    |      376 |     238 |      937 |  1.551 |
 
 Angka training yang mencapai 82,11% bukan kesalahan pembagian 70:15:15. Angka tersebut mencakup tambahan GMaps_FnB yang sengaja hanya digunakan pada training.
 
@@ -194,15 +195,15 @@ Pada pemeriksaan akhir AS0, tidak ditemukan kelompok, teks identik, atau ID terj
 
 Pada tahap AS1, lima keluarga model dibandingkan. Masing-masing model dilatih dengan fitur dan strategi penanganan imbalance yang sesuai.
 
-| Model | Pendekatan/Fitur | Strategi terbaik pada validation |
-|---|---|---|
-| Logistic Regression | TF-IDF kata dan karakter | Random Oversampling |
-| Linear SVM | TF-IDF kata | SMOTE; probabilitas diperoleh melalui kalibrasi sigmoid |
-| Complement Naive Bayes | TF-IDF | Random Oversampling |
-| BiLSTM | Urutan kata dan embedding yang dilatih dari awal | Weighted Random Sampler |
-| TextCNN | Urutan kata dan convolution untuk menangkap pola frasa | Smoothed Weighted Loss |
+| Model                  | Pendekatan/Fitur                                       | Strategi terbaik pada validation                        |
+| ---------------------- | ------------------------------------------------------ | ------------------------------------------------------- |
+| Logistic Regression    | TF-IDF kata dan karakter                               | Random Oversampling                                     |
+| Linear SVM             | TF-IDF kata                                            | SMOTE; probabilitas diperoleh melalui kalibrasi sigmoid |
+| Complement Naive Bayes | TF-IDF                                                 | Random Oversampling                                     |
+| BiLSTM                 | Urutan kata dan embedding yang dilatih dari awal       | Weighted Random Sampler                                 |
+| TextCNN                | Urutan kata dan convolution untuk menangkap pola frasa | Smoothed Weighted Loss                                  |
 
-Strategi seperti Class Weight, Random Oversampling, SMOTE, ADASYN, dan weighted sampling/loss dibandingkan sesuai keluarga model. Fitur TF-IDF, vocabulary, serta proses resampling hanya di-*fit* pada training.
+Strategi seperti Class Weight, Random Oversampling, SMOTE, ADASYN, dan weighted sampling/loss dibandingkan sesuai keluarga model. Fitur TF-IDF, vocabulary, serta proses resampling hanya di-_fit_ pada training.
 
 ### 4.6 Ensemble and Model Selection
 
@@ -222,15 +223,15 @@ Konfigurasi final tetap membutuhkan PyTorch karena salah satu anggotanya adalah 
 
 ### 5.1 Final Model
 
-| Komponen | Konfigurasi |
-|---|---|
-| Model final | Soft Voting Ensemble |
-| Anggota | BiLSTM + Logistic Regression + Linear SVM |
-| Metode voting | Soft voting, rata-rata probabilitas |
-| Jumlah kelas | 3: Negative, Neutral, Positive |
-| Model Transformer | Tidak digunakan |
-| Model version | `20261211-67fd3f` |
-| Waktu pembekuan | 11 Desember 2026 |
+| Komponen          | Konfigurasi                               |
+| ----------------- | ----------------------------------------- |
+| Model final       | Soft Voting Ensemble                      |
+| Anggota           | BiLSTM + Logistic Regression + Linear SVM |
+| Metode voting     | Soft voting, rata-rata probabilitas       |
+| Jumlah kelas      | 3: Negative, Neutral, Positive            |
+| Model Transformer | Tidak digunakan                           |
+| Model version     | `20261211-67fd3f`                         |
+| Waktu pembekuan   | 11 Desember 2026                          |
 
 Model TextCNN dan Complement Naive Bayes ikut dievaluasi pada tahap eksperimen, tetapi tidak termasuk konfigurasi final yang digunakan pada deployment.
 
@@ -238,32 +239,32 @@ Model TextCNN dan Complement Naive Bayes ikut dievaluasi pada tahap eksperimen, 
 
 **Hasil validation dan test untuk konfigurasi final:**
 
-| Set | Accuracy | Macro-F1 | Macro-Precision | Macro-Recall |
-|---|---:|---:|---:|---:|
-| Validation | 0,9104 | 0,8799 | 0,8889 | 0,8729 |
-| Test | 0,8962 | 0,8593 | 0,8649 | 0,8551 |
+| Set        | Accuracy | Macro-F1 | Macro-Precision | Macro-Recall |
+| ---------- | -------: | -------: | --------------: | -----------: |
+| Validation |   0,9104 |   0,8799 |          0,8889 |       0,8729 |
+| Test       |   0,8962 |   0,8593 |          0,8649 |       0,8551 |
 
 **F1-score per kelas pada test set:**
 
-| Kelas | Precision | Recall | F1-score |
-|---|---:|---:|---:|
-| Negative | 0,8228 | 0,8644 | 0,8431 |
-| Neutral | 0,8295 | 0,7563 | 0,7912 |
-| Positive | 0,9425 | 0,9445 | 0,9435 |
+| Kelas    | Precision | Recall | F1-score |
+| -------- | --------: | -----: | -------: |
+| Negative |    0,8228 | 0,8644 |   0,8431 |
+| Neutral  |    0,8295 | 0,7563 |   0,7912 |
+| Positive |    0,9425 | 0,9445 |   0,9435 |
 
 ![Confusion matrix model final pada test set](experiments/reports/figures/as2_test_confusion_matrices.png)
 
 **Evaluasi eksternal pada ulasan asli Pizza Fuzta (203 ulasan):**
 
-| Metrik | Hasil |
-|---|---:|
-| Accuracy | 0,8867 |
-| Macro-F1 | 0,7997 |
+| Metrik          |  Hasil |
+| --------------- | -----: |
+| Accuracy        | 0,8867 |
+| Macro-F1        | 0,7997 |
 | Macro-Precision | 0,7797 |
-| Macro-Recall | 0,8429 |
-| F1 Negative | 0,7556 |
-| F1 Neutral | 0,7000 |
-| F1 Positive | 0,9435 |
+| Macro-Recall    | 0,8429 |
+| F1 Negative     | 0,7556 |
+| F1 Neutral      | 0,7000 |
+| F1 Positive     | 0,9435 |
 
 ![Confusion matrix evaluasi eksternal Pizza Fuzta](experiments/reports/figures/as2_fuzta_confusion_final.png)
 
@@ -294,19 +295,19 @@ Angka waktu tersebut merupakan hasil pengujian inferensi lokal di dalam proses P
 
 ### 5.5 Technology Stack
 
-| Teknologi | Kegunaan |
-|---|---|
-| Python | Bahasa pemrograman utama |
-| Pandas dan NumPy | Pengolahan data dan komputasi numerik |
-| Scikit-learn | TF-IDF, Logistic Regression, Linear SVM, evaluasi, dan kalibrasi probabilitas |
-| Imbalanced-learn | Pipeline dan strategi penanganan class imbalance |
-| PyTorch | Pengembangan dan inferensi model BiLSTM |
-| Emoji | Normalisasi emoji menjadi token teks |
-| FastAPI | Penyedia REST API untuk inferensi |
-| Uvicorn | Menjalankan server FastAPI |
-| Matplotlib dan Seaborn | Visualisasi EDA dan hasil evaluasi |
-| Jupyter Notebook / Google Colab | Eksperimen dan training model |
-| Joblib | Penyimpanan pipeline Scikit-learn |
+| Teknologi                       | Kegunaan                                                                      |
+| ------------------------------- | ----------------------------------------------------------------------------- |
+| Python                          | Bahasa pemrograman utama                                                      |
+| Pandas dan NumPy                | Pengolahan data dan komputasi numerik                                         |
+| Scikit-learn                    | TF-IDF, Logistic Regression, Linear SVM, evaluasi, dan kalibrasi probabilitas |
+| Imbalanced-learn                | Pipeline dan strategi penanganan class imbalance                              |
+| PyTorch                         | Pengembangan dan inferensi model BiLSTM                                       |
+| Emoji                           | Normalisasi emoji menjadi token teks                                          |
+| FastAPI                         | Penyedia REST API untuk inferensi                                             |
+| Uvicorn                         | Menjalankan server FastAPI                                                    |
+| Matplotlib dan Seaborn          | Visualisasi EDA dan hasil evaluasi                                            |
+| Jupyter Notebook / Google Colab | Eksperimen dan training model                                                 |
+| Joblib                          | Penyimpanan pipeline Scikit-learn                                             |
 
 ### 5.6 Project Structure
 
@@ -392,18 +393,18 @@ Untuk mengulang eksperimen:
 
 Paket inferensi berada di `deployment/sentiment_service/`. Lingkungan training yang tercatat menggunakan Python **3.13.18**. Gunakan versi Python minor yang sama dan pertahankan versi dependency utama, khususnya Scikit-learn dan PyTorch, agar artefak model dapat dimuat secara konsisten.
 
-| Komponen | Versi yang tercatat |
-|---|---:|
-| Python | 3.13.18 |
-| NumPy | 2.4.6 |
-| Scikit-learn | 1.6.1 |
-| PyTorch | 2.14.1 |
-| imbalanced-learn | 0.14.2 |
-| Joblib | 1.6.0 |
-| emoji | 2.16.0 |
-| FastAPI | 0.165.0 |
-| Uvicorn | 0.55.0 |
-| Pydantic | 2.14.4 |
+| Komponen         | Versi yang tercatat |
+| ---------------- | ------------------: |
+| Python           |             3.13.18 |
+| NumPy            |               2.4.6 |
+| Scikit-learn     |               1.6.1 |
+| PyTorch          |              2.14.1 |
+| imbalanced-learn |              0.14.2 |
+| Joblib           |               1.6.0 |
+| emoji            |              2.16.0 |
+| FastAPI          |             0.165.0 |
+| Uvicorn          |              0.55.0 |
+| Pydantic         |              2.14.4 |
 
 Versi dependency model tercatat di `deployment/sentiment_service/artifacts/versions.json` dan `requirements-lock.txt`. Dependency layanan API tercantum di `deployment/sentiment_service/requirements.txt`. TensorFlow tidak digunakan.
 
@@ -506,11 +507,11 @@ Contoh respons:
 
 ```json
 {
-  "status": "ok",
-  "model_version": "20261211-67fd3f",
-  "method": "soft",
-  "members": ["bilstm", "logreg", "linear_svm"],
-  "labels": ["negative", "neutral", "positive"]
+    "status": "ok",
+    "model_version": "20261211-67fd3f",
+    "method": "soft",
+    "members": ["bilstm", "logreg", "linear_svm"],
+    "labels": ["negative", "neutral", "positive"]
 }
 ```
 
@@ -529,7 +530,7 @@ Request:
 
 ```json
 {
-  "text": "Pizzanya enak banget, kejunya melimpah dan pelayanannya ramah! 😍"
+    "text": "Pizzanya enak banget, kejunya melimpah dan pelayanannya ramah! 😍"
 }
 ```
 
@@ -545,33 +546,33 @@ Contoh hasil prediksi untuk input pengujian tersebut:
 
 ```json
 {
-  "text": "Pizzanya enak banget, kejunya melimpah dan pelayanannya ramah! 😍",
-  "clean_text": "pizzanya enak banget kejunya melimpah dan pelayanannya ramah emo_wajah_tersenyum_lebar_bermata_hati",
-  "sentiment": "positive",
-  "label_id": 2,
-  "confidence": 0.9882,
-  "probabilities": {
-    "negative": 0.0004,
-    "neutral": 0.0114,
-    "positive": 0.9882
-  },
-  "method": "soft",
-  "model_version": "20261211-67fd3f"
+    "text": "Pizzanya enak banget, kejunya melimpah dan pelayanannya ramah! 😍",
+    "clean_text": "pizzanya enak banget kejunya melimpah dan pelayanannya ramah emo_wajah_tersenyum_lebar_bermata_hati",
+    "sentiment": "positive",
+    "label_id": 2,
+    "confidence": 0.9882,
+    "probabilities": {
+        "negative": 0.0004,
+        "neutral": 0.0114,
+        "positive": 0.9882
+    },
+    "method": "soft",
+    "model_version": "20261211-67fd3f"
 }
 ```
 
 Nilai pada contoh tersebut merupakan hasil satu input pengujian, bukan metrik akurasi keseluruhan model.
 
-| Field | Keterangan |
-|---|---|
-| `text` | Teks ulasan asli. |
-| `clean_text` | Teks setelah preprocessing. |
-| `sentiment` | Label prediksi: `negative`, `neutral`, atau `positive`. |
-| `label_id` | ID kelas: 0, 1, atau 2. |
-| `confidence` | Skor untuk kelas terpilih; gunakan sebagai petunjuk, bukan jaminan kebenaran. |
-| `probabilities` | Skor probabilitas untuk setiap kelas dari konfigurasi model. |
-| `method` | Metode ensemble yang digunakan. |
-| `model_version` | Versi model yang menghasilkan prediksi. |
+| Field           | Keterangan                                                                    |
+| --------------- | ----------------------------------------------------------------------------- |
+| `text`          | Teks ulasan asli.                                                             |
+| `clean_text`    | Teks setelah preprocessing.                                                   |
+| `sentiment`     | Label prediksi: `negative`, `neutral`, atau `positive`.                       |
+| `label_id`      | ID kelas: 0, 1, atau 2.                                                       |
+| `confidence`    | Skor untuk kelas terpilih; gunakan sebagai petunjuk, bukan jaminan kebenaran. |
+| `probabilities` | Skor probabilitas untuk setiap kelas dari konfigurasi model.                  |
+| `method`        | Metode ensemble yang digunakan.                                               |
+| `model_version` | Versi model yang menghasilkan prediksi.                                       |
 
 ### 7.4 Predict Multiple Reviews
 
@@ -586,10 +587,7 @@ Request:
 
 ```json
 {
-  "texts": [
-    "Pizzanya enak banget!",
-    "Pesanan datang dingin dan terlambat."
-  ]
+    "texts": ["Pizzanya enak banget!", "Pesanan datang dingin dan terlambat."]
 }
 ```
 
@@ -644,26 +642,26 @@ Simpan setidaknya teks ulasan, label hasil prediksi, waktu pemrosesan, dan `mode
 
 ### 7.7 Input Validation
 
-| Kondisi | Penanganan |
-|---|---|
-| Input bukan string atau teks kosong | HTTP 422 pada prediksi satu teks; item `error` pada batch. |
-| Teks tidak menyisakan kata setelah preprocessing | HTTP 422 atau item `error`. |
-| Field `text` atau `texts` tidak tersedia | HTTP 422 melalui validasi request. |
-| Batch kosong | HTTP 422. |
-| Batch lebih dari 1.000 item | HTTP 422. |
-| Teks lebih dari 5.000 karakter | Dipotong otomatis menjadi 5.000 karakter sebelum preprocessing. |
+| Kondisi                                          | Penanganan                                                      |
+| ------------------------------------------------ | --------------------------------------------------------------- |
+| Input bukan string atau teks kosong              | HTTP 422 pada prediksi satu teks; item `error` pada batch.      |
+| Teks tidak menyisakan kata setelah preprocessing | HTTP 422 atau item `error`.                                     |
+| Field `text` atau `texts` tidak tersedia         | HTTP 422 melalui validasi request.                              |
+| Batch kosong                                     | HTTP 422.                                                       |
+| Batch lebih dari 1.000 item                      | HTTP 422.                                                       |
+| Teks lebih dari 5.000 karakter                   | Dipotong otomatis menjadi 5.000 karakter sebelum preprocessing. |
 
 ### 7.8 Troubleshooting
 
-| Gejala | Kemungkinan penyebab | Solusi |
-|---|---|---|
-| Peringatan perbedaan versi Scikit-learn | Versi instalasi berbeda dari versi training | Gunakan versi pada `requirements.txt` di virtual environment baru. |
-| `ImportError` terkait `emoji` | Paket `emoji` belum terpasang | Instal dependency sesuai `requirements.txt`. |
-| `ModuleNotFoundError: torch` | PyTorch belum terpasang | Instal PyTorch sesuai versi dan platform yang digunakan. |
-| Error arsitektur atau bobot tidak cocok | Kode dan artefak berasal dari paket berbeda | Gunakan `model.py` dan seluruh artefak dari versi handover yang sama. |
-| Checksum gagal | Artefak rusak, tidak lengkap, atau berubah | Unduh ulang paket dan periksa kembali SHA256. |
-| API tidak dapat diakses | Server belum aktif atau host/port salah | Periksa proses Uvicorn dan konfigurasi jaringan. |
-| TestClient gagal di-import | Dependency `httpx` belum tersedia atau tidak kompatibel | Pasang versi `httpx` yang sesuai dengan FastAPI/Starlette, lalu jalankan ulang test. |
+| Gejala                                  | Kemungkinan penyebab                                    | Solusi                                                                               |
+| --------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Peringatan perbedaan versi Scikit-learn | Versi instalasi berbeda dari versi training             | Gunakan versi pada `requirements.txt` di virtual environment baru.                   |
+| `ImportError` terkait `emoji`           | Paket `emoji` belum terpasang                           | Instal dependency sesuai `requirements.txt`.                                         |
+| `ModuleNotFoundError: torch`            | PyTorch belum terpasang                                 | Instal PyTorch sesuai versi dan platform yang digunakan.                             |
+| Error arsitektur atau bobot tidak cocok | Kode dan artefak berasal dari paket berbeda             | Gunakan `model.py` dan seluruh artefak dari versi handover yang sama.                |
+| Checksum gagal                          | Artefak rusak, tidak lengkap, atau berubah              | Unduh ulang paket dan periksa kembali SHA256.                                        |
+| API tidak dapat diakses                 | Server belum aktif atau host/port salah                 | Periksa proses Uvicorn dan konfigurasi jaringan.                                     |
+| TestClient gagal di-import              | Dependency `httpx` belum tersedia atau tidak kompatibel | Pasang versi `httpx` yang sesuai dengan FastAPI/Starlette, lalu jalankan ulang test. |
 
 ### 7.9 Limitations, Security, and References
 
