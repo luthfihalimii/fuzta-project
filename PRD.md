@@ -1,10 +1,10 @@
 # Product Requirements Document (PRD)
 
-# Pizza Fruzta — Digital Ordering & Multi-Branch Operations Platform
+# Pizza Fuzta — Digital Ordering & Multi-Branch Operations Platform
 
 - **Document status:** Draft v1.0
 - **Last updated:** 26 October 2026
-- **Product owner:** Pizza Fruzta
+- **Product owner:** Pizza Fuzta
 - **Prepared for:** Product, design, and engineering
 - **Platforms:** Public website, Flutter customer app, web-based POS/admin
 - **Initial deployment:** 2 branches
@@ -13,13 +13,13 @@
 
 ## 1. Product Overview
 
-Pizza Fruzta is a digital platform for a pizza business operating across two branches. It combines a public brand website, customer ordering, point of sale (POS), kitchen order handling, warehouse and inventory management, and owner reporting into one system.
+Pizza Fuzta is a digital platform for a pizza business operating across two branches. It combines a public brand website, customer ordering, point of sale (POS), kitchen order handling, warehouse and inventory management, and owner reporting into one system.
 
 The platform will use a shared backend and central database so customer orders, in-store sales, stock movements, and reports follow consistent business rules. Each employee will see only the features and branch data permitted by their role.
 
 ### 1.1 Product Vision
 
-Make it easy for customers to discover and order Pizza Fruzta, while giving the owner reliable visibility and control over sales, stock, and daily operations across branches.
+Make it easy for customers to discover and order Pizza Fuzta, while giving the owner reliable visibility and control over sales, stock, and daily operations across branches.
 
 ### 1.2 Product Principles
 
@@ -34,7 +34,7 @@ Make it easy for customers to discover and order Pizza Fruzta, while giving the 
 
 ## 2. Problem Statement
 
-Pizza Fruzta currently operates two branches. As the business grows, managing customer orders, in-store transactions, ingredient stock, inter-branch transfers, and performance reports through disconnected tools can cause:
+Pizza Fuzta currently operates two branches. As the business grows, managing customer orders, in-store transactions, ingredient stock, inter-branch transfers, and performance reports through disconnected tools can cause:
 
 - Inconsistent menu prices and promotions.
 - Orders being missed or entered incorrectly.
@@ -51,7 +51,7 @@ The platform should reduce manual duplication and provide a consistent operation
 
 ### 3.1 Goals
 
-- Present a professional and recognizable Pizza Fruzta brand online.
+- Present a professional and recognizable Pizza Fuzta brand online.
 - Allow customers to browse the menu and place orders through a website and Flutter app.
 - Support in-store sales through a browser-based POS.
 - Manage products, recipes, ingredients, purchasing, stock, and transfers.
@@ -183,7 +183,7 @@ Pages:
 - Home
 - Menu / product detail
 - Promotions
-- About Pizza Fruzta
+- About Pizza Fuzta
 - Branch locations and opening hours
 - Contact / FAQs
 - Order entry point
@@ -286,7 +286,7 @@ Each branch has regular opening hours and can have one owner-managed schedule pe
 - **P0** Products can be enabled or disabled by branch where required.
 - **P0** Price and product details used by an order are stored as an order snapshot.
 - **P1** Scheduled promotions and time-limited menus.
-- **P1** Product-level allergen information, if supplied and verified by Pizza Fruzta.
+- **P1** Product-level allergen information, if supplied and verified by Pizza Fuzta.
 
 Implemented in the current release: one photo per product, uploaded by the owner, re-encoded server-side as JPEG (max width 1200px) and stored on a configurable disk (`IMAGES_DISK`; Cloudflare R2 in production, local `public` disk in development), with the product/table listing, product form, and POS card all deriving display URLs from the stored disk key. Multi-photo, per-variant photos, and custom photo domains remain out of scope. Detail: `docs/superpowers/specs/2026-10-31-product-photo-r2-design.md`.
 
@@ -623,7 +623,7 @@ The following is a conceptual starting point, not a finalized migration specific
 
 ## 12. UX and Design Direction
 
-The brand should feel appetizing, friendly, modern, and easy to recognize. The exact colors, typography, logo, and visual language must be confirmed with Pizza Fruzta rather than assumed.
+The brand should feel appetizing, friendly, modern, and easy to recognize. The exact colors, typography, logo, and visual language must be confirmed with Pizza Fuzta rather than assumed.
 
 ### Customer experience
 
@@ -719,7 +719,7 @@ The MVP is ready for controlled pilot use when all applicable criteria below pas
 
 ## 15. Dependencies and Open Questions
 
-These items require confirmation from Pizza Fruzta before the relevant feature is finalized.
+These items require confirmation from Pizza Fuzta before the relevant feature is finalized.
 
 ### Business and Operations
 
@@ -800,7 +800,7 @@ A feature is complete when:
 
 ## 18. Final Recommendation
 
-Build Pizza Fruzta as a **modular monolith** with:
+Build Pizza Fuzta as a **modular monolith** with:
 
 - **Laravel** for the shared backend and REST API.
 - **Vue 3 + TypeScript + Inertia.js** for the public website, POS, and admin dashboard.

@@ -1,6 +1,6 @@
-# Pizza Fruzta
+# Pizza Fuzta
 
-Digital ordering and branch operations for two Pizza Fruzta branches. Laravel serves the Inertia/Vue staff UI and the `/api/v1` customer API. The separate Vue app in `frontend/` uses that API for customer ordering.
+Digital ordering and branch operations for two Pizza Fuzta branches. Laravel serves the Inertia/Vue staff UI and the `/api/v1` customer API. The separate Vue app in `frontend/` uses that API for customer ordering.
 
 The staff UI records cash and static QRIS payments. Customer ordering uses DOKU QRIS and Biteship delivery. The [Flutter Android app](mobile/README.md) supports guest and account ordering, saved addresses, order history and reordering through the same API.
 

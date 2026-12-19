@@ -273,9 +273,9 @@ class ReportTest extends TestCase
         $owner = User::factory()->owner()->create();
         $branch = Branch::factory()->create();
         $order = Order::factory()->paid()->for($branch)->create(['total' => 100000]);
-        $product = Product::factory()->create(['name' => 'Pizza Fruzta']);
+        $product = Product::factory()->create(['name' => 'Pizza Fuzta']);
         OrderItem::factory()->for($order)->for($product)->create([
-            'product_name' => 'Pizza Fruzta',
+            'product_name' => 'Pizza Fuzta',
             'quantity' => 1,
             'line_total' => 100000,
         ]);
@@ -291,7 +291,7 @@ class ReportTest extends TestCase
                 ->where('sales.by_channel.0.label', 'Takeaway')
                 ->where('sales.by_channel.0.amount', 100000)
                 ->has('products', 1)
-                ->where('products.0.product_name', 'Pizza Fruzta')
+                ->where('products.0.product_name', 'Pizza Fuzta')
                 ->has('branches')
             );
 

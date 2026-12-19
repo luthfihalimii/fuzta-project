@@ -1,9 +1,9 @@
 openapi: 3.0.3
 info:
-  title: Pizza Fruzta Customer API
+  title: Pizza Fuzta Customer API
   version: 1.0.0
   description: |
-    Kontrak REST customer Pizza Fruzta (`/api/v1`). Katalog dan checkout tamu
+    Kontrak REST customer Pizza Fuzta (`/api/v1`). Katalog dan checkout tamu
     bersifat publik; endpoint `/me*` dan `/auth/logout` memakai bearer token.
     Server selalu otoritatif untuk harga, ongkir, total, pembayaran, dan stok.
     Dokumen naratif ada di `docs/api.md`.

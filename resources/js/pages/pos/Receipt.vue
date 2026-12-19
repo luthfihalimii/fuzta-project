@@ -65,7 +65,7 @@ const backUrl = computed(() =>
                     class="border-b border-dashed border-line pb-4 text-center"
                 >
                     <p class="text-base font-bold tracking-wide">
-                        {{ receipt.branch?.name ?? 'Pizza Fruzta' }}
+                        {{ receipt.branch?.name ?? 'Pizza Fuzta' }}
                     </p>
                     <p v-if="receipt.branch?.address" class="mt-1">
                         {{ receipt.branch.address }}
@@ -212,7 +212,7 @@ const backUrl = computed(() =>
                     class="border-t border-dashed border-line pt-4 text-center"
                 >
                     <p>Terima kasih telah memesan</p>
-                    <p>di Pizza Fruzta.</p>
+                    <p>di Pizza Fuzta.</p>
                     <p v-if="receipt.payment_status === 'paid'" class="mt-2">
                         Simpan struk ini sebagai bukti pembayaran.
                     </p>

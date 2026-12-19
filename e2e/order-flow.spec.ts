@@ -110,7 +110,7 @@ test.describe('POS to kitchen order flow', () => {
         await expect(page.locator('article').first()).toBeVisible();
 
         await page.getByRole('button', { name: 'Struk' }).first().click();
-        await expect(page.getByText(/Pizza Fruzta/i).last()).toBeVisible();
+        await expect(page.getByText(/Pizza Fuzta/i).last()).toBeVisible();
     });
 
     test('recovers a saved order after a lost response and keeps cart edits', async ({

@@ -11,7 +11,7 @@ defineProps<{ title: string; subtitle: string }>()
         <div class="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-emerald-400/20 blur-3xl" aria-hidden="true" />
 
         <div class="relative">
-          <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-300">Fuzta Pizza</p>
+          <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-300">Pizza Fuzta</p>
           <h2 class="mt-3 font-display text-4xl font-extrabold leading-[1.02] tracking-[-0.035em]">
             Pizza panas,<br />diantar cepat
           </h2>

@@ -1,6 +1,6 @@
-# Penjelasan Lengkap Website Fuzta Pizza
+# Penjelasan Lengkap Website Pizza Fuzta
 
-Dokumen ini menjelaskan **seluruh website customer Fuzta Pizza** dari sisi produk, arsitektur, halaman, komponen, state management, layanan API, aturan bisnis, desain, hingga cara menjalankan dan men-deploy-nya.
+Dokumen ini menjelaskan **seluruh website customer Pizza Fuzta** dari sisi produk, arsitektur, halaman, komponen, state management, layanan API, aturan bisnis, desain, hingga cara menjalankan dan men-deploy-nya.
 
 > Dokumen terkait yang sudah ada:
 > - `docs/PRD.md` — kebutuhan produk dan ruang lingkup fitur.
@@ -38,7 +38,7 @@ Dokumen ini menjelaskan **seluruh website customer Fuzta Pizza** dari sisi produ
 
 ## 1. Ringkasan Produk
 
-Fuzta Pizza adalah **aplikasi web pemesanan pizza untuk customer** berbasis Single Page Application (SPA). Customer dapat:
+Pizza Fuzta adalah **aplikasi web pemesanan pizza untuk customer** berbasis Single Page Application (SPA). Customer dapat:
 
 - Melihat beranda promosi dan menu terlaris.
 - Menjelajah menu, mencari produk, dan memfilter kategori.
@@ -948,7 +948,7 @@ Bagian yang sengaja belum atau tidak termasuk MVP:
 
 ## Penutup
 
-Website Fuzta Pizza adalah SPA Vue 3 yang memisahkan tampilan, state, dan akses data dengan rapi:
+Website Pizza Fuzta adalah SPA Vue 3 yang memisahkan tampilan, state, dan akses data dengan rapi:
 
 - **Views/components** fokus pada UI.
 - **Stores Pinia** menyimpan state lintas halaman.

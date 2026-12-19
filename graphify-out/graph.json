@@ -37972,7 +37972,7 @@
             "_callable": true,
             "_origin": "ast",
             "community": 322,
-            "community_name": "Audit API Backend Pizza Fruzta \u2014 untuk Persiapan Integrasi Frontend",
+            "community_name": "Audit API Backend Pizza Fuzta \u2014 untuk Persiapan Integrasi Frontend",
             "file_type": "code",
             "norm_label": "maporder()",
             "source_file": "frontend/src/services/orderService.ts",
@@ -52885,7 +52885,7 @@
             "label": "AGENTS.md",
             "_origin": "ast",
             "community": 109,
-            "community_name": "AGENTS.md \u2014 Pizza Fruzta",
+            "community_name": "AGENTS.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "page",
             "norm_label": "agents.md",
@@ -52893,14 +52893,14 @@
             "source_location": "L1"
         },
         {
-            "id": "agents_agents_md_pizza_fruzta",
-            "label": "AGENTS.md \u2014 Pizza Fruzta",
+            "id": "agents_agents_md_pizza_fuzta",
+            "label": "AGENTS.md \u2014 Pizza Fuzta",
             "_origin": "ast",
             "community": 109,
-            "community_name": "AGENTS.md \u2014 Pizza Fruzta",
+            "community_name": "AGENTS.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
-            "norm_label": "agents.md \u2014 pizza fruzta",
+            "norm_label": "agents.md \u2014 pizza fuzta",
             "source_file": "AGENTS.md",
             "source_location": "L1"
         },
@@ -52909,7 +52909,7 @@
             "label": "Architecture rules",
             "_origin": "ast",
             "community": 109,
-            "community_name": "AGENTS.md \u2014 Pizza Fruzta",
+            "community_name": "AGENTS.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "architecture rules",
@@ -52921,7 +52921,7 @@
             "label": "Commands",
             "_origin": "ast",
             "community": 109,
-            "community_name": "AGENTS.md \u2014 Pizza Fruzta",
+            "community_name": "AGENTS.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "commands",
@@ -52933,7 +52933,7 @@
             "label": "Definition of done",
             "_origin": "ast",
             "community": 109,
-            "community_name": "AGENTS.md \u2014 Pizza Fruzta",
+            "community_name": "AGENTS.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "definition of done",
@@ -52945,7 +52945,7 @@
             "label": "Do NOT decide these yourself \u2014 ask",
             "_origin": "ast",
             "community": 109,
-            "community_name": "AGENTS.md \u2014 Pizza Fruzta",
+            "community_name": "AGENTS.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "do not decide these yourself \u2014 ask",
@@ -52957,7 +52957,7 @@
             "label": "Non-negotiable business rules",
             "_origin": "ast",
             "community": 109,
-            "community_name": "AGENTS.md \u2014 Pizza Fruzta",
+            "community_name": "AGENTS.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "non-negotiable business rules",
@@ -52969,7 +52969,7 @@
             "label": "Project summary",
             "_origin": "ast",
             "community": 109,
-            "community_name": "AGENTS.md \u2014 Pizza Fruzta",
+            "community_name": "AGENTS.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "project summary",
@@ -52981,7 +52981,7 @@
             "label": "Repository layout",
             "_origin": "ast",
             "community": 109,
-            "community_name": "AGENTS.md \u2014 Pizza Fruzta",
+            "community_name": "AGENTS.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "repository layout",
@@ -52993,7 +52993,7 @@
             "label": "Scope guardrails",
             "_origin": "ast",
             "community": 109,
-            "community_name": "AGENTS.md \u2014 Pizza Fruzta",
+            "community_name": "AGENTS.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "scope guardrails",
@@ -53005,7 +53005,7 @@
             "label": "Security rules",
             "_origin": "ast",
             "community": 109,
-            "community_name": "AGENTS.md \u2014 Pizza Fruzta",
+            "community_name": "AGENTS.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "security rules",
@@ -53017,7 +53017,7 @@
             "label": "Stack",
             "_origin": "ast",
             "community": 109,
-            "community_name": "AGENTS.md \u2014 Pizza Fruzta",
+            "community_name": "AGENTS.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "stack",
@@ -53029,7 +53029,7 @@
             "label": "Testing expectations",
             "_origin": "ast",
             "community": 109,
-            "community_name": "AGENTS.md \u2014 Pizza Fruzta",
+            "community_name": "AGENTS.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "testing expectations",
@@ -53041,7 +53041,7 @@
             "label": "Working style",
             "_origin": "ast",
             "community": 109,
-            "community_name": "AGENTS.md \u2014 Pizza Fruzta",
+            "community_name": "AGENTS.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "working style",
@@ -58948,7 +58948,7 @@
             "label": "PENJELASAN_WEBSITE.md",
             "_origin": "ast",
             "community": 195,
-            "community_name": "Penjelasan Lengkap Website Fuzta Pizza",
+            "community_name": "Penjelasan Lengkap Website Pizza Fuzta",
             "file_type": "document",
             "node_kind": "page",
             "norm_label": "penjelasan_website.md",
@@ -58960,7 +58960,7 @@
             "label": "16. Aksesibilitas",
             "_origin": "ast",
             "community": 195,
-            "community_name": "Penjelasan Lengkap Website Fuzta Pizza",
+            "community_name": "Penjelasan Lengkap Website Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "16. aksesibilitas",
@@ -58972,7 +58972,7 @@
             "label": "17. Mode Demo (Mock)",
             "_origin": "ast",
             "community": 195,
-            "community_name": "Penjelasan Lengkap Website Fuzta Pizza",
+            "community_name": "Penjelasan Lengkap Website Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "17. mode demo (mock)",
@@ -58984,7 +58984,7 @@
             "label": "19. Batasan dan Placeholder",
             "_origin": "ast",
             "community": 195,
-            "community_name": "Penjelasan Lengkap Website Fuzta Pizza",
+            "community_name": "Penjelasan Lengkap Website Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "19. batasan dan placeholder",
@@ -58996,7 +58996,7 @@
             "label": "1. Ringkasan Produk",
             "_origin": "ast",
             "community": 195,
-            "community_name": "Penjelasan Lengkap Website Fuzta Pizza",
+            "community_name": "Penjelasan Lengkap Website Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "1. ringkasan produk",
@@ -59008,7 +59008,7 @@
             "label": "2. Teknologi yang Digunakan",
             "_origin": "ast",
             "community": 195,
-            "community_name": "Penjelasan Lengkap Website Fuzta Pizza",
+            "community_name": "Penjelasan Lengkap Website Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "2. teknologi yang digunakan",
@@ -59020,7 +59020,7 @@
             "label": "4. Konfigurasi Environment",
             "_origin": "ast",
             "community": 195,
-            "community_name": "Penjelasan Lengkap Website Fuzta Pizza",
+            "community_name": "Penjelasan Lengkap Website Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "4. konfigurasi environment",
@@ -59032,7 +59032,7 @@
             "label": "5. Struktur Folder",
             "_origin": "ast",
             "community": 195,
-            "community_name": "Penjelasan Lengkap Website Fuzta Pizza",
+            "community_name": "Penjelasan Lengkap Website Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "5. struktur folder",
@@ -59044,7 +59044,7 @@
             "label": "Daftar Isi",
             "_origin": "ast",
             "community": 195,
-            "community_name": "Penjelasan Lengkap Website Fuzta Pizza",
+            "community_name": "Penjelasan Lengkap Website Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "daftar isi",
@@ -59052,14 +59052,14 @@
             "source_location": "L14"
         },
         {
-            "id": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_fuzta_pizza",
-            "label": "Penjelasan Lengkap Website Fuzta Pizza",
+            "id": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_pizza_fuzta",
+            "label": "Penjelasan Lengkap Website Pizza Fuzta",
             "_origin": "ast",
             "community": 195,
-            "community_name": "Penjelasan Lengkap Website Fuzta Pizza",
+            "community_name": "Penjelasan Lengkap Website Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
-            "norm_label": "penjelasan lengkap website fuzta pizza",
+            "norm_label": "penjelasan lengkap website pizza fuzta",
             "source_file": "frontend/docs/PENJELASAN_WEBSITE.md",
             "source_location": "L1"
         },
@@ -59068,7 +59068,7 @@
             "label": "Penutup",
             "_origin": "ast",
             "community": 195,
-            "community_name": "Penjelasan Lengkap Website Fuzta Pizza",
+            "community_name": "Penjelasan Lengkap Website Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "penutup",
@@ -59200,7 +59200,7 @@
             "label": "docs/PRD.md",
             "_origin": "ast",
             "community": 199,
-            "community_name": "PRD \u2014 Fuzta Pizza (Aplikasi Customer)",
+            "community_name": "PRD \u2014 Pizza Fuzta (Aplikasi Customer)",
             "file_type": "document",
             "node_kind": "page",
             "norm_label": "docs/prd.md",
@@ -59212,7 +59212,7 @@
             "label": "10. Status Verifikasi",
             "_origin": "ast",
             "community": 199,
-            "community_name": "PRD \u2014 Fuzta Pizza (Aplikasi Customer)",
+            "community_name": "PRD \u2014 Pizza Fuzta (Aplikasi Customer)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "10. status verifikasi",
@@ -59224,7 +59224,7 @@
             "label": "1. Ringkasan Produk",
             "_origin": "ast",
             "community": 199,
-            "community_name": "PRD \u2014 Fuzta Pizza (Aplikasi Customer)",
+            "community_name": "PRD \u2014 Pizza Fuzta (Aplikasi Customer)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "1. ringkasan produk",
@@ -59236,7 +59236,7 @@
             "label": "2. Pengguna & Peran",
             "_origin": "ast",
             "community": 199,
-            "community_name": "PRD \u2014 Fuzta Pizza (Aplikasi Customer)",
+            "community_name": "PRD \u2014 Pizza Fuzta (Aplikasi Customer)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "2. pengguna & peran",
@@ -59248,7 +59248,7 @@
             "label": "3. Masalah yang Diselesaikan",
             "_origin": "ast",
             "community": 199,
-            "community_name": "PRD \u2014 Fuzta Pizza (Aplikasi Customer)",
+            "community_name": "PRD \u2014 Pizza Fuzta (Aplikasi Customer)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "3. masalah yang diselesaikan",
@@ -59260,7 +59260,7 @@
             "label": "4.1 Termasuk (dibangun)",
             "_origin": "ast",
             "community": 199,
-            "community_name": "PRD \u2014 Fuzta Pizza (Aplikasi Customer)",
+            "community_name": "PRD \u2014 Pizza Fuzta (Aplikasi Customer)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "4.1 termasuk (dibangun)",
@@ -59272,7 +59272,7 @@
             "label": "4.2 Tidak termasuk (di luar MVP)",
             "_origin": "ast",
             "community": 199,
-            "community_name": "PRD \u2014 Fuzta Pizza (Aplikasi Customer)",
+            "community_name": "PRD \u2014 Pizza Fuzta (Aplikasi Customer)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "4.2 tidak termasuk (di luar mvp)",
@@ -59284,7 +59284,7 @@
             "label": "4. Ruang Lingkup",
             "_origin": "ast",
             "community": 199,
-            "community_name": "PRD \u2014 Fuzta Pizza (Aplikasi Customer)",
+            "community_name": "PRD \u2014 Pizza Fuzta (Aplikasi Customer)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "4. ruang lingkup",
@@ -59296,7 +59296,7 @@
             "label": "5. Alur Utama",
             "_origin": "ast",
             "community": 199,
-            "community_name": "PRD \u2014 Fuzta Pizza (Aplikasi Customer)",
+            "community_name": "PRD \u2014 Pizza Fuzta (Aplikasi Customer)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "5. alur utama",
@@ -59308,7 +59308,7 @@
             "label": "7. Kebutuhan Teknis",
             "_origin": "ast",
             "community": 199,
-            "community_name": "PRD \u2014 Fuzta Pizza (Aplikasi Customer)",
+            "community_name": "PRD \u2014 Pizza Fuzta (Aplikasi Customer)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "7. kebutuhan teknis",
@@ -59320,7 +59320,7 @@
             "label": "8. Kriteria Penerimaan",
             "_origin": "ast",
             "community": 199,
-            "community_name": "PRD \u2014 Fuzta Pizza (Aplikasi Customer)",
+            "community_name": "PRD \u2014 Pizza Fuzta (Aplikasi Customer)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "8. kriteria penerimaan",
@@ -59332,7 +59332,7 @@
             "label": "9. Risiko & Ketergantungan",
             "_origin": "ast",
             "community": 199,
-            "community_name": "PRD \u2014 Fuzta Pizza (Aplikasi Customer)",
+            "community_name": "PRD \u2014 Pizza Fuzta (Aplikasi Customer)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "9. risiko & ketergantungan",
@@ -59340,14 +59340,14 @@
             "source_location": "L142"
         },
         {
-            "id": "frontend_docs_prd_prd_fuzta_pizza_aplikasi_customer",
-            "label": "PRD \u2014 Fuzta Pizza (Aplikasi Customer)",
+            "id": "frontend_docs_prd_prd_pizza_fuzta_aplikasi_customer",
+            "label": "PRD \u2014 Pizza Fuzta (Aplikasi Customer)",
             "_origin": "ast",
             "community": 199,
-            "community_name": "PRD \u2014 Fuzta Pizza (Aplikasi Customer)",
+            "community_name": "PRD \u2014 Pizza Fuzta (Aplikasi Customer)",
             "file_type": "document",
             "node_kind": "heading",
-            "norm_label": "prd \u2014 fuzta pizza (aplikasi customer)",
+            "norm_label": "prd \u2014 pizza fuzta (aplikasi customer)",
             "source_file": "frontend/docs/PRD.md",
             "source_location": "L1"
         },
@@ -60061,7 +60061,7 @@
             "label": "FLOWCHART.md",
             "_origin": "ast",
             "community": 200,
-            "community_name": "Flowchart \u2014 Fuzta Pizza",
+            "community_name": "Flowchart \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "page",
             "norm_label": "flowchart.md",
@@ -60073,7 +60073,7 @@
             "label": "1. Peta Aplikasi (halaman & route)",
             "_origin": "ast",
             "community": 200,
-            "community_name": "Flowchart \u2014 Fuzta Pizza",
+            "community_name": "Flowchart \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "1. peta aplikasi (halaman & route)",
@@ -60085,7 +60085,7 @@
             "label": "2. Alur Belanja (customer)",
             "_origin": "ast",
             "community": 200,
-            "community_name": "Flowchart \u2014 Fuzta Pizza",
+            "community_name": "Flowchart \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "2. alur belanja (customer)",
@@ -60097,7 +60097,7 @@
             "label": "3. Alur Checkout (detail)",
             "_origin": "ast",
             "community": 200,
-            "community_name": "Flowchart \u2014 Fuzta Pizza",
+            "community_name": "Flowchart \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "3. alur checkout (detail)",
@@ -60109,7 +60109,7 @@
             "label": "4. Alur Autentikasi",
             "_origin": "ast",
             "community": 200,
-            "community_name": "Flowchart \u2014 Fuzta Pizza",
+            "community_name": "Flowchart \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "4. alur autentikasi",
@@ -60121,7 +60121,7 @@
             "label": "5. Alur Lacak Pesanan",
             "_origin": "ast",
             "community": 200,
-            "community_name": "Flowchart \u2014 Fuzta Pizza",
+            "community_name": "Flowchart \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "5. alur lacak pesanan",
@@ -60133,7 +60133,7 @@
             "label": "6. Alur Riwayat & Alamat",
             "_origin": "ast",
             "community": 200,
-            "community_name": "Flowchart \u2014 Fuzta Pizza",
+            "community_name": "Flowchart \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "6. alur riwayat & alamat",
@@ -60145,7 +60145,7 @@
             "label": "7. Alur Data (lapisan)",
             "_origin": "ast",
             "community": 200,
-            "community_name": "Flowchart \u2014 Fuzta Pizza",
+            "community_name": "Flowchart \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "7. alur data (lapisan)",
@@ -60157,7 +60157,7 @@
             "label": "8. Titik Temu dengan Staf",
             "_origin": "ast",
             "community": 200,
-            "community_name": "Flowchart \u2014 Fuzta Pizza",
+            "community_name": "Flowchart \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "8. titik temu dengan staf",
@@ -60165,14 +60165,14 @@
             "source_location": "L278"
         },
         {
-            "id": "frontend_docs_flowchart_flowchart_fuzta_pizza",
-            "label": "Flowchart \u2014 Fuzta Pizza",
+            "id": "frontend_docs_flowchart_flowchart_pizza_fuzta",
+            "label": "Flowchart \u2014 Pizza Fuzta",
             "_origin": "ast",
             "community": 200,
-            "community_name": "Flowchart \u2014 Fuzta Pizza",
+            "community_name": "Flowchart \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
-            "norm_label": "flowchart \u2014 fuzta pizza",
+            "norm_label": "flowchart \u2014 pizza fuzta",
             "source_file": "frontend/docs/FLOWCHART.md",
             "source_location": "L4"
         },
@@ -60247,7 +60247,7 @@
             "label": "PRD.md",
             "_origin": "ast",
             "community": 206,
-            "community_name": "Pizza Fruzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
+            "community_name": "Pizza Fuzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
             "file_type": "document",
             "node_kind": "page",
             "norm_label": "prd.md",
@@ -60259,7 +60259,7 @@
             "label": "14. Risks and Mitigations",
             "_origin": "ast",
             "community": 206,
-            "community_name": "Pizza Fruzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
+            "community_name": "Pizza Fuzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "14. risks and mitigations",
@@ -60271,7 +60271,7 @@
             "label": "16. Delivery Plan",
             "_origin": "ast",
             "community": 206,
-            "community_name": "Pizza Fruzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
+            "community_name": "Pizza Fuzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "16. delivery plan",
@@ -60283,7 +60283,7 @@
             "label": "17. Definition of Done",
             "_origin": "ast",
             "community": 206,
-            "community_name": "Pizza Fruzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
+            "community_name": "Pizza Fuzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "17. definition of done",
@@ -60295,7 +60295,7 @@
             "label": "18. Final Recommendation",
             "_origin": "ast",
             "community": 206,
-            "community_name": "Pizza Fruzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
+            "community_name": "Pizza Fuzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "18. final recommendation",
@@ -60307,7 +60307,7 @@
             "label": "2. Problem Statement",
             "_origin": "ast",
             "community": 206,
-            "community_name": "Pizza Fruzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
+            "community_name": "Pizza Fuzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "2. problem statement",
@@ -60319,7 +60319,7 @@
             "label": "3.1 Goals",
             "_origin": "ast",
             "community": 206,
-            "community_name": "Pizza Fruzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
+            "community_name": "Pizza Fuzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "3.1 goals",
@@ -60331,7 +60331,7 @@
             "label": "3.2 Initial Success Metrics",
             "_origin": "ast",
             "community": 206,
-            "community_name": "Pizza Fruzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
+            "community_name": "Pizza Fuzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "3.2 initial success metrics",
@@ -60343,7 +60343,7 @@
             "label": "3. Goals and Success Metrics",
             "_origin": "ast",
             "community": 206,
-            "community_name": "Pizza Fruzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
+            "community_name": "Pizza Fuzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "3. goals and success metrics",
@@ -60355,7 +60355,7 @@
             "label": "8. Business Rules",
             "_origin": "ast",
             "community": 206,
-            "community_name": "Pizza Fruzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
+            "community_name": "Pizza Fuzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "8. business rules",
@@ -60363,14 +60363,14 @@
             "source_location": "L408"
         },
         {
-            "id": "prd_pizza_fruzta_digital_ordering_multi_branch_operations_platform",
-            "label": "Pizza Fruzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
+            "id": "prd_pizza_fuzta_digital_ordering_multi_branch_operations_platform",
+            "label": "Pizza Fuzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
             "_origin": "ast",
             "community": 206,
-            "community_name": "Pizza Fruzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
+            "community_name": "Pizza Fuzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
             "file_type": "document",
             "node_kind": "heading",
-            "norm_label": "pizza fruzta \u2014 digital ordering & multi-branch operations platform",
+            "norm_label": "pizza fuzta \u2014 digital ordering & multi-branch operations platform",
             "source_file": "PRD.md",
             "source_location": "L3"
         },
@@ -60379,7 +60379,7 @@
             "label": "Product Requirements Document (PRD)",
             "_origin": "ast",
             "community": 206,
-            "community_name": "Pizza Fruzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
+            "community_name": "Pizza Fuzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "product requirements document (prd)",
@@ -60391,7 +60391,7 @@
             "label": "Release Strategy",
             "_origin": "ast",
             "community": 206,
-            "community_name": "Pizza Fruzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
+            "community_name": "Pizza Fuzta \u2014 Digital Ordering & Multi-Branch Operations Platform",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "release strategy",
@@ -61093,12 +61093,12 @@
         },
         {
             "id": "frontend_src_config_social_rationale_4",
-            "label": "TODO: isi dengan akun resmi Fuzta Pizza. Selama masih string kosong,",
+            "label": "TODO: isi dengan akun resmi Pizza Fuzta. Selama masih string kosong,",
             "_origin": "ast",
             "community": 212,
             "community_name": "SocialCta.vue",
             "file_type": "rationale",
-            "norm_label": "todo: isi dengan akun resmi fuzta pizza. selama masih string kosong,",
+            "norm_label": "todo: isi dengan akun resmi pizza fuzta. selama masih string kosong,",
             "source_file": "frontend/src/config/social.ts",
             "source_location": "L4"
         },
@@ -62039,7 +62039,7 @@
             "label": "Cashier shifts",
             "_origin": "ast",
             "community": 222,
-            "community_name": "Pizza Fruzta",
+            "community_name": "Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "cashier shifts",
@@ -62051,7 +62051,7 @@
             "label": "Customer API (`/api/v1`)",
             "_origin": "ast",
             "community": 222,
-            "community_name": "Pizza Fruzta",
+            "community_name": "Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "customer api (`/api/v1`)",
@@ -62063,7 +62063,7 @@
             "label": "Known open items",
             "_origin": "ast",
             "community": 222,
-            "community_name": "Pizza Fruzta",
+            "community_name": "Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "known open items",
@@ -62075,7 +62075,7 @@
             "label": "Local setup",
             "_origin": "ast",
             "community": 222,
-            "community_name": "Pizza Fruzta",
+            "community_name": "Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "local setup",
@@ -62087,7 +62087,7 @@
             "label": "Operations",
             "_origin": "ast",
             "community": 222,
-            "community_name": "Pizza Fruzta",
+            "community_name": "Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "operations",
@@ -62095,14 +62095,14 @@
             "source_location": "L161"
         },
         {
-            "id": "readme_pizza_fruzta",
-            "label": "Pizza Fruzta",
+            "id": "readme_pizza_fuzta",
+            "label": "Pizza Fuzta",
             "_origin": "ast",
             "community": 222,
-            "community_name": "Pizza Fruzta",
+            "community_name": "Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
-            "norm_label": "pizza fruzta",
+            "norm_label": "pizza fuzta",
             "source_file": "README.md",
             "source_location": "L1"
         },
@@ -62111,7 +62111,7 @@
             "label": "Product photos",
             "_origin": "ast",
             "community": 222,
-            "community_name": "Pizza Fruzta",
+            "community_name": "Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "product photos",
@@ -62123,7 +62123,7 @@
             "label": "Project layout",
             "_origin": "ast",
             "community": 222,
-            "community_name": "Pizza Fruzta",
+            "community_name": "Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "project layout",
@@ -62135,7 +62135,7 @@
             "label": "Purchasing & suppliers",
             "_origin": "ast",
             "community": 222,
-            "community_name": "Pizza Fruzta",
+            "community_name": "Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "purchasing & suppliers",
@@ -62147,7 +62147,7 @@
             "label": "Realtime (Reverb)",
             "_origin": "ast",
             "community": 222,
-            "community_name": "Pizza Fruzta",
+            "community_name": "Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "realtime (reverb)",
@@ -62159,7 +62159,7 @@
             "label": "Requirements",
             "_origin": "ast",
             "community": 222,
-            "community_name": "Pizza Fruzta",
+            "community_name": "Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "requirements",
@@ -62171,7 +62171,7 @@
             "label": "Tests and checks",
             "_origin": "ast",
             "community": 222,
-            "community_name": "Pizza Fruzta",
+            "community_name": "Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "tests and checks",
@@ -64317,7 +64317,7 @@
             "label": "2026-10-26-in-branch-operations.md",
             "_origin": "ast",
             "community": 269,
-            "community_name": "Pizza Fruzta In-Branch Operations Implementation Plan",
+            "community_name": "Pizza Fuzta In-Branch Operations Implementation Plan",
             "file_type": "document",
             "node_kind": "page",
             "norm_label": "2026-10-26-in-branch-operations.md",
@@ -64329,7 +64329,7 @@
             "label": "Global Constraints",
             "_origin": "ast",
             "community": 269,
-            "community_name": "Pizza Fruzta In-Branch Operations Implementation Plan",
+            "community_name": "Pizza Fuzta In-Branch Operations Implementation Plan",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "global constraints",
@@ -64341,7 +64341,7 @@
             "label": "Phase 2: Catalog and ordering",
             "_origin": "ast",
             "community": 269,
-            "community_name": "Pizza Fruzta In-Branch Operations Implementation Plan",
+            "community_name": "Pizza Fuzta In-Branch Operations Implementation Plan",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "phase 2: catalog and ordering",
@@ -64353,7 +64353,7 @@
             "label": "Phase 3: Payments, POS, and kitchen",
             "_origin": "ast",
             "community": 269,
-            "community_name": "Pizza Fruzta In-Branch Operations Implementation Plan",
+            "community_name": "Pizza Fuzta In-Branch Operations Implementation Plan",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "phase 3: payments, pos, and kitchen",
@@ -64365,7 +64365,7 @@
             "label": "Phase 4: Inventory and reporting",
             "_origin": "ast",
             "community": 269,
-            "community_name": "Pizza Fruzta In-Branch Operations Implementation Plan",
+            "community_name": "Pizza Fuzta In-Branch Operations Implementation Plan",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "phase 4: inventory and reporting",
@@ -64373,14 +64373,14 @@
             "source_location": "L917"
         },
         {
-            "id": "docs_superpowers_plans_2026_10_26_in_branch_operations_pizza_fruzta_in_branch_operations_implementation_plan",
-            "label": "Pizza Fruzta In-Branch Operations Implementation Plan",
+            "id": "docs_superpowers_plans_2026_10_26_in_branch_operations_pizza_fuzta_in_branch_operations_implementation_plan",
+            "label": "Pizza Fuzta In-Branch Operations Implementation Plan",
             "_origin": "ast",
             "community": 269,
-            "community_name": "Pizza Fruzta In-Branch Operations Implementation Plan",
+            "community_name": "Pizza Fuzta In-Branch Operations Implementation Plan",
             "file_type": "document",
             "node_kind": "heading",
-            "norm_label": "pizza fruzta in-branch operations implementation plan",
+            "norm_label": "pizza fuzta in-branch operations implementation plan",
             "source_file": "docs/superpowers/plans/2026-10-26-in-branch-operations.md",
             "source_location": "L1"
         },
@@ -64389,7 +64389,7 @@
             "label": "Review Focus",
             "_origin": "ast",
             "community": 269,
-            "community_name": "Pizza Fruzta In-Branch Operations Implementation Plan",
+            "community_name": "Pizza Fuzta In-Branch Operations Implementation Plan",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "review focus",
@@ -64401,7 +64401,7 @@
             "label": "Self-Review",
             "_origin": "ast",
             "community": 269,
-            "community_name": "Pizza Fruzta In-Branch Operations Implementation Plan",
+            "community_name": "Pizza Fuzta In-Branch Operations Implementation Plan",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "self-review",
@@ -64413,7 +64413,7 @@
             "label": "Task 6: Kitchen display with polling and status history",
             "_origin": "ast",
             "community": 269,
-            "community_name": "Pizza Fruzta In-Branch Operations Implementation Plan",
+            "community_name": "Pizza Fuzta In-Branch Operations Implementation Plan",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "task 6: kitchen display with polling and status history",
@@ -64425,7 +64425,7 @@
             "label": "Task 7: Append-only stock ledger, stock count, and low stock",
             "_origin": "ast",
             "community": 269,
-            "community_name": "Pizza Fruzta In-Branch Operations Implementation Plan",
+            "community_name": "Pizza Fuzta In-Branch Operations Implementation Plan",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "task 7: append-only stock ledger, stock count, and low stock",
@@ -64437,7 +64437,7 @@
             "label": "Task 8: Daily sales, payment split, product quantities, and audit views",
             "_origin": "ast",
             "community": 269,
-            "community_name": "Pizza Fruzta In-Branch Operations Implementation Plan",
+            "community_name": "Pizza Fuzta In-Branch Operations Implementation Plan",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "task 8: daily sales, payment split, product quantities, and audit views",
@@ -64654,7 +64654,7 @@
             "label": "frontend/README.md",
             "_origin": "ast",
             "community": 273,
-            "community_name": "Fuzta Pizza (Vue 3 + TypeScript + Tailwind + Vue Router + Pinia)",
+            "community_name": "Pizza Fuzta (Vue 3 + TypeScript + Tailwind + Vue Router + Pinia)",
             "file_type": "document",
             "node_kind": "page",
             "norm_label": "frontend/readme.md",
@@ -64666,7 +64666,7 @@
             "label": "Alur pesan (disederhanakan)",
             "_origin": "ast",
             "community": 273,
-            "community_name": "Fuzta Pizza (Vue 3 + TypeScript + Tailwind + Vue Router + Pinia)",
+            "community_name": "Pizza Fuzta (Vue 3 + TypeScript + Tailwind + Vue Router + Pinia)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "alur pesan (disederhanakan)",
@@ -64674,14 +64674,14 @@
             "source_location": "L14"
         },
         {
-            "id": "frontend_readme_fuzta_pizza_vue_3_typescript_tailwind_vue_router_pinia",
-            "label": "Fuzta Pizza (Vue 3 + TypeScript + Tailwind + Vue Router + Pinia)",
+            "id": "frontend_readme_pizza_fuzta_vue_3_typescript_tailwind_vue_router_pinia",
+            "label": "Pizza Fuzta (Vue 3 + TypeScript + Tailwind + Vue Router + Pinia)",
             "_origin": "ast",
             "community": 273,
-            "community_name": "Fuzta Pizza (Vue 3 + TypeScript + Tailwind + Vue Router + Pinia)",
+            "community_name": "Pizza Fuzta (Vue 3 + TypeScript + Tailwind + Vue Router + Pinia)",
             "file_type": "document",
             "node_kind": "heading",
-            "norm_label": "fuzta pizza (vue 3 + typescript + tailwind + vue router + pinia)",
+            "norm_label": "pizza fuzta (vue 3 + typescript + tailwind + vue router + pinia)",
             "source_file": "frontend/README.md",
             "source_location": "L1"
         },
@@ -64690,7 +64690,7 @@
             "label": "Mode demo vs backend",
             "_origin": "ast",
             "community": 273,
-            "community_name": "Fuzta Pizza (Vue 3 + TypeScript + Tailwind + Vue Router + Pinia)",
+            "community_name": "Pizza Fuzta (Vue 3 + TypeScript + Tailwind + Vue Router + Pinia)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "mode demo vs backend",
@@ -64702,7 +64702,7 @@
             "label": "Placeholder",
             "_origin": "ast",
             "community": 273,
-            "community_name": "Fuzta Pizza (Vue 3 + TypeScript + Tailwind + Vue Router + Pinia)",
+            "community_name": "Pizza Fuzta (Vue 3 + TypeScript + Tailwind + Vue Router + Pinia)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "placeholder",
@@ -64714,7 +64714,7 @@
             "label": "Saat dokumentasi API backend datang",
             "_origin": "ast",
             "community": 273,
-            "community_name": "Fuzta Pizza (Vue 3 + TypeScript + Tailwind + Vue Router + Pinia)",
+            "community_name": "Pizza Fuzta (Vue 3 + TypeScript + Tailwind + Vue Router + Pinia)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "saat dokumentasi api backend datang",
@@ -64726,7 +64726,7 @@
             "label": "Struktur",
             "_origin": "ast",
             "community": 273,
-            "community_name": "Fuzta Pizza (Vue 3 + TypeScript + Tailwind + Vue Router + Pinia)",
+            "community_name": "Pizza Fuzta (Vue 3 + TypeScript + Tailwind + Vue Router + Pinia)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "struktur",
@@ -67637,7 +67637,7 @@
             "label": "API_DOCUMENTATION.md",
             "_origin": "ast",
             "community": 322,
-            "community_name": "Audit API Backend Pizza Fruzta \u2014 untuk Persiapan Integrasi Frontend",
+            "community_name": "Audit API Backend Pizza Fuzta \u2014 untuk Persiapan Integrasi Frontend",
             "file_type": "document",
             "node_kind": "page",
             "norm_label": "api_documentation.md",
@@ -67649,7 +67649,7 @@
             "label": "1. Hal yang harus kamu verifikasi sendiri",
             "_origin": "ast",
             "community": 322,
-            "community_name": "Audit API Backend Pizza Fruzta \u2014 untuk Persiapan Integrasi Frontend",
+            "community_name": "Audit API Backend Pizza Fuzta \u2014 untuk Persiapan Integrasi Frontend",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "1. hal yang harus kamu verifikasi sendiri",
@@ -67661,7 +67661,7 @@
             "label": "2. Pertanyaan untuk tim backend",
             "_origin": "ast",
             "community": 322,
-            "community_name": "Audit API Backend Pizza Fruzta \u2014 untuk Persiapan Integrasi Frontend",
+            "community_name": "Audit API Backend Pizza Fuzta \u2014 untuk Persiapan Integrasi Frontend",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "2. pertanyaan untuk tim backend",
@@ -67673,7 +67673,7 @@
             "label": "3. Rekomendasi urutan implementasi",
             "_origin": "ast",
             "community": 322,
-            "community_name": "Audit API Backend Pizza Fruzta \u2014 untuk Persiapan Integrasi Frontend",
+            "community_name": "Audit API Backend Pizza Fuzta \u2014 untuk Persiapan Integrasi Frontend",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "3. rekomendasi urutan implementasi",
@@ -67681,14 +67681,14 @@
             "source_location": "L688"
         },
         {
-            "id": "frontend_docs_api_documentation_audit_api_backend_pizza_fruzta_untuk_persiapan_integrasi_frontend",
-            "label": "Audit API Backend Pizza Fruzta \u2014 untuk Persiapan Integrasi Frontend",
+            "id": "frontend_docs_api_documentation_audit_api_backend_pizza_fuzta_untuk_persiapan_integrasi_frontend",
+            "label": "Audit API Backend Pizza Fuzta \u2014 untuk Persiapan Integrasi Frontend",
             "_origin": "ast",
             "community": 322,
-            "community_name": "Audit API Backend Pizza Fruzta \u2014 untuk Persiapan Integrasi Frontend",
+            "community_name": "Audit API Backend Pizza Fuzta \u2014 untuk Persiapan Integrasi Frontend",
             "file_type": "document",
             "node_kind": "heading",
-            "norm_label": "audit api backend pizza fruzta \u2014 untuk persiapan integrasi frontend",
+            "norm_label": "audit api backend pizza fuzta \u2014 untuk persiapan integrasi frontend",
             "source_file": "frontend/docs/API_DOCUMENTATION.md",
             "source_location": "L1"
         },
@@ -67697,7 +67697,7 @@
             "label": "G. CORS",
             "_origin": "ast",
             "community": 322,
-            "community_name": "Audit API Backend Pizza Fruzta \u2014 untuk Persiapan Integrasi Frontend",
+            "community_name": "Audit API Backend Pizza Fuzta \u2014 untuk Persiapan Integrasi Frontend",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "g. cors",
@@ -67709,7 +67709,7 @@
             "label": "I.1 Dibaca penuh",
             "_origin": "ast",
             "community": 322,
-            "community_name": "Audit API Backend Pizza Fruzta \u2014 untuk Persiapan Integrasi Frontend",
+            "community_name": "Audit API Backend Pizza Fuzta \u2014 untuk Persiapan Integrasi Frontend",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "i.1 dibaca penuh",
@@ -67721,7 +67721,7 @@
             "label": "I.2 Tidak ada / tidak bisa diakses",
             "_origin": "ast",
             "community": 322,
-            "community_name": "Audit API Backend Pizza Fruzta \u2014 untuk Persiapan Integrasi Frontend",
+            "community_name": "Audit API Backend Pizza Fuzta \u2014 untuk Persiapan Integrasi Frontend",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "i.2 tidak ada / tidak bisa diakses",
@@ -67733,7 +67733,7 @@
             "label": "I.3 Hasil pemindaian rahasia ter-commit",
             "_origin": "ast",
             "community": 322,
-            "community_name": "Audit API Backend Pizza Fruzta \u2014 untuk Persiapan Integrasi Frontend",
+            "community_name": "Audit API Backend Pizza Fuzta \u2014 untuk Persiapan Integrasi Frontend",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "i.3 hasil pemindaian rahasia ter-commit",
@@ -67745,7 +67745,7 @@
             "label": "I. File yang dibaca & yang tidak bisa diakses",
             "_origin": "ast",
             "community": 322,
-            "community_name": "Audit API Backend Pizza Fruzta \u2014 untuk Persiapan Integrasi Frontend",
+            "community_name": "Audit API Backend Pizza Fuzta \u2014 untuk Persiapan Integrasi Frontend",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "i. file yang dibaca & yang tidak bisa diakses",
@@ -67757,7 +67757,7 @@
             "label": "Perbandingan dengan frontend",
             "_origin": "ast",
             "community": 322,
-            "community_name": "Audit API Backend Pizza Fruzta \u2014 untuk Persiapan Integrasi Frontend",
+            "community_name": "Audit API Backend Pizza Fuzta \u2014 untuk Persiapan Integrasi Frontend",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "perbandingan dengan frontend",
@@ -67769,7 +67769,7 @@
             "label": "T1. Path & base URL",
             "_origin": "ast",
             "community": 322,
-            "community_name": "Audit API Backend Pizza Fruzta \u2014 untuk Persiapan Integrasi Frontend",
+            "community_name": "Audit API Backend Pizza Fuzta \u2014 untuk Persiapan Integrasi Frontend",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "t1. path & base url",
@@ -67781,7 +67781,7 @@
             "label": "T2. Produk \u2014 `src/types/product.ts`",
             "_origin": "ast",
             "community": 322,
-            "community_name": "Audit API Backend Pizza Fruzta \u2014 untuk Persiapan Integrasi Frontend",
+            "community_name": "Audit API Backend Pizza Fuzta \u2014 untuk Persiapan Integrasi Frontend",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "t2. produk \u2014 `src/types/product.ts`",
@@ -67793,7 +67793,7 @@
             "label": "T3. Auth \u2014 `src/types/auth.ts`",
             "_origin": "ast",
             "community": 322,
-            "community_name": "Audit API Backend Pizza Fruzta \u2014 untuk Persiapan Integrasi Frontend",
+            "community_name": "Audit API Backend Pizza Fuzta \u2014 untuk Persiapan Integrasi Frontend",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "t3. auth \u2014 `src/types/auth.ts`",
@@ -67805,7 +67805,7 @@
             "label": "T4. Pesanan \u2014 `src/types/order.ts`",
             "_origin": "ast",
             "community": 322,
-            "community_name": "Audit API Backend Pizza Fruzta \u2014 untuk Persiapan Integrasi Frontend",
+            "community_name": "Audit API Backend Pizza Fuzta \u2014 untuk Persiapan Integrasi Frontend",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "t4. pesanan \u2014 `src/types/order.ts`",
@@ -67817,7 +67817,7 @@
             "label": "T5. Validasi",
             "_origin": "ast",
             "community": 322,
-            "community_name": "Audit API Backend Pizza Fruzta \u2014 untuk Persiapan Integrasi Frontend",
+            "community_name": "Audit API Backend Pizza Fuzta \u2014 untuk Persiapan Integrasi Frontend",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "t5. validasi",
@@ -68218,7 +68218,7 @@
             "label": "api.md",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "page",
             "norm_label": "api.md",
@@ -68230,7 +68230,7 @@
             "label": "1. `GET /branches`",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "1. `get /branches`",
@@ -68242,7 +68242,7 @@
             "label": "2. `GET /products?branch_id={id}`",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "2. `get /products?branch_id={id}`",
@@ -68254,7 +68254,7 @@
             "label": "3. `GET /delivery/areas?query={teks}`",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "3. `get /delivery/areas?query={teks}`",
@@ -68266,7 +68266,7 @@
             "label": "4. `POST /checkout/quote`",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "4. `post /checkout/quote`",
@@ -68278,7 +68278,7 @@
             "label": "5. `POST /orders`",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "5. `post /orders`",
@@ -68290,7 +68290,7 @@
             "label": "6. `GET /orders/{token}`",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "6. `get /orders/{token}`",
@@ -68302,7 +68302,7 @@
             "label": "7. `POST /webhooks/doku` \u2014 internal",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "7. `post /webhooks/doku` \u2014 internal",
@@ -68314,7 +68314,7 @@
             "label": "8. `POST /webhooks/biteship` \u2014 internal",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "8. `post /webhooks/biteship` \u2014 internal",
@@ -68326,7 +68326,7 @@
             "label": "9. Akun customer",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "9. akun customer",
@@ -68338,7 +68338,7 @@
             "label": "Alamat tersimpan `/me/addresses` \u2014 bearer",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "alamat tersimpan `/me/addresses` \u2014 bearer",
@@ -68350,7 +68350,7 @@
             "label": "Alur delivery (siapa melakukan apa)",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "alur delivery (siapa melakukan apa)",
@@ -68362,7 +68362,7 @@
             "label": "Aturan `Idempotency-Key`",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "aturan `idempotency-key`",
@@ -68374,7 +68374,7 @@
             "label": "Autentikasi customer",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "autentikasi customer",
@@ -68386,7 +68386,7 @@
             "label": "Batasan",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "batasan",
@@ -68398,7 +68398,7 @@
             "label": "Batasan yang perlu diketahui frontend",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "batasan yang perlu diketahui frontend",
@@ -68410,7 +68410,7 @@
             "label": "`channel`",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "`channel`",
@@ -68422,7 +68422,7 @@
             "label": "Checkout dengan bearer",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "checkout dengan bearer",
@@ -68434,7 +68434,7 @@
             "label": "`courier` (hanya delivery)",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "`courier` (hanya delivery)",
@@ -68446,7 +68446,7 @@
             "label": "Daftar endpoint",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "daftar endpoint",
@@ -68458,7 +68458,7 @@
             "label": "Dasar",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "dasar",
@@ -68470,7 +68470,7 @@
             "label": "`delivery_status`",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "`delivery_status`",
@@ -68482,7 +68482,7 @@
             "label": "Device FCM `/me/devices` \u2014 bearer",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "device fcm `/me/devices` \u2014 bearer",
@@ -68494,7 +68494,7 @@
             "label": "Format error",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "format error",
@@ -68506,7 +68506,7 @@
             "label": "`GET /me` \u2014 bearer",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "`get /me` \u2014 bearer",
@@ -68518,7 +68518,7 @@
             "label": "`GET /me/orders` \u2014 bearer",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "`get /me/orders` \u2014 bearer",
@@ -68530,7 +68530,7 @@
             "label": "`GET /me/orders/{token}/reorder?branch_id={id}`",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "`get /me/orders/{token}/reorder?branch_id={id}`",
@@ -68538,14 +68538,14 @@
             "source_location": "L738"
         },
         {
-            "id": "docs_api_kontrak_api_customer_pizza_fruzta",
-            "label": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "id": "docs_api_kontrak_api_customer_pizza_fuzta",
+            "label": "Kontrak API Customer \u2014 Pizza Fuzta",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
-            "norm_label": "kontrak api customer \u2014 pizza fruzta",
+            "norm_label": "kontrak api customer \u2014 pizza fuzta",
             "source_file": "docs/api.md",
             "source_location": "L1"
         },
@@ -68554,7 +68554,7 @@
             "label": "Laporan stok owner",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "laporan stok owner",
@@ -68566,7 +68566,7 @@
             "label": "`PATCH /me` \u2014 bearer",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "`patch /me` \u2014 bearer",
@@ -68578,7 +68578,7 @@
             "label": "`payment_status`",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "`payment_status`",
@@ -68590,7 +68590,7 @@
             "label": "Pembelian, persetujuan, dan HPP",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "pembelian, persetujuan, dan hpp",
@@ -68602,7 +68602,7 @@
             "label": "`POST /auth/forgot-password`",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "`post /auth/forgot-password`",
@@ -68614,7 +68614,7 @@
             "label": "`POST /auth/login`",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "`post /auth/login`",
@@ -68626,7 +68626,7 @@
             "label": "`POST /auth/logout` \u2014 bearer",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "`post /auth/logout` \u2014 bearer",
@@ -68638,7 +68638,7 @@
             "label": "`POST /auth/register`",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "`post /auth/register`",
@@ -68650,7 +68650,7 @@
             "label": "`POST /auth/reset-password`",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "`post /auth/reset-password`",
@@ -68662,7 +68662,7 @@
             "label": "Rate limit",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "rate limit",
@@ -68674,7 +68674,7 @@
             "label": "Rute internal staf",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "rute internal staf",
@@ -68686,7 +68686,7 @@
             "label": "Status HTTP",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "status http",
@@ -68698,7 +68698,7 @@
             "label": "Status (nilai string)",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "status (nilai string)",
@@ -68710,7 +68710,7 @@
             "label": "`status` order",
             "_origin": "ast",
             "community": 35,
-            "community_name": "Kontrak API Customer \u2014 Pizza Fruzta",
+            "community_name": "Kontrak API Customer \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "`status` order",
@@ -72387,7 +72387,7 @@
             "label": "2026-10-26-in-branch-operations-design.md",
             "_origin": "ast",
             "community": 54,
-            "community_name": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "community_name": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "file_type": "document",
             "node_kind": "page",
             "norm_label": "2026-10-26-in-branch-operations-design.md",
@@ -72399,7 +72399,7 @@
             "label": "10. Server rules",
             "_origin": "ast",
             "community": 54,
-            "community_name": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "community_name": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "10. server rules",
@@ -72411,7 +72411,7 @@
             "label": "11. Architecture",
             "_origin": "ast",
             "community": 54,
-            "community_name": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "community_name": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "11. architecture",
@@ -72423,7 +72423,7 @@
             "label": "12. Screens",
             "_origin": "ast",
             "community": 54,
-            "community_name": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "community_name": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "12. screens",
@@ -72435,7 +72435,7 @@
             "label": "13. Design direction",
             "_origin": "ast",
             "community": 54,
-            "community_name": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "community_name": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "13. design direction",
@@ -72447,7 +72447,7 @@
             "label": "14. Printing",
             "_origin": "ast",
             "community": 54,
-            "community_name": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "community_name": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "14. printing",
@@ -72459,7 +72459,7 @@
             "label": "15. Security",
             "_origin": "ast",
             "community": 54,
-            "community_name": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "community_name": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "15. security",
@@ -72471,7 +72471,7 @@
             "label": "16. Testing",
             "_origin": "ast",
             "community": 54,
-            "community_name": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "community_name": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "16. testing",
@@ -72483,7 +72483,7 @@
             "label": "17. Rollout",
             "_origin": "ast",
             "community": 54,
-            "community_name": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "community_name": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "17. rollout",
@@ -72495,7 +72495,7 @@
             "label": "18. Decisions made in this document",
             "_origin": "ast",
             "community": 54,
-            "community_name": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "community_name": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "18. decisions made in this document",
@@ -72507,7 +72507,7 @@
             "label": "19. Open items to confirm before or during build",
             "_origin": "ast",
             "community": 54,
-            "community_name": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "community_name": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "19. open items to confirm before or during build",
@@ -72519,7 +72519,7 @@
             "label": "1. Intent and why",
             "_origin": "ast",
             "community": 54,
-            "community_name": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "community_name": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "1. intent and why",
@@ -72531,7 +72531,7 @@
             "label": "2. Goals",
             "_origin": "ast",
             "community": 54,
-            "community_name": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "community_name": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "2. goals",
@@ -72543,7 +72543,7 @@
             "label": "3. Non-goals for this release",
             "_origin": "ast",
             "community": 54,
-            "community_name": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "community_name": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "3. non-goals for this release",
@@ -72555,7 +72555,7 @@
             "label": "4. Anti-goals",
             "_origin": "ast",
             "community": 54,
-            "community_name": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "community_name": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "4. anti-goals",
@@ -72567,7 +72567,7 @@
             "label": "5. Users and permissions",
             "_origin": "ast",
             "community": 54,
-            "community_name": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "community_name": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "5. users and permissions",
@@ -72579,7 +72579,7 @@
             "label": "6.1 Cashier creates an order",
             "_origin": "ast",
             "community": 54,
-            "community_name": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "community_name": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "6.1 cashier creates an order",
@@ -72591,7 +72591,7 @@
             "label": "6.2 Kitchen handles the order",
             "_origin": "ast",
             "community": 54,
-            "community_name": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "community_name": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "6.2 kitchen handles the order",
@@ -72603,7 +72603,7 @@
             "label": "6.3 Cancel and void",
             "_origin": "ast",
             "community": 54,
-            "community_name": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "community_name": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "6.3 cancel and void",
@@ -72615,7 +72615,7 @@
             "label": "6.4 Stock",
             "_origin": "ast",
             "community": 54,
-            "community_name": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "community_name": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "6.4 stock",
@@ -72627,7 +72627,7 @@
             "label": "6.5 Reports",
             "_origin": "ast",
             "community": 54,
-            "community_name": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "community_name": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "6.5 reports",
@@ -72639,7 +72639,7 @@
             "label": "6. Core flows",
             "_origin": "ast",
             "community": 54,
-            "community_name": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "community_name": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "6. core flows",
@@ -72651,7 +72651,7 @@
             "label": "7. Order and payment states",
             "_origin": "ast",
             "community": 54,
-            "community_name": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "community_name": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "7. order and payment states",
@@ -72663,7 +72663,7 @@
             "label": "8. Catalog model",
             "_origin": "ast",
             "community": 54,
-            "community_name": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "community_name": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "8. catalog model",
@@ -72675,7 +72675,7 @@
             "label": "9. Data model, initial",
             "_origin": "ast",
             "community": 54,
-            "community_name": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "community_name": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "9. data model, initial",
@@ -72683,14 +72683,14 @@
             "source_location": "L173"
         },
         {
-            "id": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fruzta_first_release_design_in_branch_operations",
-            "label": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "id": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fuzta_first_release_design_in_branch_operations",
+            "label": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "_origin": "ast",
             "community": 54,
-            "community_name": "Pizza Fruzta: First Release Design (In-Branch Operations)",
+            "community_name": "Pizza Fuzta: First Release Design (In-Branch Operations)",
             "file_type": "document",
             "node_kind": "heading",
-            "norm_label": "pizza fruzta: first release design (in-branch operations)",
+            "norm_label": "pizza fuzta: first release design (in-branch operations)",
             "source_file": "docs/superpowers/specs/2026-10-26-in-branch-operations-design.md",
             "source_location": "L1"
         },
@@ -72699,7 +72699,7 @@
             "label": "DESIGN.md",
             "_origin": "ast",
             "community": 55,
-            "community_name": "DESIGN.md \u2014 Pizza Fruzta",
+            "community_name": "DESIGN.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "page",
             "norm_label": "design.md",
@@ -72711,7 +72711,7 @@
             "label": "10. Motion",
             "_origin": "ast",
             "community": 55,
-            "community_name": "DESIGN.md \u2014 Pizza Fruzta",
+            "community_name": "DESIGN.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "10. motion",
@@ -72723,7 +72723,7 @@
             "label": "12. Open design questions (ask, do not assume)",
             "_origin": "ast",
             "community": 55,
-            "community_name": "DESIGN.md \u2014 Pizza Fruzta",
+            "community_name": "DESIGN.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "12. open design questions (ask, do not assume)",
@@ -72735,7 +72735,7 @@
             "label": "13. Review checklist (before merging UI changes)",
             "_origin": "ast",
             "community": 55,
-            "community_name": "DESIGN.md \u2014 Pizza Fruzta",
+            "community_name": "DESIGN.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "13. review checklist (before merging ui changes)",
@@ -72747,7 +72747,7 @@
             "label": "1. Design intent",
             "_origin": "ast",
             "community": 55,
-            "community_name": "DESIGN.md \u2014 Pizza Fruzta",
+            "community_name": "DESIGN.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "1. design intent",
@@ -72759,7 +72759,7 @@
             "label": "2. Design principles",
             "_origin": "ast",
             "community": 55,
-            "community_name": "DESIGN.md \u2014 Pizza Fruzta",
+            "community_name": "DESIGN.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "2. design principles",
@@ -72771,7 +72771,7 @@
             "label": "5. POS (browser, phone, tablet and desktop)",
             "_origin": "ast",
             "community": 55,
-            "community_name": "DESIGN.md \u2014 Pizza Fruzta",
+            "community_name": "DESIGN.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "5. pos (browser, phone, tablet and desktop)",
@@ -72783,7 +72783,7 @@
             "label": "6. Kitchen display",
             "_origin": "ast",
             "community": 55,
-            "community_name": "DESIGN.md \u2014 Pizza Fruzta",
+            "community_name": "DESIGN.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "6. kitchen display",
@@ -72795,7 +72795,7 @@
             "label": "7. Admin",
             "_origin": "ast",
             "community": 55,
-            "community_name": "DESIGN.md \u2014 Pizza Fruzta",
+            "community_name": "DESIGN.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "7. admin",
@@ -72807,7 +72807,7 @@
             "label": "8. Content and microcopy",
             "_origin": "ast",
             "community": 55,
-            "community_name": "DESIGN.md \u2014 Pizza Fruzta",
+            "community_name": "DESIGN.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "8. content and microcopy",
@@ -72819,7 +72819,7 @@
             "label": "9. Accessibility and quality floor",
             "_origin": "ast",
             "community": 55,
-            "community_name": "DESIGN.md \u2014 Pizza Fruzta",
+            "community_name": "DESIGN.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "9. accessibility and quality floor",
@@ -72827,14 +72827,14 @@
             "source_location": "L221"
         },
         {
-            "id": "design_design_md_pizza_fruzta",
-            "label": "DESIGN.md \u2014 Pizza Fruzta",
+            "id": "design_design_md_pizza_fuzta",
+            "label": "DESIGN.md \u2014 Pizza Fuzta",
             "_origin": "ast",
             "community": 55,
-            "community_name": "DESIGN.md \u2014 Pizza Fruzta",
+            "community_name": "DESIGN.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
-            "norm_label": "design.md \u2014 pizza fruzta",
+            "norm_label": "design.md \u2014 pizza fuzta",
             "source_file": "DESIGN.md",
             "source_location": "L1"
         },
@@ -72843,7 +72843,7 @@
             "label": "Formatting conventions",
             "_origin": "ast",
             "community": 55,
-            "community_name": "DESIGN.md \u2014 Pizza Fruzta",
+            "community_name": "DESIGN.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "formatting conventions",
@@ -72855,7 +72855,7 @@
             "label": "Principles",
             "_origin": "ast",
             "community": 55,
-            "community_name": "DESIGN.md \u2014 Pizza Fruzta",
+            "community_name": "DESIGN.md \u2014 Pizza Fuzta",
             "file_type": "document",
             "node_kind": "heading",
             "norm_label": "principles",
@@ -77645,7 +77645,7 @@
         },
         {
             "id": "public_apple_touch_icon_logo",
-            "label": "Pizza Fruzta iOS Apple Touch Icon \u2014 isometric block logo mark",
+            "label": "Pizza Fuzta iOS Apple Touch Icon \u2014 isometric block logo mark",
             "_origin": "semantic",
             "author": null,
             "captured_at": null,
@@ -77653,14 +77653,14 @@
             "community_name": "iOS Touch Icon",
             "contributor": null,
             "file_type": "image",
-            "norm_label": "pizza fruzta ios apple touch icon \u2014 isometric block logo mark",
+            "norm_label": "pizza fuzta ios apple touch icon \u2014 isometric block logo mark",
             "source_file": "public/apple-touch-icon.png",
             "source_location": null,
             "source_url": null
         },
         {
             "id": "public_favicon_favicon",
-            "label": "Pizza Fruzta Favicon (Isometric Box Mark)",
+            "label": "Pizza Fuzta Favicon (Isometric Box Mark)",
             "_origin": "semantic",
             "author": null,
             "captured_at": null,
@@ -77668,7 +77668,7 @@
             "community_name": "Favicon Brand Mark",
             "contributor": null,
             "file_type": "image",
-            "norm_label": "pizza fruzta favicon (isometric box mark)",
+            "norm_label": "pizza fuzta favicon (isometric box mark)",
             "source_file": "public/favicon.svg",
             "source_location": null,
             "source_url": null
@@ -150835,7 +150835,7 @@
         },
         {
             "source": "agents",
-            "target": "agents_agents_md_pizza_fruzta",
+            "target": "agents_agents_md_pizza_fuzta",
             "relation": "contains",
             "_origin": "ast",
             "confidence": "EXTRACTED",
@@ -150845,7 +150845,7 @@
             "weight": 1.0
         },
         {
-            "source": "agents_agents_md_pizza_fruzta",
+            "source": "agents_agents_md_pizza_fuzta",
             "target": "agents_security_rules",
             "relation": "contains",
             "_origin": "ast",
@@ -150856,7 +150856,7 @@
             "weight": 1.0
         },
         {
-            "source": "agents_agents_md_pizza_fruzta",
+            "source": "agents_agents_md_pizza_fuzta",
             "target": "agents_testing_expectations",
             "relation": "contains",
             "_origin": "ast",
@@ -150867,7 +150867,7 @@
             "weight": 1.0
         },
         {
-            "source": "agents_agents_md_pizza_fruzta",
+            "source": "agents_agents_md_pizza_fuzta",
             "target": "agents_definition_of_done",
             "relation": "contains",
             "_origin": "ast",
@@ -150878,7 +150878,7 @@
             "weight": 1.0
         },
         {
-            "source": "agents_agents_md_pizza_fruzta",
+            "source": "agents_agents_md_pizza_fuzta",
             "target": "agents_do_not_decide_these_yourself_ask",
             "relation": "contains",
             "_origin": "ast",
@@ -150889,7 +150889,7 @@
             "weight": 1.0
         },
         {
-            "source": "agents_agents_md_pizza_fruzta",
+            "source": "agents_agents_md_pizza_fuzta",
             "target": "agents_stack",
             "relation": "contains",
             "_origin": "ast",
@@ -150900,7 +150900,7 @@
             "weight": 1.0
         },
         {
-            "source": "agents_agents_md_pizza_fruzta",
+            "source": "agents_agents_md_pizza_fuzta",
             "target": "agents_scope_guardrails",
             "relation": "contains",
             "_origin": "ast",
@@ -150911,7 +150911,7 @@
             "weight": 1.0
         },
         {
-            "source": "agents_agents_md_pizza_fruzta",
+            "source": "agents_agents_md_pizza_fuzta",
             "target": "agents_working_style",
             "relation": "contains",
             "_origin": "ast",
@@ -150922,7 +150922,7 @@
             "weight": 1.0
         },
         {
-            "source": "agents_agents_md_pizza_fruzta",
+            "source": "agents_agents_md_pizza_fuzta",
             "target": "agents_repository_layout",
             "relation": "contains",
             "_origin": "ast",
@@ -150933,7 +150933,7 @@
             "weight": 1.0
         },
         {
-            "source": "agents_agents_md_pizza_fruzta",
+            "source": "agents_agents_md_pizza_fuzta",
             "target": "agents_commands",
             "relation": "contains",
             "_origin": "ast",
@@ -150944,7 +150944,7 @@
             "weight": 1.0
         },
         {
-            "source": "agents_agents_md_pizza_fruzta",
+            "source": "agents_agents_md_pizza_fuzta",
             "target": "agents_project_summary",
             "relation": "contains",
             "_origin": "ast",
@@ -150955,7 +150955,7 @@
             "weight": 1.0
         },
         {
-            "source": "agents_agents_md_pizza_fruzta",
+            "source": "agents_agents_md_pizza_fuzta",
             "target": "agents_architecture_rules",
             "relation": "contains",
             "_origin": "ast",
@@ -150966,7 +150966,7 @@
             "weight": 1.0
         },
         {
-            "source": "agents_agents_md_pizza_fruzta",
+            "source": "agents_agents_md_pizza_fuzta",
             "target": "agents_non_negotiable_business_rules",
             "relation": "contains",
             "_origin": "ast",
@@ -160834,7 +160834,7 @@
         },
         {
             "source": "design",
-            "target": "design_design_md_pizza_fruzta",
+            "target": "design_design_md_pizza_fuzta",
             "relation": "contains",
             "_origin": "ast",
             "confidence": "EXTRACTED",
@@ -160965,7 +160965,7 @@
             "weight": 1.0
         },
         {
-            "source": "design_design_md_pizza_fruzta",
+            "source": "design_design_md_pizza_fuzta",
             "target": "design_4_customer_surfaces_website_and_flutter_app",
             "relation": "contains",
             "_origin": "ast",
@@ -160976,7 +160976,7 @@
             "weight": 1.0
         },
         {
-            "source": "design_design_md_pizza_fruzta",
+            "source": "design_design_md_pizza_fuzta",
             "target": "design_5_pos_browser_phone_tablet_and_desktop",
             "relation": "contains",
             "_origin": "ast",
@@ -160987,7 +160987,7 @@
             "weight": 1.0
         },
         {
-            "source": "design_design_md_pizza_fruzta",
+            "source": "design_design_md_pizza_fuzta",
             "target": "design_6_kitchen_display",
             "relation": "contains",
             "_origin": "ast",
@@ -160998,7 +160998,7 @@
             "weight": 1.0
         },
         {
-            "source": "design_design_md_pizza_fruzta",
+            "source": "design_design_md_pizza_fuzta",
             "target": "design_7_admin",
             "relation": "contains",
             "_origin": "ast",
@@ -161009,7 +161009,7 @@
             "weight": 1.0
         },
         {
-            "source": "design_design_md_pizza_fruzta",
+            "source": "design_design_md_pizza_fuzta",
             "target": "design_2_design_principles",
             "relation": "contains",
             "_origin": "ast",
@@ -161020,7 +161020,7 @@
             "weight": 1.0
         },
         {
-            "source": "design_design_md_pizza_fruzta",
+            "source": "design_design_md_pizza_fuzta",
             "target": "design_8_content_and_microcopy",
             "relation": "contains",
             "_origin": "ast",
@@ -161031,7 +161031,7 @@
             "weight": 1.0
         },
         {
-            "source": "design_design_md_pizza_fruzta",
+            "source": "design_design_md_pizza_fuzta",
             "target": "design_9_accessibility_and_quality_floor",
             "relation": "contains",
             "_origin": "ast",
@@ -161042,7 +161042,7 @@
             "weight": 1.0
         },
         {
-            "source": "design_design_md_pizza_fruzta",
+            "source": "design_design_md_pizza_fuzta",
             "target": "design_10_motion",
             "relation": "contains",
             "_origin": "ast",
@@ -161053,7 +161053,7 @@
             "weight": 1.0
         },
         {
-            "source": "design_design_md_pizza_fruzta",
+            "source": "design_design_md_pizza_fuzta",
             "target": "design_11_implementation_guidance",
             "relation": "contains",
             "_origin": "ast",
@@ -161064,7 +161064,7 @@
             "weight": 1.0
         },
         {
-            "source": "design_design_md_pizza_fruzta",
+            "source": "design_design_md_pizza_fuzta",
             "target": "design_12_open_design_questions_ask_do_not_assume",
             "relation": "contains",
             "_origin": "ast",
@@ -161075,7 +161075,7 @@
             "weight": 1.0
         },
         {
-            "source": "design_design_md_pizza_fruzta",
+            "source": "design_design_md_pizza_fuzta",
             "target": "design_13_review_checklist_before_merging_ui_changes",
             "relation": "contains",
             "_origin": "ast",
@@ -161086,7 +161086,7 @@
             "weight": 1.0
         },
         {
-            "source": "design_design_md_pizza_fruzta",
+            "source": "design_design_md_pizza_fuzta",
             "target": "design_3_brand_tokens_green_confirmed_yellow_orange_provisional",
             "relation": "contains",
             "_origin": "ast",
@@ -161097,7 +161097,7 @@
             "weight": 1.0
         },
         {
-            "source": "design_design_md_pizza_fruzta",
+            "source": "design_design_md_pizza_fuzta",
             "target": "design_1_design_intent",
             "relation": "contains",
             "_origin": "ast",
@@ -161109,7 +161109,7 @@
         },
         {
             "source": "docs_api",
-            "target": "docs_api_kontrak_api_customer_pizza_fruzta",
+            "target": "docs_api_kontrak_api_customer_pizza_fuzta",
             "relation": "contains",
             "_origin": "ast",
             "confidence": "EXTRACTED",
@@ -161328,7 +161328,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_api_kontrak_api_customer_pizza_fruzta",
+            "source": "docs_api_kontrak_api_customer_pizza_fuzta",
             "target": "docs_api_1_get_branches",
             "relation": "contains",
             "_origin": "ast",
@@ -161339,7 +161339,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_api_kontrak_api_customer_pizza_fruzta",
+            "source": "docs_api_kontrak_api_customer_pizza_fuzta",
             "target": "docs_api_2_get_products_branch_id_id",
             "relation": "contains",
             "_origin": "ast",
@@ -161350,7 +161350,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_api_kontrak_api_customer_pizza_fruzta",
+            "source": "docs_api_kontrak_api_customer_pizza_fuzta",
             "target": "docs_api_3_get_delivery_areas_query_teks",
             "relation": "contains",
             "_origin": "ast",
@@ -161361,7 +161361,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_api_kontrak_api_customer_pizza_fruzta",
+            "source": "docs_api_kontrak_api_customer_pizza_fuzta",
             "target": "docs_api_4_post_checkout_quote",
             "relation": "contains",
             "_origin": "ast",
@@ -161372,7 +161372,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_api_kontrak_api_customer_pizza_fruzta",
+            "source": "docs_api_kontrak_api_customer_pizza_fuzta",
             "target": "docs_api_5_post_orders",
             "relation": "contains",
             "_origin": "ast",
@@ -161383,7 +161383,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_api_kontrak_api_customer_pizza_fruzta",
+            "source": "docs_api_kontrak_api_customer_pizza_fuzta",
             "target": "docs_api_6_get_orders_token",
             "relation": "contains",
             "_origin": "ast",
@@ -161394,7 +161394,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_api_kontrak_api_customer_pizza_fruzta",
+            "source": "docs_api_kontrak_api_customer_pizza_fuzta",
             "target": "docs_api_7_post_webhooks_doku_internal",
             "relation": "contains",
             "_origin": "ast",
@@ -161405,7 +161405,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_api_kontrak_api_customer_pizza_fruzta",
+            "source": "docs_api_kontrak_api_customer_pizza_fuzta",
             "target": "docs_api_8_post_webhooks_biteship_internal",
             "relation": "contains",
             "_origin": "ast",
@@ -161416,7 +161416,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_api_kontrak_api_customer_pizza_fruzta",
+            "source": "docs_api_kontrak_api_customer_pizza_fuzta",
             "target": "docs_api_9_akun_customer",
             "relation": "contains",
             "_origin": "ast",
@@ -161427,7 +161427,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_api_kontrak_api_customer_pizza_fruzta",
+            "source": "docs_api_kontrak_api_customer_pizza_fuzta",
             "target": "docs_api_dasar",
             "relation": "contains",
             "_origin": "ast",
@@ -161438,7 +161438,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_api_kontrak_api_customer_pizza_fruzta",
+            "source": "docs_api_kontrak_api_customer_pizza_fuzta",
             "target": "docs_api_status_nilai_string",
             "relation": "contains",
             "_origin": "ast",
@@ -161449,7 +161449,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_api_kontrak_api_customer_pizza_fruzta",
+            "source": "docs_api_kontrak_api_customer_pizza_fuzta",
             "target": "docs_api_alur_delivery_siapa_melakukan_apa",
             "relation": "contains",
             "_origin": "ast",
@@ -161460,7 +161460,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_api_kontrak_api_customer_pizza_fruzta",
+            "source": "docs_api_kontrak_api_customer_pizza_fuzta",
             "target": "docs_api_batasan_yang_perlu_diketahui_frontend",
             "relation": "contains",
             "_origin": "ast",
@@ -161471,7 +161471,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_api_kontrak_api_customer_pizza_fruzta",
+            "source": "docs_api_kontrak_api_customer_pizza_fuzta",
             "target": "docs_api_rute_internal_staf",
             "relation": "contains",
             "_origin": "ast",
@@ -161482,7 +161482,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_api_kontrak_api_customer_pizza_fruzta",
+            "source": "docs_api_kontrak_api_customer_pizza_fuzta",
             "target": "docs_api_laporan_stok_owner",
             "relation": "contains",
             "_origin": "ast",
@@ -161978,7 +161978,7 @@
         },
         {
             "source": "docs_superpowers_plans_2026_10_26_in_branch_operations",
-            "target": "docs_superpowers_plans_2026_10_26_in_branch_operations_pizza_fruzta_in_branch_operations_implementation_plan",
+            "target": "docs_superpowers_plans_2026_10_26_in_branch_operations_pizza_fuzta_in_branch_operations_implementation_plan",
             "relation": "contains",
             "_origin": "ast",
             "confidence": "EXTRACTED",
@@ -162120,7 +162120,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_plans_2026_10_26_in_branch_operations_pizza_fruzta_in_branch_operations_implementation_plan",
+            "source": "docs_superpowers_plans_2026_10_26_in_branch_operations_pizza_fuzta_in_branch_operations_implementation_plan",
             "target": "docs_superpowers_plans_2026_10_26_in_branch_operations_phase_5_polish_printing_and_operations",
             "relation": "contains",
             "_origin": "ast",
@@ -162131,7 +162131,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_plans_2026_10_26_in_branch_operations_pizza_fruzta_in_branch_operations_implementation_plan",
+            "source": "docs_superpowers_plans_2026_10_26_in_branch_operations_pizza_fuzta_in_branch_operations_implementation_plan",
             "target": "docs_superpowers_plans_2026_10_26_in_branch_operations_global_constraints",
             "relation": "contains",
             "_origin": "ast",
@@ -162142,7 +162142,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_plans_2026_10_26_in_branch_operations_pizza_fruzta_in_branch_operations_implementation_plan",
+            "source": "docs_superpowers_plans_2026_10_26_in_branch_operations_pizza_fuzta_in_branch_operations_implementation_plan",
             "target": "docs_superpowers_plans_2026_10_26_in_branch_operations_self_review",
             "relation": "contains",
             "_origin": "ast",
@@ -162153,7 +162153,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_plans_2026_10_26_in_branch_operations_pizza_fruzta_in_branch_operations_implementation_plan",
+            "source": "docs_superpowers_plans_2026_10_26_in_branch_operations_pizza_fuzta_in_branch_operations_implementation_plan",
             "target": "docs_superpowers_plans_2026_10_26_in_branch_operations_review_focus",
             "relation": "contains",
             "_origin": "ast",
@@ -162164,7 +162164,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_plans_2026_10_26_in_branch_operations_pizza_fruzta_in_branch_operations_implementation_plan",
+            "source": "docs_superpowers_plans_2026_10_26_in_branch_operations_pizza_fuzta_in_branch_operations_implementation_plan",
             "target": "docs_superpowers_plans_2026_10_26_in_branch_operations_phase_2_catalog_and_ordering",
             "relation": "contains",
             "_origin": "ast",
@@ -162175,7 +162175,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_plans_2026_10_26_in_branch_operations_pizza_fruzta_in_branch_operations_implementation_plan",
+            "source": "docs_superpowers_plans_2026_10_26_in_branch_operations_pizza_fuzta_in_branch_operations_implementation_plan",
             "target": "docs_superpowers_plans_2026_10_26_in_branch_operations_phase_1_foundation",
             "relation": "contains",
             "_origin": "ast",
@@ -162186,7 +162186,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_plans_2026_10_26_in_branch_operations_pizza_fruzta_in_branch_operations_implementation_plan",
+            "source": "docs_superpowers_plans_2026_10_26_in_branch_operations_pizza_fuzta_in_branch_operations_implementation_plan",
             "target": "docs_superpowers_plans_2026_10_26_in_branch_operations_phase_3_payments_pos_and_kitchen",
             "relation": "contains",
             "_origin": "ast",
@@ -162197,7 +162197,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_plans_2026_10_26_in_branch_operations_pizza_fruzta_in_branch_operations_implementation_plan",
+            "source": "docs_superpowers_plans_2026_10_26_in_branch_operations_pizza_fuzta_in_branch_operations_implementation_plan",
             "target": "docs_superpowers_plans_2026_10_26_in_branch_operations_phase_4_inventory_and_reporting",
             "relation": "contains",
             "_origin": "ast",
@@ -163188,7 +163188,7 @@
         },
         {
             "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design",
-            "target": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fruzta_first_release_design_in_branch_operations",
+            "target": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fuzta_first_release_design_in_branch_operations",
             "relation": "contains",
             "_origin": "ast",
             "confidence": "EXTRACTED",
@@ -163253,7 +163253,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fruzta_first_release_design_in_branch_operations",
+            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fuzta_first_release_design_in_branch_operations",
             "target": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_7_order_and_payment_states",
             "relation": "contains",
             "_origin": "ast",
@@ -163264,7 +163264,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fruzta_first_release_design_in_branch_operations",
+            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fuzta_first_release_design_in_branch_operations",
             "target": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_8_catalog_model",
             "relation": "contains",
             "_origin": "ast",
@@ -163275,7 +163275,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fruzta_first_release_design_in_branch_operations",
+            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fuzta_first_release_design_in_branch_operations",
             "target": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_2_goals",
             "relation": "contains",
             "_origin": "ast",
@@ -163286,7 +163286,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fruzta_first_release_design_in_branch_operations",
+            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fuzta_first_release_design_in_branch_operations",
             "target": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_9_data_model_initial",
             "relation": "contains",
             "_origin": "ast",
@@ -163297,7 +163297,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fruzta_first_release_design_in_branch_operations",
+            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fuzta_first_release_design_in_branch_operations",
             "target": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_10_server_rules",
             "relation": "contains",
             "_origin": "ast",
@@ -163308,7 +163308,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fruzta_first_release_design_in_branch_operations",
+            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fuzta_first_release_design_in_branch_operations",
             "target": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_11_architecture",
             "relation": "contains",
             "_origin": "ast",
@@ -163319,7 +163319,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fruzta_first_release_design_in_branch_operations",
+            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fuzta_first_release_design_in_branch_operations",
             "target": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_12_screens",
             "relation": "contains",
             "_origin": "ast",
@@ -163330,7 +163330,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fruzta_first_release_design_in_branch_operations",
+            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fuzta_first_release_design_in_branch_operations",
             "target": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_3_non_goals_for_this_release",
             "relation": "contains",
             "_origin": "ast",
@@ -163341,7 +163341,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fruzta_first_release_design_in_branch_operations",
+            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fuzta_first_release_design_in_branch_operations",
             "target": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_13_design_direction",
             "relation": "contains",
             "_origin": "ast",
@@ -163352,7 +163352,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fruzta_first_release_design_in_branch_operations",
+            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fuzta_first_release_design_in_branch_operations",
             "target": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_14_printing",
             "relation": "contains",
             "_origin": "ast",
@@ -163363,7 +163363,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fruzta_first_release_design_in_branch_operations",
+            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fuzta_first_release_design_in_branch_operations",
             "target": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_15_security",
             "relation": "contains",
             "_origin": "ast",
@@ -163374,7 +163374,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fruzta_first_release_design_in_branch_operations",
+            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fuzta_first_release_design_in_branch_operations",
             "target": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_16_testing",
             "relation": "contains",
             "_origin": "ast",
@@ -163385,7 +163385,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fruzta_first_release_design_in_branch_operations",
+            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fuzta_first_release_design_in_branch_operations",
             "target": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_17_rollout",
             "relation": "contains",
             "_origin": "ast",
@@ -163396,7 +163396,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fruzta_first_release_design_in_branch_operations",
+            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fuzta_first_release_design_in_branch_operations",
             "target": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_18_decisions_made_in_this_document",
             "relation": "contains",
             "_origin": "ast",
@@ -163407,7 +163407,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fruzta_first_release_design_in_branch_operations",
+            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fuzta_first_release_design_in_branch_operations",
             "target": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_19_open_items_to_confirm_before_or_during_build",
             "relation": "contains",
             "_origin": "ast",
@@ -163418,7 +163418,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fruzta_first_release_design_in_branch_operations",
+            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fuzta_first_release_design_in_branch_operations",
             "target": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_4_anti_goals",
             "relation": "contains",
             "_origin": "ast",
@@ -163429,7 +163429,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fruzta_first_release_design_in_branch_operations",
+            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fuzta_first_release_design_in_branch_operations",
             "target": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_5_users_and_permissions",
             "relation": "contains",
             "_origin": "ast",
@@ -163440,7 +163440,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fruzta_first_release_design_in_branch_operations",
+            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fuzta_first_release_design_in_branch_operations",
             "target": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_1_intent_and_why",
             "relation": "contains",
             "_origin": "ast",
@@ -163451,7 +163451,7 @@
             "weight": 1.0
         },
         {
-            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fruzta_first_release_design_in_branch_operations",
+            "source": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_pizza_fuzta_first_release_design_in_branch_operations",
             "target": "docs_superpowers_specs_2026_10_26_in_branch_operations_design_6_core_flows",
             "relation": "contains",
             "_origin": "ast",
@@ -164849,7 +164849,7 @@
         },
         {
             "source": "frontend_docs_api_documentation",
-            "target": "frontend_docs_api_documentation_audit_api_backend_pizza_fruzta_untuk_persiapan_integrasi_frontend",
+            "target": "frontend_docs_api_documentation_audit_api_backend_pizza_fuzta_untuk_persiapan_integrasi_frontend",
             "relation": "contains",
             "_origin": "ast",
             "confidence": "EXTRACTED",
@@ -164859,7 +164859,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fruzta_untuk_persiapan_integrasi_frontend",
+            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fuzta_untuk_persiapan_integrasi_frontend",
             "target": "frontend_docs_api_documentation_c_daftar_endpoint",
             "relation": "contains",
             "_origin": "ast",
@@ -164870,7 +164870,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fruzta_untuk_persiapan_integrasi_frontend",
+            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fuzta_untuk_persiapan_integrasi_frontend",
             "target": "frontend_docs_api_documentation_d_detail_endpoint_yang_relevan_untuk_frontend",
             "relation": "contains",
             "_origin": "ast",
@@ -164881,7 +164881,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fruzta_untuk_persiapan_integrasi_frontend",
+            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fuzta_untuk_persiapan_integrasi_frontend",
             "target": "frontend_docs_api_documentation_a_gambaran_umum",
             "relation": "contains",
             "_origin": "ast",
@@ -164892,7 +164892,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fruzta_untuk_persiapan_integrasi_frontend",
+            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fuzta_untuk_persiapan_integrasi_frontend",
             "target": "frontend_docs_api_documentation_e_format_respons",
             "relation": "contains",
             "_origin": "ast",
@@ -164903,7 +164903,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fruzta_untuk_persiapan_integrasi_frontend",
+            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fuzta_untuk_persiapan_integrasi_frontend",
             "target": "frontend_docs_api_documentation_f_autentikasi",
             "relation": "contains",
             "_origin": "ast",
@@ -164914,7 +164914,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fruzta_untuk_persiapan_integrasi_frontend",
+            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fuzta_untuk_persiapan_integrasi_frontend",
             "target": "frontend_docs_api_documentation_g_cors",
             "relation": "contains",
             "_origin": "ast",
@@ -164925,7 +164925,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fruzta_untuk_persiapan_integrasi_frontend",
+            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fuzta_untuk_persiapan_integrasi_frontend",
             "target": "frontend_docs_api_documentation_h_pembuatan_pesanan",
             "relation": "contains",
             "_origin": "ast",
@@ -164936,7 +164936,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fruzta_untuk_persiapan_integrasi_frontend",
+            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fuzta_untuk_persiapan_integrasi_frontend",
             "target": "frontend_docs_api_documentation_b_cara_menjalankan_lokal",
             "relation": "contains",
             "_origin": "ast",
@@ -164947,7 +164947,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fruzta_untuk_persiapan_integrasi_frontend",
+            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fuzta_untuk_persiapan_integrasi_frontend",
             "target": "frontend_docs_api_documentation_i_file_yang_dibaca_yang_tidak_bisa_diakses",
             "relation": "contains",
             "_origin": "ast",
@@ -164958,7 +164958,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fruzta_untuk_persiapan_integrasi_frontend",
+            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fuzta_untuk_persiapan_integrasi_frontend",
             "target": "frontend_docs_api_documentation_perbandingan_dengan_frontend",
             "relation": "contains",
             "_origin": "ast",
@@ -164969,7 +164969,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fruzta_untuk_persiapan_integrasi_frontend",
+            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fuzta_untuk_persiapan_integrasi_frontend",
             "target": "frontend_docs_api_documentation_usulan_perubahan_belum_dilaksanakan",
             "relation": "contains",
             "_origin": "ast",
@@ -164980,7 +164980,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fruzta_untuk_persiapan_integrasi_frontend",
+            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fuzta_untuk_persiapan_integrasi_frontend",
             "target": "frontend_docs_api_documentation_1_hal_yang_harus_kamu_verifikasi_sendiri",
             "relation": "contains",
             "_origin": "ast",
@@ -164991,7 +164991,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fruzta_untuk_persiapan_integrasi_frontend",
+            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fuzta_untuk_persiapan_integrasi_frontend",
             "target": "frontend_docs_api_documentation_2_pertanyaan_untuk_tim_backend",
             "relation": "contains",
             "_origin": "ast",
@@ -165002,7 +165002,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fruzta_untuk_persiapan_integrasi_frontend",
+            "source": "frontend_docs_api_documentation_audit_api_backend_pizza_fuzta_untuk_persiapan_integrasi_frontend",
             "target": "frontend_docs_api_documentation_3_rekomendasi_urutan_implementasi",
             "relation": "contains",
             "_origin": "ast",
@@ -165421,7 +165421,7 @@
         },
         {
             "source": "frontend_docs_flowchart",
-            "target": "frontend_docs_flowchart_flowchart_fuzta_pizza",
+            "target": "frontend_docs_flowchart_flowchart_pizza_fuzta",
             "relation": "contains",
             "_origin": "ast",
             "confidence": "EXTRACTED",
@@ -165431,7 +165431,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_flowchart_flowchart_fuzta_pizza",
+            "source": "frontend_docs_flowchart_flowchart_pizza_fuzta",
             "target": "frontend_docs_flowchart_1_peta_aplikasi_halaman_route",
             "relation": "contains",
             "_origin": "ast",
@@ -165442,7 +165442,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_flowchart_flowchart_fuzta_pizza",
+            "source": "frontend_docs_flowchart_flowchart_pizza_fuzta",
             "target": "frontend_docs_flowchart_4_alur_autentikasi",
             "relation": "contains",
             "_origin": "ast",
@@ -165453,7 +165453,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_flowchart_flowchart_fuzta_pizza",
+            "source": "frontend_docs_flowchart_flowchart_pizza_fuzta",
             "target": "frontend_docs_flowchart_5_alur_lacak_pesanan",
             "relation": "contains",
             "_origin": "ast",
@@ -165464,7 +165464,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_flowchart_flowchart_fuzta_pizza",
+            "source": "frontend_docs_flowchart_flowchart_pizza_fuzta",
             "target": "frontend_docs_flowchart_6_alur_riwayat_alamat",
             "relation": "contains",
             "_origin": "ast",
@@ -165475,7 +165475,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_flowchart_flowchart_fuzta_pizza",
+            "source": "frontend_docs_flowchart_flowchart_pizza_fuzta",
             "target": "frontend_docs_flowchart_7_alur_data_lapisan",
             "relation": "contains",
             "_origin": "ast",
@@ -165486,7 +165486,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_flowchart_flowchart_fuzta_pizza",
+            "source": "frontend_docs_flowchart_flowchart_pizza_fuzta",
             "target": "frontend_docs_flowchart_8_titik_temu_dengan_staf",
             "relation": "contains",
             "_origin": "ast",
@@ -165497,7 +165497,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_flowchart_flowchart_fuzta_pizza",
+            "source": "frontend_docs_flowchart_flowchart_pizza_fuzta",
             "target": "frontend_docs_flowchart_2_alur_belanja_customer",
             "relation": "contains",
             "_origin": "ast",
@@ -165508,7 +165508,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_flowchart_flowchart_fuzta_pizza",
+            "source": "frontend_docs_flowchart_flowchart_pizza_fuzta",
             "target": "frontend_docs_flowchart_3_alur_checkout_detail",
             "relation": "contains",
             "_origin": "ast",
@@ -165520,7 +165520,7 @@
         },
         {
             "source": "frontend_docs_penjelasan_website",
-            "target": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_fuzta_pizza",
+            "target": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_pizza_fuzta",
             "relation": "contains",
             "_origin": "ast",
             "confidence": "EXTRACTED",
@@ -166124,7 +166124,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_fuzta_pizza",
+            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_pizza_fuzta",
             "target": "frontend_docs_penjelasan_website_4_konfigurasi_environment",
             "relation": "contains",
             "_origin": "ast",
@@ -166135,7 +166135,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_fuzta_pizza",
+            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_pizza_fuzta",
             "target": "frontend_docs_penjelasan_website_daftar_isi",
             "relation": "contains",
             "_origin": "ast",
@@ -166146,7 +166146,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_fuzta_pizza",
+            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_pizza_fuzta",
             "target": "frontend_docs_penjelasan_website_5_struktur_folder",
             "relation": "contains",
             "_origin": "ast",
@@ -166157,7 +166157,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_fuzta_pizza",
+            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_pizza_fuzta",
             "target": "frontend_docs_penjelasan_website_6_arsitektur_aplikasi",
             "relation": "contains",
             "_origin": "ast",
@@ -166168,7 +166168,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_fuzta_pizza",
+            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_pizza_fuzta",
             "target": "frontend_docs_penjelasan_website_7_routing_dan_guard",
             "relation": "contains",
             "_origin": "ast",
@@ -166179,7 +166179,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_fuzta_pizza",
+            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_pizza_fuzta",
             "target": "frontend_docs_penjelasan_website_8_halaman_views",
             "relation": "contains",
             "_origin": "ast",
@@ -166190,7 +166190,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_fuzta_pizza",
+            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_pizza_fuzta",
             "target": "frontend_docs_penjelasan_website_1_ringkasan_produk",
             "relation": "contains",
             "_origin": "ast",
@@ -166201,7 +166201,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_fuzta_pizza",
+            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_pizza_fuzta",
             "target": "frontend_docs_penjelasan_website_9_komponen_utama",
             "relation": "contains",
             "_origin": "ast",
@@ -166212,7 +166212,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_fuzta_pizza",
+            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_pizza_fuzta",
             "target": "frontend_docs_penjelasan_website_10_state_management_pinia",
             "relation": "contains",
             "_origin": "ast",
@@ -166223,7 +166223,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_fuzta_pizza",
+            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_pizza_fuzta",
             "target": "frontend_docs_penjelasan_website_11_layanan_api_services",
             "relation": "contains",
             "_origin": "ast",
@@ -166234,7 +166234,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_fuzta_pizza",
+            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_pizza_fuzta",
             "target": "frontend_docs_penjelasan_website_12_tipe_data_dan_pemetaan",
             "relation": "contains",
             "_origin": "ast",
@@ -166245,7 +166245,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_fuzta_pizza",
+            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_pizza_fuzta",
             "target": "frontend_docs_penjelasan_website_2_teknologi_yang_digunakan",
             "relation": "contains",
             "_origin": "ast",
@@ -166256,7 +166256,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_fuzta_pizza",
+            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_pizza_fuzta",
             "target": "frontend_docs_penjelasan_website_13_alur_bisnis_utama",
             "relation": "contains",
             "_origin": "ast",
@@ -166267,7 +166267,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_fuzta_pizza",
+            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_pizza_fuzta",
             "target": "frontend_docs_penjelasan_website_14_aturan_validasi_dan_bisnis",
             "relation": "contains",
             "_origin": "ast",
@@ -166278,7 +166278,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_fuzta_pizza",
+            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_pizza_fuzta",
             "target": "frontend_docs_penjelasan_website_15_desain_dan_sistem_visual",
             "relation": "contains",
             "_origin": "ast",
@@ -166289,7 +166289,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_fuzta_pizza",
+            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_pizza_fuzta",
             "target": "frontend_docs_penjelasan_website_16_aksesibilitas",
             "relation": "contains",
             "_origin": "ast",
@@ -166300,7 +166300,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_fuzta_pizza",
+            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_pizza_fuzta",
             "target": "frontend_docs_penjelasan_website_3_cara_menjalankan_proyek",
             "relation": "contains",
             "_origin": "ast",
@@ -166311,7 +166311,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_fuzta_pizza",
+            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_pizza_fuzta",
             "target": "frontend_docs_penjelasan_website_17_mode_demo_mock",
             "relation": "contains",
             "_origin": "ast",
@@ -166322,7 +166322,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_fuzta_pizza",
+            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_pizza_fuzta",
             "target": "frontend_docs_penjelasan_website_18_build_deployment_dan_troubleshooting",
             "relation": "contains",
             "_origin": "ast",
@@ -166333,7 +166333,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_fuzta_pizza",
+            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_pizza_fuzta",
             "target": "frontend_docs_penjelasan_website_19_batasan_dan_placeholder",
             "relation": "contains",
             "_origin": "ast",
@@ -166344,7 +166344,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_fuzta_pizza",
+            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_pizza_fuzta",
             "target": "frontend_docs_penjelasan_website_20_ringkasan_file_penting",
             "relation": "contains",
             "_origin": "ast",
@@ -166355,7 +166355,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_fuzta_pizza",
+            "source": "frontend_docs_penjelasan_website_penjelasan_lengkap_website_pizza_fuzta",
             "target": "frontend_docs_penjelasan_website_penutup",
             "relation": "contains",
             "_origin": "ast",
@@ -166422,7 +166422,7 @@
         },
         {
             "source": "frontend_docs_prd",
-            "target": "frontend_docs_prd_prd_fuzta_pizza_aplikasi_customer",
+            "target": "frontend_docs_prd_prd_pizza_fuzta_aplikasi_customer",
             "relation": "contains",
             "_origin": "ast",
             "confidence": "EXTRACTED",
@@ -166454,7 +166454,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_prd_prd_fuzta_pizza_aplikasi_customer",
+            "source": "frontend_docs_prd_prd_pizza_fuzta_aplikasi_customer",
             "target": "frontend_docs_prd_1_ringkasan_produk",
             "relation": "contains",
             "_origin": "ast",
@@ -166465,7 +166465,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_prd_prd_fuzta_pizza_aplikasi_customer",
+            "source": "frontend_docs_prd_prd_pizza_fuzta_aplikasi_customer",
             "target": "frontend_docs_prd_7_kebutuhan_teknis",
             "relation": "contains",
             "_origin": "ast",
@@ -166476,7 +166476,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_prd_prd_fuzta_pizza_aplikasi_customer",
+            "source": "frontend_docs_prd_prd_pizza_fuzta_aplikasi_customer",
             "target": "frontend_docs_prd_8_kriteria_penerimaan",
             "relation": "contains",
             "_origin": "ast",
@@ -166487,7 +166487,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_prd_prd_fuzta_pizza_aplikasi_customer",
+            "source": "frontend_docs_prd_prd_pizza_fuzta_aplikasi_customer",
             "target": "frontend_docs_prd_9_risiko_ketergantungan",
             "relation": "contains",
             "_origin": "ast",
@@ -166498,7 +166498,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_prd_prd_fuzta_pizza_aplikasi_customer",
+            "source": "frontend_docs_prd_prd_pizza_fuzta_aplikasi_customer",
             "target": "frontend_docs_prd_10_status_verifikasi",
             "relation": "contains",
             "_origin": "ast",
@@ -166509,7 +166509,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_prd_prd_fuzta_pizza_aplikasi_customer",
+            "source": "frontend_docs_prd_prd_pizza_fuzta_aplikasi_customer",
             "target": "frontend_docs_prd_2_pengguna_peran",
             "relation": "contains",
             "_origin": "ast",
@@ -166520,7 +166520,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_prd_prd_fuzta_pizza_aplikasi_customer",
+            "source": "frontend_docs_prd_prd_pizza_fuzta_aplikasi_customer",
             "target": "frontend_docs_prd_3_masalah_yang_diselesaikan",
             "relation": "contains",
             "_origin": "ast",
@@ -166531,7 +166531,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_prd_prd_fuzta_pizza_aplikasi_customer",
+            "source": "frontend_docs_prd_prd_pizza_fuzta_aplikasi_customer",
             "target": "frontend_docs_prd_4_ruang_lingkup",
             "relation": "contains",
             "_origin": "ast",
@@ -166542,7 +166542,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_prd_prd_fuzta_pizza_aplikasi_customer",
+            "source": "frontend_docs_prd_prd_pizza_fuzta_aplikasi_customer",
             "target": "frontend_docs_prd_5_alur_utama",
             "relation": "contains",
             "_origin": "ast",
@@ -166553,7 +166553,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_docs_prd_prd_fuzta_pizza_aplikasi_customer",
+            "source": "frontend_docs_prd_prd_pizza_fuzta_aplikasi_customer",
             "target": "frontend_docs_prd_6_aturan_bisnis",
             "relation": "contains",
             "_origin": "ast",
@@ -166829,7 +166829,7 @@
         },
         {
             "source": "frontend_readme",
-            "target": "frontend_readme_fuzta_pizza_vue_3_typescript_tailwind_vue_router_pinia",
+            "target": "frontend_readme_pizza_fuzta_vue_3_typescript_tailwind_vue_router_pinia",
             "relation": "contains",
             "_origin": "ast",
             "confidence": "EXTRACTED",
@@ -166839,7 +166839,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_readme_fuzta_pizza_vue_3_typescript_tailwind_vue_router_pinia",
+            "source": "frontend_readme_pizza_fuzta_vue_3_typescript_tailwind_vue_router_pinia",
             "target": "frontend_readme_alur_pesan_disederhanakan",
             "relation": "contains",
             "_origin": "ast",
@@ -166850,7 +166850,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_readme_fuzta_pizza_vue_3_typescript_tailwind_vue_router_pinia",
+            "source": "frontend_readme_pizza_fuzta_vue_3_typescript_tailwind_vue_router_pinia",
             "target": "frontend_readme_struktur",
             "relation": "contains",
             "_origin": "ast",
@@ -166861,7 +166861,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_readme_fuzta_pizza_vue_3_typescript_tailwind_vue_router_pinia",
+            "source": "frontend_readme_pizza_fuzta_vue_3_typescript_tailwind_vue_router_pinia",
             "target": "frontend_readme_saat_dokumentasi_api_backend_datang",
             "relation": "contains",
             "_origin": "ast",
@@ -166872,7 +166872,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_readme_fuzta_pizza_vue_3_typescript_tailwind_vue_router_pinia",
+            "source": "frontend_readme_pizza_fuzta_vue_3_typescript_tailwind_vue_router_pinia",
             "target": "frontend_readme_placeholder",
             "relation": "contains",
             "_origin": "ast",
@@ -166883,7 +166883,7 @@
             "weight": 1.0
         },
         {
-            "source": "frontend_readme_fuzta_pizza_vue_3_typescript_tailwind_vue_router_pinia",
+            "source": "frontend_readme_pizza_fuzta_vue_3_typescript_tailwind_vue_router_pinia",
             "target": "frontend_readme_mode_demo_vs_backend",
             "relation": "contains",
             "_origin": "ast",
@@ -173220,7 +173220,7 @@
         },
         {
             "source": "prd",
-            "target": "prd_pizza_fruzta_digital_ordering_multi_branch_operations_platform",
+            "target": "prd_pizza_fuzta_digital_ordering_multi_branch_operations_platform",
             "relation": "contains",
             "_origin": "ast",
             "confidence": "EXTRACTED",
@@ -173868,7 +173868,7 @@
             "weight": 1.0
         },
         {
-            "source": "prd_pizza_fruzta_digital_ordering_multi_branch_operations_platform",
+            "source": "prd_pizza_fuzta_digital_ordering_multi_branch_operations_platform",
             "target": "prd_5_scope",
             "relation": "contains",
             "_origin": "ast",
@@ -173879,7 +173879,7 @@
             "weight": 1.0
         },
         {
-            "source": "prd_pizza_fruzta_digital_ordering_multi_branch_operations_platform",
+            "source": "prd_pizza_fuzta_digital_ordering_multi_branch_operations_platform",
             "target": "prd_1_product_overview",
             "relation": "contains",
             "_origin": "ast",
@@ -173890,7 +173890,7 @@
             "weight": 1.0
         },
         {
-            "source": "prd_pizza_fruzta_digital_ordering_multi_branch_operations_platform",
+            "source": "prd_pizza_fuzta_digital_ordering_multi_branch_operations_platform",
             "target": "prd_6_product_surfaces",
             "relation": "contains",
             "_origin": "ast",
@@ -173901,7 +173901,7 @@
             "weight": 1.0
         },
         {
-            "source": "prd_pizza_fruzta_digital_ordering_multi_branch_operations_platform",
+            "source": "prd_pizza_fuzta_digital_ordering_multi_branch_operations_platform",
             "target": "prd_7_functional_requirements",
             "relation": "contains",
             "_origin": "ast",
@@ -173912,7 +173912,7 @@
             "weight": 1.0
         },
         {
-            "source": "prd_pizza_fruzta_digital_ordering_multi_branch_operations_platform",
+            "source": "prd_pizza_fuzta_digital_ordering_multi_branch_operations_platform",
             "target": "prd_2_problem_statement",
             "relation": "contains",
             "_origin": "ast",
@@ -173923,7 +173923,7 @@
             "weight": 1.0
         },
         {
-            "source": "prd_pizza_fruzta_digital_ordering_multi_branch_operations_platform",
+            "source": "prd_pizza_fuzta_digital_ordering_multi_branch_operations_platform",
             "target": "prd_8_business_rules",
             "relation": "contains",
             "_origin": "ast",
@@ -173934,7 +173934,7 @@
             "weight": 1.0
         },
         {
-            "source": "prd_pizza_fruzta_digital_ordering_multi_branch_operations_platform",
+            "source": "prd_pizza_fuzta_digital_ordering_multi_branch_operations_platform",
             "target": "prd_9_non_functional_requirements",
             "relation": "contains",
             "_origin": "ast",
@@ -173945,7 +173945,7 @@
             "weight": 1.0
         },
         {
-            "source": "prd_pizza_fruzta_digital_ordering_multi_branch_operations_platform",
+            "source": "prd_pizza_fuzta_digital_ordering_multi_branch_operations_platform",
             "target": "prd_10_technical_architecture",
             "relation": "contains",
             "_origin": "ast",
@@ -173956,7 +173956,7 @@
             "weight": 1.0
         },
         {
-            "source": "prd_pizza_fruzta_digital_ordering_multi_branch_operations_platform",
+            "source": "prd_pizza_fuzta_digital_ordering_multi_branch_operations_platform",
             "target": "prd_3_goals_and_success_metrics",
             "relation": "contains",
             "_origin": "ast",
@@ -173967,7 +173967,7 @@
             "weight": 1.0
         },
         {
-            "source": "prd_pizza_fruzta_digital_ordering_multi_branch_operations_platform",
+            "source": "prd_pizza_fuzta_digital_ordering_multi_branch_operations_platform",
             "target": "prd_11_data_model_initial_entities",
             "relation": "contains",
             "_origin": "ast",
@@ -173978,7 +173978,7 @@
             "weight": 1.0
         },
         {
-            "source": "prd_pizza_fruzta_digital_ordering_multi_branch_operations_platform",
+            "source": "prd_pizza_fuzta_digital_ordering_multi_branch_operations_platform",
             "target": "prd_12_ux_and_design_direction",
             "relation": "contains",
             "_origin": "ast",
@@ -173989,7 +173989,7 @@
             "weight": 1.0
         },
         {
-            "source": "prd_pizza_fruzta_digital_ordering_multi_branch_operations_platform",
+            "source": "prd_pizza_fuzta_digital_ordering_multi_branch_operations_platform",
             "target": "prd_13_acceptance_criteria",
             "relation": "contains",
             "_origin": "ast",
@@ -174000,7 +174000,7 @@
             "weight": 1.0
         },
         {
-            "source": "prd_pizza_fruzta_digital_ordering_multi_branch_operations_platform",
+            "source": "prd_pizza_fuzta_digital_ordering_multi_branch_operations_platform",
             "target": "prd_14_risks_and_mitigations",
             "relation": "contains",
             "_origin": "ast",
@@ -174011,7 +174011,7 @@
             "weight": 1.0
         },
         {
-            "source": "prd_pizza_fruzta_digital_ordering_multi_branch_operations_platform",
+            "source": "prd_pizza_fuzta_digital_ordering_multi_branch_operations_platform",
             "target": "prd_15_dependencies_and_open_questions",
             "relation": "contains",
             "_origin": "ast",
@@ -174022,7 +174022,7 @@
             "weight": 1.0
         },
         {
-            "source": "prd_pizza_fruzta_digital_ordering_multi_branch_operations_platform",
+            "source": "prd_pizza_fuzta_digital_ordering_multi_branch_operations_platform",
             "target": "prd_16_delivery_plan",
             "relation": "contains",
             "_origin": "ast",
@@ -174033,7 +174033,7 @@
             "weight": 1.0
         },
         {
-            "source": "prd_pizza_fruzta_digital_ordering_multi_branch_operations_platform",
+            "source": "prd_pizza_fuzta_digital_ordering_multi_branch_operations_platform",
             "target": "prd_17_definition_of_done",
             "relation": "contains",
             "_origin": "ast",
@@ -174044,7 +174044,7 @@
             "weight": 1.0
         },
         {
-            "source": "prd_pizza_fruzta_digital_ordering_multi_branch_operations_platform",
+            "source": "prd_pizza_fuzta_digital_ordering_multi_branch_operations_platform",
             "target": "prd_18_final_recommendation",
             "relation": "contains",
             "_origin": "ast",
@@ -174055,7 +174055,7 @@
             "weight": 1.0
         },
         {
-            "source": "prd_pizza_fruzta_digital_ordering_multi_branch_operations_platform",
+            "source": "prd_pizza_fuzta_digital_ordering_multi_branch_operations_platform",
             "target": "prd_4_users_and_roles",
             "relation": "contains",
             "_origin": "ast",
@@ -174067,7 +174067,7 @@
         },
         {
             "source": "readme",
-            "target": "readme_pizza_fruzta",
+            "target": "readme_pizza_fuzta",
             "relation": "contains",
             "_origin": "ast",
             "confidence": "EXTRACTED",
@@ -174077,7 +174077,7 @@
             "weight": 1.0
         },
         {
-            "source": "readme_pizza_fruzta",
+            "source": "readme_pizza_fuzta",
             "target": "readme_project_layout",
             "relation": "contains",
             "_origin": "ast",
@@ -174088,7 +174088,7 @@
             "weight": 1.0
         },
         {
-            "source": "readme_pizza_fruzta",
+            "source": "readme_pizza_fuzta",
             "target": "readme_cashier_shifts",
             "relation": "contains",
             "_origin": "ast",
@@ -174099,7 +174099,7 @@
             "weight": 1.0
         },
         {
-            "source": "readme_pizza_fruzta",
+            "source": "readme_pizza_fuzta",
             "target": "readme_purchasing_suppliers",
             "relation": "contains",
             "_origin": "ast",
@@ -174110,7 +174110,7 @@
             "weight": 1.0
         },
         {
-            "source": "readme_pizza_fruzta",
+            "source": "readme_pizza_fuzta",
             "target": "readme_product_photos",
             "relation": "contains",
             "_origin": "ast",
@@ -174121,7 +174121,7 @@
             "weight": 1.0
         },
         {
-            "source": "readme_pizza_fruzta",
+            "source": "readme_pizza_fuzta",
             "target": "readme_local_setup",
             "relation": "contains",
             "_origin": "ast",
@@ -174132,7 +174132,7 @@
             "weight": 1.0
         },
         {
-            "source": "readme_pizza_fruzta",
+            "source": "readme_pizza_fuzta",
             "target": "readme_operations",
             "relation": "contains",
             "_origin": "ast",
@@ -174143,7 +174143,7 @@
             "weight": 1.0
         },
         {
-            "source": "readme_pizza_fruzta",
+            "source": "readme_pizza_fuzta",
             "target": "readme_known_open_items",
             "relation": "contains",
             "_origin": "ast",
@@ -174154,7 +174154,7 @@
             "weight": 1.0
         },
         {
-            "source": "readme_pizza_fruzta",
+            "source": "readme_pizza_fuzta",
             "target": "readme_tests_and_checks",
             "relation": "contains",
             "_origin": "ast",
@@ -174165,7 +174165,7 @@
             "weight": 1.0
         },
         {
-            "source": "readme_pizza_fruzta",
+            "source": "readme_pizza_fuzta",
             "target": "readme_requirements",
             "relation": "contains",
             "_origin": "ast",
@@ -174176,7 +174176,7 @@
             "weight": 1.0
         },
         {
-            "source": "readme_pizza_fruzta",
+            "source": "readme_pizza_fuzta",
             "target": "readme_realtime_reverb",
             "relation": "contains",
             "_origin": "ast",
@@ -174187,7 +174187,7 @@
             "weight": 1.0
         },
         {
-            "source": "readme_pizza_fruzta",
+            "source": "readme_pizza_fuzta",
             "target": "readme_customer_api_api_v1",
             "relation": "contains",
             "_origin": "ast",

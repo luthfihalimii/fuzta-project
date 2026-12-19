@@ -136,23 +136,23 @@ class CatalogApiTest extends TestCase
 
     public function test_catalog_is_public_without_auth_and_allows_cors_origin(): void
     {
-        config(['cors.allowed_origins' => ['https://www.pizzafruzta.com']]);
+        config(['cors.allowed_origins' => ['https://www.pizzafuzta.biz']]);
         Branch::factory()->create();
 
         // Tidak ada actingAs: middleware auth/CSRF tidak boleh menolak.
-        $this->withHeaders(['Origin' => 'https://www.pizzafruzta.com'])
+        $this->withHeaders(['Origin' => 'https://www.pizzafuzta.biz'])
             ->getJson('/api/v1/branches')
             ->assertOk()
             ->assertJsonCount(1, 'branches')
-            ->assertHeader('Access-Control-Allow-Origin', 'https://www.pizzafruzta.com');
+            ->assertHeader('Access-Control-Allow-Origin', 'https://www.pizzafuzta.biz');
 
         // Preflight (OPTIONS) harus dijawab HandleCors sebelum routing.
         $this->call('OPTIONS', '/api/v1/branches', [], [], [], [
-            'HTTP_ORIGIN' => 'https://www.pizzafruzta.com',
+            'HTTP_ORIGIN' => 'https://www.pizzafuzta.biz',
             'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'GET',
         ])
             ->assertStatus(204)
-            ->assertHeader('Access-Control-Allow-Origin', 'https://www.pizzafruzta.com')
+            ->assertHeader('Access-Control-Allow-Origin', 'https://www.pizzafuzta.biz')
             ->assertHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
     }
 

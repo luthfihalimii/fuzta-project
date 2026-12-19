@@ -41,14 +41,14 @@ test.describe('catalog and identity admin flows', () => {
 
         await page.goto('/admin/staff');
         await page.getByLabel('Nama', { exact: true }).fill(name);
-        await page.getByLabel('Email').fill(`${Date.now()}@pizzafruzta.test`);
+        await page.getByLabel('Email').fill(`${Date.now()}@pizzafuzta.test`);
         await page
             .getByLabel('Kata sandi', { exact: true })
             .fill('password123');
         await page.getByLabel('Peran').selectOption('cashier');
         await page
             .getByLabel('Cabang')
-            .selectOption({ label: 'PF-01 — Pizza Fruzta Pusat' });
+            .selectOption({ label: 'PF-01 — Pizza Fuzta Pusat' });
         await page.getByRole('button', { name: 'Tambah staf' }).click();
 
         await expect(page.getByRole('cell', { name })).toBeVisible();

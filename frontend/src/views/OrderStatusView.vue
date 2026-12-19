@@ -183,7 +183,7 @@ async function shareLink(): Promise<void> {
   shareNote.value = null
   try {
     if (navigator.share) {
-      await navigator.share({ title: 'Pesanan Fuzta Pizza', text: 'Pantau pesananku:', url })
+      await navigator.share({ title: 'Pesanan Pizza Fuzta', text: 'Pantau pesananku:', url })
       return
     }
     await navigator.clipboard.writeText(url)

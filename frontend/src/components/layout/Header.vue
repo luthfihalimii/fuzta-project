@@ -99,8 +99,8 @@ async function handleLogout(): Promise<void> {
 
   <header class="sticky top-0 z-30 bg-white/95 shadow-[0_1px_0_rgba(28,25,23,0.07)] backdrop-blur-md">
     <div class="container-page flex h-16 items-center justify-between gap-4 sm:h-[4.5rem]">
-      <RouterLink :to="{ name: 'home' }" class="shrink-0 transition hover:opacity-80" aria-label="Fuzta Pizza, ke beranda">
-        <img :src="logo" alt="Fuzta Pizza" class="h-10 w-auto sm:h-11" />
+      <RouterLink :to="{ name: 'home' }" class="shrink-0 transition hover:opacity-80" aria-label="Pizza Fuzta, ke beranda">
+        <img :src="logo" alt="Pizza Fuzta" class="h-10 w-auto sm:h-11" />
       </RouterLink>
 
       <nav class="hidden items-center gap-1 text-[13px] font-semibold sm:flex" aria-label="Navigasi utama">

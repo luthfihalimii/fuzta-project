@@ -13,6 +13,18 @@ class BranchTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_brand_migration_preserves_custom_branch_names(): void
+    {
+        $first = Branch::factory()->create(['code' => 'PF-01', 'name' => 'Pizza Fruzta Pusat']);
+        $second = Branch::factory()->create(['code' => 'PF-02', 'name' => 'Cabang Timur']);
+
+        $migration = require database_path('migrations/2026_12_19_000002_rename_default_branches.php');
+        $migration->up();
+
+        $this->assertSame('Pizza Fuzta Pusat', $first->fresh()->name);
+        $this->assertSame('Cabang Timur', $second->fresh()->name);
+    }
+
     public function test_new_branch_gets_default_opening_hours(): void
     {
         $branch = Branch::factory()->create();

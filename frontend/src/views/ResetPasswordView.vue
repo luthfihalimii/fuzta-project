@@ -130,7 +130,7 @@ async function resetPassword(): Promise<void> {
     <p v-if="error" class="mt-4 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{{ error }}</p>
 
     <div class="mt-6 border-t border-neutral-200 pt-4 text-sm text-neutral-600">
-      <p>Akun belum punya email? Hubungi cabang Pizza Fruzta untuk verifikasi manual.</p>
+      <p>Akun belum punya email? Hubungi cabang Pizza Fuzta untuk verifikasi manual.</p>
       <ul v-if="contacts.length" class="mt-2 grid gap-1">
         <li v-for="contact in contacts" :key="contact.id">
           <a :href="`tel:${contact.number}`" class="font-semibold text-emerald-700 underline underline-offset-2">{{ contact.name }} ({{ contact.phone }})</a>

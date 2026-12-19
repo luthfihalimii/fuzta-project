@@ -1,8 +1,8 @@
-# DESIGN.md — Pizza Fruzta
+# DESIGN.md — Pizza Fuzta
 
 Design system and UX guidelines for the public website, customer ordering, Flutter app, POS, kitchen display, and admin. Read together with `PRD.md` (§6, §9.5, §12) and `AGENTS.md`.
 
-> **Status: Draft.** The PRD states that logo, colors, typography, and photography **must be confirmed with Pizza Fruzta, not assumed**. Green `#056A4D` is confirmed; yellow/orange and typography remain working defaults. Keep tokens in `resources/css/app.css` so provisional values can be swapped in one place. Do not hard-code values in components.
+> **Status: Draft.** The PRD states that logo, colors, typography, and photography **must be confirmed with Pizza Fuzta, not assumed**. Green `#056A4D` is confirmed; yellow/orange and typography remain working defaults. Keep tokens in `resources/css/app.css` so provisional values can be swapped in one place. Do not hard-code values in components.
 
 ## 1. Design intent
 
@@ -29,7 +29,7 @@ Spend boldness in one place per surface: on customer pages it is the food photog
 
 ## 3. Brand tokens (green confirmed; yellow/orange provisional)
 
-Brand name: "Pizza Fruzta". Do not invent a logo, mascot, or tagline. Use a text wordmark placeholder until the real logo is supplied.
+Brand name: "Pizza Fuzta". Do not invent a logo, mascot, or tagline. Use a text wordmark placeholder until the real logo is supplied.
 
 ### Color
 
@@ -46,7 +46,7 @@ Brand name: "Pizza Fruzta". Do not invent a logo, mascot, or tagline. Use a text
 
 Constraints:
 
-- Green `brand` is the confirmed brand base. Yellow and orange are **provisional** until Pizza Fruzta supplies official hex values; replace them in `resources/css/app.css` without touching components.
+- Green `brand` is the confirmed brand base. Yellow and orange are **provisional** until Pizza Fuzta supplies official hex values; replace them in `resources/css/app.css` without touching components.
 - Text/background pairs meet **WCAG AA** (4.5:1 body, 3:1 large text and UI components). Verify before shipping; do not assume the hexes above pass in every combination.
 - Do not use gradient washes as decoration or identical soft-shadow card grids as the default layout.
 - Brand colors must not signal errors or status. See semantic colors below.
@@ -127,9 +127,9 @@ Avoid: tracked-out all-caps eyebrow labels above every heading, accenting a sing
 
 ### Imagery
 
-- Use only **approved product photography** from Pizza Fruzta. Until supplied, use neutral placeholders that are clearly placeholders (no stock or generated pizza photos in production).
+- Use only **approved product photography** from Pizza Fuzta. Until supplied, use neutral placeholders that are clearly placeholders (no stock or generated pizza photos in production).
 - Optimize image sizes; always provide alt text and reserve space to avoid layout shift.
-- Show allergen information only when supplied and verified by Pizza Fruzta.
+- Show allergen information only when supplied and verified by Pizza Fuzta.
 
 ### Hero and layout
 

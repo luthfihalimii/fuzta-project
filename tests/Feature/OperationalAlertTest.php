@@ -28,8 +28,8 @@ class OperationalAlertTest extends TestCase
 
         config([
             'services.mailketing.token' => 'test-token',
-            'services.mailketing.from_email' => 'noreply@pizzafruzta.test',
-            'services.mailketing.from_name' => 'Pizza Fruzta',
+            'services.mailketing.from_email' => 'noreply@pizzafuzta.test',
+            'services.mailketing.from_name' => 'Pizza Fuzta',
             'services.mailketing.base_url' => 'https://api.mailketing.co.id/api/v2',
         ]);
 

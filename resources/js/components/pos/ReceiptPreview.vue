@@ -44,7 +44,7 @@ const emit = defineEmits<{
                 >
                     <div class="text-center">
                         <p class="text-lg font-bold">
-                            {{ order.branch?.name ?? 'Pizza Fruzta' }}
+                            {{ order.branch?.name ?? 'Pizza Fuzta' }}
                         </p>
                         <p
                             v-if="order.branch?.address"
@@ -188,7 +188,7 @@ const emit = defineEmits<{
                     <div class="my-4 border-t border-dashed border-line" />
 
                     <p class="text-center text-xs text-muted">
-                        Terima kasih telah memesan di Pizza Fruzta.
+                        Terima kasih telah memesan di Pizza Fuzta.
                     </p>
                 </div>
 

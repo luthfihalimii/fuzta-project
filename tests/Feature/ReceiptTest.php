@@ -49,7 +49,7 @@ class ReceiptTest extends TestCase
     public function test_receipt_payload_contains_branch_cashier_and_payment_details(): void
     {
         $branch = Branch::factory()->create([
-            'name' => 'Pizza Fruzta Pusat',
+            'name' => 'Pizza Fuzta Pusat',
             'address' => 'Jl. Merdeka 1',
             'phone' => '021-123456',
         ]);
@@ -89,7 +89,7 @@ class ReceiptTest extends TestCase
             'items.modifiers',
         ]));
 
-        $this->assertSame('Pizza Fruzta Pusat', $payload['branch']['name']);
+        $this->assertSame('Pizza Fuzta Pusat', $payload['branch']['name']);
         $this->assertSame('Jl. Merdeka 1', $payload['branch']['address']);
         $this->assertSame('021-123456', $payload['branch']['phone']);
         $this->assertSame('dine_in', $payload['channel']);

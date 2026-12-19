@@ -243,7 +243,7 @@ public function test_owner_can_store_product_with_image_reencoded_jpeg_max_1200(
     $category = Category::factory()->create();
 
     $response = $this->actingAs($owner)->post('/admin/catalog/products', [
-        'name' => 'Pizza Fruzta',
+        'name' => 'Pizza Fuzta',
         'category_id' => $category->id,
         'base_price' => 50000,
         'image' => UploadedFile::fake()->image('foto.jpg', 1600, 900),
