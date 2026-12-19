@@ -1,7 +1,8 @@
 # 🍕 Pizza Fuzta Chatbot
 ### AI-Powered Business Assistant for UMKM Pizza Fuzta
 
-## 1. About ProjectProject Overview
+## 1. About Project
+### 1.1Project Overview
 
 Pizza Fuzta Chatbot merupakan sistem chatbot berbasis Artificial Intelligence (AI) yang dikembangkan untuk membantu operasional bisnis dan menyediakan informasi bagi pemilik usaha, kasir, serta pelanggan Pizza Fuzta.
 
@@ -10,6 +11,37 @@ Sistem ini mengintegrasikan pendekatan Retrieval-Augmented Generation (RAG) deng
 Selain menyediakan layanan tanya jawab, chatbot juga terintegrasi dengan berbagai modul analisis dan machine learning untuk mendukung kebutuhan operasional dan pengambilan keputusan bisnis.
 
 Chatbot dapat diakses melalui dua platform, yaitu aplikasi web dan Telegram.
+### 1.2 Dataset 
+#### 1.2.1Dataset Description
+
+Dataset yang digunakan dalam pengembangan chatbot Pizza Fuzta berasal dari database PostgreSQL yang menyimpan data manajemen sstok, komentar, hasil analisis sentimen dan transaksi bisnis. Berbeda dengan pendekatan yang menggunakan dataset dalam bentuk file CSV atau Excel, chatbot mengambil informasi secara langsung dari database menggunakan query SQL sesuai dengan kebutuhan pertanyaan pengguna.
+
+Data yang diambil kemudian diolah dan digunakan sebagai konteks bagi Large Language Model (LLM) untuk menghasilkan jawaban berdasarkan informasi bisnis yang tersedia. Penggunaan database sebagai sumber data memungkinkan chatbot mengakses berbagai informasi terkait aktivitas operasional Pizza Fuzta, baik untuk kebutuhan owner maupun pelanggan.
+
+#### 1.2.2 Data Source
+
+Sumber data chatbot berasal dari database PostgreSQL Pizza Fuzta. Data diakses melalui beberapa tabel atau view yang relevan dengan kebutuhan setiap fitur. Pengambilan data dilakukan menggunakan query SQL yang disesuaikan dengan jenis informasi yang diminta pengguna.
+
+Secara umum, data yang digunakan mencakup:
+
+Data Transaksi Penjualan: Digunakan untuk memperoleh informasi omzet, riwayat penjualan, perbandingan penjualan antar-outlet, serta analisis performa produk.
+
+Data Inventaris: Digunakan untuk memantau ketersediaan stok bahan baku pada masing-masing outlet.
+
+Data Produk dan Menu: Digunakan untuk menyediakan informasi produk, menu, dan layanan kepada pelanggan.
+
+Data Feedback Pelanggan: Digunakan sebagai sumber informasi untuk menganalisis tanggapan dan penilaian pelanggan.
+
+Data Historis Penjualan: Digunakan sebagai input untuk model forecasting dalam menghasilkan prediksi omzet pada masing-masing outlet.
+
+#### 1.2.3 Data Processing and Utilization
+
+Data dari database tidak digunakan secara langsung tanpa pengolahan, tetapi diambil melalui query SQL berdasarkan kebutuhan fitur chatbot. Setiap pertanyaan pengguna akan diidentifikasi terlebih dahulu untuk menentukan informasi yang diperlukan. Selanjutnya, sistem menjalankan fungsi yang sesuai untuk mengambil dan mengolah data dari database.
+
+Hasil pengolahan data tersebut kemudian disusun menjadi konteks yang diberikan kepada LLM agar chatbot dapat menghasilkan jawaban dalam bahasa alami. Dengan pendekatan ini, jawaban yang diberikan didasarkan pada data aktual yang tersedia di database, bukan semata-mata berdasarkan pengetahuan umum model bahasa.
+
+Untuk fitur forecasting, sistem menggunakan data historis penjualan yang diambil dari database dan diolah menjadi data omzet harian untuk masing-masing outlet. Data tersebut digunakan sebagai input bagi model BiLSTM yang telah dilatih secara terpisah untuk outlet Karah dan Medokan. Sementara itu, fitur analisis lainnya menggunakan data yang diambil melalui query sesuai kebutuhan masing-masing fungsi chatbot.
+
 
 ## 2. Project Objectives
 
