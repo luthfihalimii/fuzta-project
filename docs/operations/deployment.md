@@ -1,5 +1,12 @@
 # Deployment
 
+## Urutan deployment untuk Android 0.4
+
+1. Terapkan backend di staging lebih dulu. Ikuti prosedur backup dan migrasi di bawah. Pastikan migrasi `2026_12_19_000001_create_customer_alerts` tercatat di `php artisan migrate:status`. Muat ulang worker antrean setelah pergantian versi.
+2. Pastikan `GET /api/v1/me/notifications` menghasilkan 401 tanpa bearer dan 200 untuk akun uji. Periksa bahwa akun kedua tidak bisa membuka notifikasi atau invoice akun pertama. Uji subtotal dari `POST /api/v1/checkout/quote`.
+3. Uji APK staging mengikuti [panduan Android](../../mobile/README.md). Periksa pickup, ongkir delivery, pembayaran sandbox, perpindahan akun dan pemulihan jaringan. FCM dan Reverb opsional. Tanpa keduanya, cek pembaruan berkala lewat API.
+4. Setelah verifikasi, terapkan backend produksi sebelum pembaruan Android. Jika backend harus dikembalikan, hentikan distribusi APK baru dan pertahankan data migrasi serta transaksi selama investigasi.
+
 ## Pemeriksaan transaksi sebelum rilis
 
 - Jalankan workflow `tests` pada commit yang akan dirilis. Pemeriksaan mencakup build customer web, Playwright POS dengan PostgreSQL uji, dan pemulihan checkout web dengan API simulasi.

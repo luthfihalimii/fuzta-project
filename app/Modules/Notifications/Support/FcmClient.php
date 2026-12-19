@@ -38,7 +38,7 @@ class FcmClient
                         'body' => $body,
                     ],
                     'data' => array_map('strval', $data),
-                    'android' => ['priority' => 'high'],
+                    'android' => ['priority' => 'high', 'notification' => ['tag' => 'alert-'.$data['alert_id']]],
                 ],
             ]);
 

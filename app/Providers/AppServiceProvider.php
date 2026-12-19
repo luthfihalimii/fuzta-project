@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Modules\Delivery\Listeners\QueueShipmentOnReady;
 use App\Modules\Notifications\Listeners\SendCustomerOrderPush;
+use App\Modules\Ordering\Events\OrderPaymentChanged;
 use App\Modules\Ordering\Events\OrderStatusChanged;
 use App\Modules\Shifts\Models\CashierShift;
 use App\Modules\Shifts\Policies\CashierShiftPolicy;
@@ -47,6 +48,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Status penting → push FCM ke device customer (jika terdaftar).
         Event::listen(OrderStatusChanged::class, SendCustomerOrderPush::class);
+        Event::listen(OrderPaymentChanged::class, SendCustomerOrderPush::class);
     }
 
     protected function configureRateLimiting(): void

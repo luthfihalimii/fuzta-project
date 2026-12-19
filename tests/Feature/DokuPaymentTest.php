@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Modules\Branches\Models\Branch;
 use App\Modules\Catalog\Models\Product;
+use App\Modules\Customers\Models\Customer;
+use App\Modules\Customers\Models\CustomerToken;
 use App\Modules\Ordering\Enums\OrderStatus;
 use App\Modules\Ordering\Events\OrderPaymentChanged;
 use App\Modules\Ordering\Models\Order;
@@ -22,6 +24,8 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Inertia\Testing\AssertableInertia;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class DokuPaymentTest extends TestCase
@@ -55,6 +59,64 @@ class DokuPaymentTest extends TestCase
     }
 
     // ============ checkout ============
+
+    #[TestWith(['pickup'])]
+    #[TestWith(['delivery'])]
+    public function test_mobile_recovery_through_cashier_and_kitchen(string $mode): void
+    {
+        Http::fake(['api-sandbox.doku.com/*' => Http::response([
+            'message' => ['SUCCESS'],
+            'response' => ['payment' => ['url' => 'https://sandbox.doku.com/checkout-link-v2/TEST']],
+        ])]);
+        $branch = Branch::factory()->create(['opens_at' => '09:00', 'closes_at' => '21:00']);
+        $customer = Customer::factory()->create();
+        $bearer = Str::random(32);
+        CustomerToken::create(['customer_id' => $customer->id, 'token_hash' => hash('sha256', $bearer), 'expires_at' => now()->addDay()]);
+        $payload = $this->pickupPayload($branch, $this->availableProductAt($branch));
+        if ($mode === 'delivery') {
+            config(['services.biteship.api_key' => 'fixture', 'services.biteship.base_url' => 'https://api.biteship.com',
+                'services.biteship.webhook_key' => 'X-Biteship-Signature', 'services.biteship.webhook_secret' => 'fixture']);
+            Http::fake([
+                'api.biteship.com/v1/rates' => Http::response(['success' => true, 'pricing' => [
+                    ['courier_name' => 'gojek', 'courier_service_name' => 'instant', 'price' => 15000, 'duration' => '1 hour'],
+                ]]),
+                'api.biteship.com/v1/orders' => Http::response(['success' => true, 'id' => 'SHIP-1', 'status' => 'confirmed', 'courier' => ['waybill_id' => 'WB1']]),
+            ]);
+            $branch->forceFill(['delivery_area_id' => 'IDNP01'])->save();
+            $payload['fulfillment'] = $mode;
+            $payload += ['delivery_address' => 'Alamat pengujian', 'delivery_area_id' => 'IDNP10', 'courier_name' => 'gojek', 'courier_service' => 'instant'];
+        }
+        $headers = ['Idempotency-Key' => 'mobile-recovery', 'Authorization' => 'Bearer '.$bearer];
+        $token = $this->postJson('/api/v1/orders', $payload, $headers)->assertCreated()->json('token');
+        $this->postJson('/api/v1/orders', $payload, $headers)->assertOk()->assertJsonPath('token', $token);
+        $order = Order::sole();
+        $this->assertSame($mode === 'delivery' ? 15000 : 0, $order->delivery_fee);
+        $cashier = User::factory()->cashier()->for($branch)->create();
+        $this->openShiftFor($cashier);
+        $kitchen = User::factory()->kitchen()->for($branch)->create();
+        $this->actingAs($kitchen)->getJson('/kitchen/orders?status=queued')->assertJsonCount(0, 'orders');
+        $this->postSignedWebhook($this->dokuWebhookBody($order, 'SUCCESS'))->assertOk();
+        $this->actingAs($cashier)->get('/pos/orders')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('orders.0.id', $order->id)->where('orders.0.payment_status', 'paid')->where('orders.0.can.pay', false));
+        $this->actingAs($kitchen)->getJson('/kitchen/orders?status=queued')->assertJsonPath('orders.0.id', $order->id);
+        $steps = ['accepted', 'preparing', 'ready'];
+        if ($mode === 'pickup') {
+            $steps[] = 'completed';
+        }
+        foreach ($steps as $status) {
+            $this->patchJson("/kitchen/orders/{$order->id}/status", ['status' => $status])->assertOk();
+            $this->getJson("/api/v1/me/orders/$token", $headers)->assertOk()->assertJsonPath('order.status', $status)->assertJsonPath('payment_url', null);
+        }
+        if ($mode === 'delivery') {
+            $this->assertSame('SHIP-1', $order->fresh()->biteship_order_id);
+            foreach (['picked', 'delivered'] as $deliveryStatus) {
+                $this->postJson('/api/v1/webhooks/biteship', ['event' => 'order.status', 'order_id' => 'SHIP-1', 'status' => $deliveryStatus],
+                    ['X-Biteship-Signature' => 'fixture'])->assertOk();
+            }
+            $this->getJson("/api/v1/me/orders/$token", $headers)->assertJsonPath('order.delivery_status', 'delivered')->assertJsonPath('order.status', 'completed');
+        }
+        $this->getJson('/api/v1/me/notifications', $headers)->assertJsonPath('unread', $mode === 'delivery' ? 6 : 5)->assertJsonPath('active', null);
+    }
 
     public function test_checkout_creates_pending_doku_payment_with_url(): void
     {
@@ -458,6 +520,18 @@ class DokuPaymentTest extends TestCase
         $this->assertSame(PaymentStatus::Unpaid, $order->fresh()->payment_status);
         $this->assertSame(PaymentStatus::Pending, $payment->fresh()->status);
         $this->assertSame(0, DB::table('audit_logs')->where('action', 'payment.paid')->count());
+    }
+
+    public function test_failed_attempt_then_success_notifies_customer_once_each(): void
+    {
+        $customer = Customer::factory()->create();
+        $order = Order::factory()->unpaid()->create(['customer_id' => $customer->id, 'placed_by_id' => null]);
+        $this->dokuPendingPayment($order);
+        foreach (['FAILED', 'FAILED', 'SUCCESS', 'FAILED'] as $status) {
+            $this->postSignedWebhook($this->dokuWebhookBody($order, $status))->assertOk();
+        }
+        $this->assertSame(['failed', 'paid'], DB::table('customer_alerts')->where('order_id', $order->id)->orderBy('id')->pluck('kind')->all());
+        $this->assertSame(PaymentStatus::Paid, $order->fresh()->payment_status);
     }
 
     public function test_failed_expired_and_unknown_statuses_do_not_mark_paid(): void

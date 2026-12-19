@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Modules\Customers\Models\Customer;
 use App\Modules\Customers\Models\CustomerDevice;
+use App\Modules\Customers\Models\CustomerToken;
 use App\Modules\Notifications\Jobs\SendOrderStatusPush;
 use App\Modules\Notifications\Support\FcmClient;
 use App\Modules\Ordering\Enums\OrderStatus;
@@ -96,11 +97,28 @@ class CustomerOrderPushTest extends TestCase
         Queue::assertNotPushed(SendOrderStatusPush::class);
     }
 
+    public function test_preparation_push_uses_account_alert_once_and_delivery_deduplicates(): void
+    {
+        $this->fakeFcm();
+        $customer = Customer::factory()->create();
+        $session = CustomerToken::create(['customer_id' => $customer->id, 'token_hash' => hash('sha256', 'fixture'), 'expires_at' => now()->addDay()]);
+        CustomerDevice::factory()->create(['customer_id' => $customer->id, 'customer_token_id' => $session->id]);
+        $order = $this->customerOrder($customer, OrderStatus::Accepted);
+        for ($i = 0; $i < 2; $i++) {
+            event(new OrderStatusChanged($order, OrderStatus::Accepted, OrderStatus::Preparing));
+        }
+        Http::assertSent(fn (Request $request): bool => str_contains($request->url(), 'messages:send')
+            && isset($request['message']['data']['alert_id']) && ! isset($request['message']['data']['order_token']));
+        Http::assertSentCount(2);
+    }
+
     public function test_status_outside_push_list_does_not_queue_push(): void
     {
         Queue::fake();
 
         $customer = Customer::factory()->create();
+        config(['notifications.order_push_statuses' => ['accepted']]);
+        CustomerDevice::factory()->create(['customer_id' => $customer->id]);
         $order = $this->customerOrder($customer, OrderStatus::Accepted);
 
         event(new OrderStatusChanged($order, OrderStatus::Accepted, OrderStatus::Preparing));

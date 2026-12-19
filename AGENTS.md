@@ -28,14 +28,13 @@ Do not add frameworks, major dependencies, or new services without asking. Lock 
 
 ## Repository layout
 
-> Proposed layout. Update this section once the repo is scaffolded.
-
 ```
 /                 Laravel app (backend + Inertia web UI)
   app/Modules/    Domain modules (see below)
   resources/js/   Vue 3 + TypeScript
   tests/
-/mobile           Flutter customer app
+/frontend         Vue customer website
+/mobile           Flutter Android customer app
 PRD.md            Product requirements (source of product truth)
 AGENTS.md         This file
 ```
@@ -79,6 +78,7 @@ graphify update .             # perbarui graph kode setelah mengubah implementas
 # Mobile
 cd mobile && flutter pub get
 flutter analyze && flutter test
+flutter build apk --debug  # API_URL points to the live customer API by default
 ```
 
 Always run the relevant tests and linters for the code you changed before declaring work done.
@@ -90,6 +90,9 @@ Always run the relevant tests and linters for the code you changed before declar
 - Direct purchase receipts and manual stock movements, including opening balances, wait for an owner decision before writing stock. A purchase order authorizes receipt within its approved scope. Use the receipt ledger snapshot when comparing historical supplier prices.
 - **Controllers stay thin:** validate (Form Requests), authorize (Policies/permissions), call an action, return a response.
 - **Laravel is authoritative.** Never trust client-provided prices, discounts, totals, payment state, or stock availability (web or Flutter).
+- Scope the Android inbox, invoice links and private Reverb authorization to the current bearer account. Treat push and WebSocket events as refresh hints. Never mark an order paid from a client event.
+- Treat the cached Android catalog as read-only. Scope it by API and branch. Automatically retry catalog reads only, never checkout writes.
+- Keep Android sessions, cart snapshots and checkout recovery in encrypted storage. Separate guest and account data and reuse the original checkout key only for its original owner.
 - Web and POS use the same effective branch schedule in `Asia/Jakarta`. Closing blocks new orders and preserves idempotent recovery and processing of existing orders. Shift performance reports keep refunds after the payment shift closed separate from recorded cash discrepancies.
 - API: consistent JSON and validation-error format, pagination on lists, filters by branch/status/date, no internal DB IDs used as authorization.
 - Stock report CSV uses the report's owner-only authorization, branch and ingredient filters, and `Asia/Jakarta` date range. The date range applies to recorded activity. Physical balances reflect current stock.

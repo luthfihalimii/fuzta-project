@@ -2,6 +2,10 @@
 
 Dokumen ini adalah kontrak REST untuk developer frontend (website/aplikasi customer). Spesifikasi mesin tersedia di [`openapi.yaml`](openapi.yaml) (OpenAPI 3.0). Route katalog & checkout tamu publik (tanpa autentikasi); endpoint akun customer (`/me*`, `/auth/logout`) menuntut token bearer (lihat **Autentikasi customer** di bawah). Sumber kebenaran perilaku = kode (`routes/api.php` + modul `app/Modules`); bila dokumen ini dan kode berbeda, kode yang benar.
 
+## Perilaku Android saat koneksi terputus
+
+Android boleh menyimpan respons katalog publik terakhir untuk cabang yang sesuai. Data tersimpan tidak menggantikan validasi cabang dan perhitungan harga oleh server. Jika respons checkout hilang, pemulihan oleh pelanggan menggunakan akun, isi permintaan dan `Idempotency-Key` awal.
+
 ## Dasar
 
 - **Base URL:** `https://<domain>/api/v1` (produksi) atau `http://127.0.0.1:8000/api/v1` (dev). Semua path di bawah ditulis relatif base URL.
@@ -192,7 +196,7 @@ Respons `200`:
 
 ## 4. `POST /checkout/quote`
 
-Perkiraan ongkir + daftar opsi kurir untuk sebuah keranjang. **Server me-quote ulang Biteship** dengan area asal cabang + area tujuan + berat item (`weight_grams` produk, fallback 500 g). Pickup tidak pernah memanggil Biteship.
+Server menghitung `subtotal` dalam rupiah dari harga item dan pilihan tambahan sebelum ongkir. Perkiraan ongkir + daftar opsi kurir untuk sebuah keranjang. **Server me-quote ulang Biteship** dengan area asal cabang + area tujuan + berat item (`weight_grams` produk, fallback 500 g). Pickup tidak pernah memanggil Biteship.
 
 Request:
 
@@ -226,6 +230,7 @@ Respons `200`:
 
 ```json
 {
+    "subtotal": 140000,
     "options": [
         {
             "courier_name": "Gojek",
@@ -247,6 +252,7 @@ Untuk `pickup` selalu satu opsi tetap (tanpa panggilan Biteship):
 
 ```json
 {
+    "subtotal": 140000,
     "options": [
         {
             "courier_name": "Ambil sendiri",
@@ -624,7 +630,7 @@ Website mengisi alamat default saat pelanggan yang sudah masuk memilih pengirima
 
 ### Device FCM `/me/devices` — bearer
 
-Endpoint ini menyimpan token registrasi FCM dan dipakai server untuk mengirim push status order (`accepted`, `ready`, `cancelled`) bila kredensial Firebase tersedia. Status order tetap bisa diambil lewat API; push bukan satu-satunya sumber kebenaran.
+Token FCM terikat pada sesi yang mendaftarkannya dan dihapus saat sesi dicabut. Server mengirim perubahan status pesanan, pengiriman dan pembayaran jika FCM tersedia. Status order tetap bisa diambil lewat API; push bukan satu-satunya sumber kebenaran.
 
 Field:
 
@@ -650,6 +656,15 @@ Field:
 - `token` tidak pernah dikembalikan di respons.
 
 `DELETE /me/devices/{id}` → `204`; id milik customer lain → `404`.
+
+### Pusat notifikasi dan pelacakan Android
+
+Semua endpoint ini memerlukan bearer aktif. Akses data akun lain menghasilkan `404`. Server mencatat satu notifikasi per pesanan dan jenis kejadian setelah transaksi berhasil. Jenis yang didukung meliputi `accepted`, `preparing`, `ready`, `shipping`, `completed`, `cancelled`, `paid`, `failed` dan `expired`. Percobaan pembayaran gagal atau kedaluwarsa tidak mengubah status pembayaran.
+
+- `GET /me/notifications?page=1` mengembalikan `unread`, ringkasan pesanan aktif terbaru `active` atau null, `last_page` dan maksimal 20 `notifications` berisi `id`, `title`, `order_number`, `read` dan `created_at`.
+- `PATCH /me/notifications/{id}` menandai sudah dibaca secara idempoten dan mengembalikan `token` pesanan. Push Android membawa `alert_id` untuk langkah ini.
+- `GET /me/orders/{token}` memberikan `order`, `payment_url` dan `payment_expires_at`. Aplikasi hanya membuka invoice HTTPS yang belum kedaluwarsa.
+- `POST /me/broadcasting/auth` menerima `socket_id` dan `channel_name` berupa `private-customer.{id}`. Server mengembalikan `auth` untuk Reverb, `403` untuk kanal lain atau `503` jika Reverb belum aktif. Event `inbox.changed` hanya meminta aplikasi mengambil ulang data.
 
 ### Checkout dengan bearer
 

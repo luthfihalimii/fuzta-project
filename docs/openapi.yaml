@@ -23,6 +23,97 @@ tags:
 security:
   - bearerAuth: []
 paths:
+  /me/notifications:
+    get:
+      tags: [Profil]
+      summary: Pusat notifikasi pelanggan
+      parameters:
+        - {name: page, in: query, schema: {type: integer, minimum: 1}}
+      responses:
+        '200':
+          description: Notifikasi terbaru dan pesanan aktif terakhir.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  unread: {type: integer}
+                  last_page: {type: integer}
+                  active: {nullable: true, allOf: [{$ref: '#/components/schemas/OrderSummary'}]}
+                  notifications:
+                    type: array
+                    maxItems: 20
+                    items:
+                      type: object
+                      properties:
+                        id: {type: integer}
+                        title: {type: string}
+                        order_number: {type: string}
+                        read: {type: boolean}
+                        created_at: {type: string, format: date-time}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /me/notifications/{id}:
+    patch:
+      tags: [Profil]
+      summary: Tandai dibaca dan ambil token pesanan
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200':
+          description: Token untuk membuka detail.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: {type: string, format: uuid}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {description: Notifikasi tidak ditemukan.}
+  /me/orders/{token}:
+    get:
+      tags: [Profil]
+      summary: Detail pesanan dan invoice milik akun
+      parameters:
+        - {name: token, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Detail order dengan informasi pembayaran yang tersedia.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  order: {$ref: '#/components/schemas/Order'}
+                  payment_url: {type: string, nullable: true, format: uri}
+                  payment_expires_at: {type: string, nullable: true, format: date-time}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {description: Pesanan tidak ditemukan.}
+  /me/broadcasting/auth:
+    post:
+      tags: [Profil]
+      summary: Otorisasi kanal Reverb pelanggan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [socket_id, channel_name]
+              properties:
+                socket_id: {type: string}
+                channel_name: {type: string, example: private-customer.1}
+      responses:
+        '200':
+          description: Tanda tangan langganan kanal.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  auth: {type: string}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Kanal tidak diizinkan.}
+        '503': {description: Reverb belum aktif.}
   /branches:
     get:
       tags: [Katalog]
@@ -698,8 +789,9 @@ components:
         etd: {type: string, nullable: true}
     QuoteResponse:
       type: object
-      required: [options]
+      required: [subtotal, options]
       properties:
+        subtotal: {type: integer, description: Harga seluruh item dalam rupiah sebelum ongkir}
         options:
           type: array
           items: {$ref: '#/components/schemas/QuoteOption'}

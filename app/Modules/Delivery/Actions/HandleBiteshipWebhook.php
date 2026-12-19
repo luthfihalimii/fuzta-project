@@ -3,6 +3,7 @@
 namespace App\Modules\Delivery\Actions;
 
 use App\Modules\Kitchen\Actions\TransitionOrderStatus;
+use App\Modules\Notifications\Listeners\SendCustomerOrderPush;
 use App\Modules\Ordering\Enums\OrderStatus;
 use App\Modules\Ordering\Models\Order;
 use Illuminate\Support\Facades\DB;
@@ -67,6 +68,9 @@ class HandleBiteshipWebhook
                     return;
                 }
                 $order->forceFill(['delivery_status' => $storedStatus])->save();
+                if (in_array($storedStatus, ['picked', 'in_transit', 'dropping_off'], true)) {
+                    app(SendCustomerOrderPush::class)->record($order, 'shipping');
+                }
             }
 
             // Tracking link dibangun dari waybill id (lihat plan Task 5).
