@@ -1,0 +1,10 @@
+RINGKASAN AS2
+- Model tunggal terbaik (val): BiLSTM | val Macro-F1=0.8694 | test Macro-F1=0.8635
+- Hard voting terbaik : Hard [BiLSTM + TextCNN + Linear SVM + Complement NB] | val=0.8770 | test=0.8671
+- Soft voting terbaik : Soft [BiLSTM + Logistic Regression + Linear SVM] | val=0.8799 | test=0.8593
+- TERPILIH (val)      : Soft [BiLSTM + Logistic Regression + Linear SVM] | test Macro-F1=0.8593 | Acc=0.8962
+- Soft [BiLSTM + Logistic Regression + Linear SVM] vs BiLSTM: Δ=-0.0042 [CI95 -0.0190, +0.0109] -> tidak berbeda bermakna
+- Soft [BiLSTM + Logistic Regression + Linear SVM] vs Hard [BiLSTM + TextCNN + Linear SVM + Complement NB]: Δ=-0.0078 [CI95 -0.0191, +0.0044] -> tidak berbeda bermakna
+- Hard [BiLSTM + TextCNN + Linear SVM + Complement NB] vs BiLSTM: Δ=+0.0036 [CI95 -0.0092, +0.0157] -> tidak berbeda bermakna
+- Pizza Fuzta (eksternal) Macro-F1 terpilih = 0.7997
+- Artefak deployment: artifacts/ (ensemble_config.json versi 20261211-67fd3f)

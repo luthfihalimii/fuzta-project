@@ -88,6 +88,8 @@ export default defineConfig({
             'composer.json',
             'resources/js/components/ui/*',
             'resources/views/mail/*',
+            // Preserve the exact bytes recorded in the model SHA256SUMS manifests.
+            'sentiment-analysis/**/artifacts/**/*.json',
             'frontend/**',
         ],
         sortTailwindcss: {

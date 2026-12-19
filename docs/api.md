@@ -782,3 +782,42 @@ Checkout web mengembalikan `422` dengan `errors.branch_id` saat cabang tidak men
 
 - `GET /admin/reports/stock` dan `GET /admin/reports/stock.csv` memakai sesi owner dan filter opsional `branch`, `ingredient`, `from`, dan `to`. Tanggal berbentuk `YYYY-MM-DD`, inklusif dalam zona `Asia/Jakarta`, dengan periode default 30 hari sampai hari ini. Periode berlaku untuk bahan terbuang, selisih opname, dan riwayat mutasi. Saldo serta stok rendah menunjukkan kondisi saat ini. Ambang 0 masih menampilkan bahan yang habis di laporan. Email alert memakai ambang positif.
 - CSV berisi saldo fisik, ringkasan, dan rincian bahan terbuang atau selisih opname beserta referensi sumbernya. Satuan diambil dari catatan terkait. Nama staf dan catatan bebas hanya ada pada layar yang relevan.
+
+## Asisten AI pada dasbor owner
+
+Endpoint web internal `POST /admin/ai` memakai sesi owner, CSRF, JSON, dan batas 10 permintaan per menit. Saat `AI_ENABLED=false`, panel disembunyikan dan endpoint mengembalikan 404. Peran selalu berasal dari sesi server. Permintaan dengan kolom `role` ditolak.
+
+| Mode        | Masukan tambahan                                | Respons sukses                                                                        |
+| ----------- | ----------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `chat`      | `message` sepanjang 1–2.000 karakter            | `{"answer":"..."}`                                                                    |
+| `sentiment` | `message` berisi satu ulasan tanpa data pribadi | `{"answer":"Positif"}`, Netral atau Negatif                                           |
+| `forecast`  | `branch` berupa ID cabang aktif                 | `days` berisi tujuh objek `date` (YYYY-MM-DD) dan `idr` (integer), mulai hari ini WIB |
+
+Laravel menjawab “Berapa omzet hari ini?” dan “Omzet bulan ini” dari laporan semua cabang. Pertanyaan lain diteruskan satu per satu ke chatbot. Gunakan mode prediksi dengan pemilih cabang tersendiri. Laravel mengirim total penjualan per hari selama 30 hari penuh sampai kemarin, dengan aturan pembayaran dan pembatalan yang sama seperti laporan. Karah memerlukan riwayat yang menjangkau 28 hari, Medokan 7 hari. Cabang tanpa pemetaan unik atau riwayat yang cukup menghasilkan 422. Periksa juga 403 untuk akses staf, 429 untuk batas permintaan dan 503 untuk ketidaktersediaan layanan atau hasil yang tidak valid.
+
+### Menjalankan layanan lokal
+
+Gunakan Python 3.13 dengan dua virtual environment terpisah. Jalankan dari root di terminal masing-masing. Simpan tiga kunci acak berbeda (minimal 32 karakter, misalnya hasil `openssl rand -hex 32`) di lingkungan server. `CHATBOT_API_KEY` memberi hak customer. Samakan `CHATBOT_OWNER_KEY` pada Laravel dan chatbot. `CHATBOT_TELEGRAM_KEY` hanya diperlukan oleh bot Telegram dan API-nya. Jangan gunakan variabel VITE untuk kunci. Batasi akses layanan ke jaringan privat.
+
+```bash
+cd pizza-fuzta-chatbot
+python3.13 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m uvicorn app.api:app --host 127.0.0.1 --port 8002
+```
+
+```bash
+cd sentiment-analysis/deployment/sentiment_service
+python3.13 -m venv .venv
+.venv/bin/python -m pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
+.venv/bin/python -m pip install -r requirements.txt httpx==0.28.1
+cp ../../artifacts/models/*.pt ../../artifacts/models/*.joblib artifacts/models/
+(cd artifacts && sha256sum -c SHA256SUMS)
+.venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8001
+```
+
+Di Laravel, gunakan URL lokal dari `.env.example`, isi `AI_KARAH_CODE` dan `AI_MEDOKAN_CODE` dari kode cabang yang sudah dikonfirmasi, lalu set `AI_ENABLED=true`. Jalankan `php artisan config:clear` dan buka `/admin` sebagai owner. Uji “Berapa cabang?” dan ulasan “Pizzanya enak banget, kejunya melimpah!”. FAQ, omzet lokal, klasifikasi ulasan dan prediksi dasbor bisa berjalan tanpa provider eksternal. Pertanyaan bebas yang memakai LLM memerlukan konfigurasi provider serta sumber data analitik lama sesuai README chatbot. Jangan mengaktifkan provider untuk data bisnis atau pribadi tanpa persetujuan.
+
+### Verifikasi
+
+Jalankan `php artisan test --filter DashboardAiTest` dengan database tes Laravel. Job `ai` di `.github/workflows/tests.yml` menyediakan contoh perintah tes Python dan basis data PostgreSQL terpisah `pizza_fruzta_ai_test`. Tes forecasting menggunakan tabel sementara dan data sintetis. Tes tersebut memeriksa alur inferensi, bukan akurasi produksi. Sebelum rilis, ukur galat pada riwayat aktual yang tidak dipakai melatih model dan validasi kompatibilitas Random Forest yang dilatih dengan scikit-learn 1.4.2 terhadap runtime 1.6.1.
