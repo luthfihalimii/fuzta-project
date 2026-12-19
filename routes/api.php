@@ -5,6 +5,7 @@ use App\Modules\Catalog\Http\Controllers\Api\CatalogProductController;
 use App\Modules\Customers\Http\Controllers\Api\AddressController;
 use App\Modules\Customers\Http\Controllers\Api\AuthController;
 use App\Modules\Customers\Http\Controllers\Api\DeviceController;
+use App\Modules\Customers\Http\Controllers\Api\InboxController;
 use App\Modules\Customers\Http\Controllers\Api\MeController;
 use App\Modules\Customers\Http\Controllers\Api\OrderHistoryController;
 use App\Modules\Delivery\Http\Controllers\BiteshipWebhookController;
@@ -62,6 +63,10 @@ Route::prefix('v1')->group(function (): void {
         Route::delete('/me/addresses/{address}', [AddressController::class, 'destroy'])->whereNumber('address');
         Route::post('/me/devices', [DeviceController::class, 'store']);
         Route::delete('/me/devices/{device}', [DeviceController::class, 'destroy'])->whereNumber('device');
+        Route::get('/me/notifications', [InboxController::class, 'index']);
+        Route::patch('/me/notifications/{id}', [InboxController::class, 'read'])->whereNumber('id');
+        Route::post('/me/broadcasting/auth', [InboxController::class, 'authorizeChannel']);
+        Route::get('/me/orders/{token}', [InboxController::class, 'detail'])->whereUuid('token');
         Route::get('/me/orders', OrderHistoryController::class);
         Route::get('/me/orders/{token}/reorder', [OrderHistoryController::class, 'reorder']);
     });

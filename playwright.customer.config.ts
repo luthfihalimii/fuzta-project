@@ -16,7 +16,7 @@ export default defineConfig({
     ],
     webServer: {
         command:
-            'npm --prefix frontend run dev -- --host 127.0.0.1 --port 4173 --strictPort',
+            'bun run --cwd frontend dev --host 127.0.0.1 --port 4173 --strictPort',
         url: baseURL,
         env: { VITE_API_URL: '/api/v1', VITE_USE_MOCK: 'false' },
     },

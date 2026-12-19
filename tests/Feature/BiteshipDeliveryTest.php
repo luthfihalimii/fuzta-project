@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Audit\Models\AuditLog;
 use App\Modules\Branches\Models\Branch;
 use App\Modules\Catalog\Models\Product;
+use App\Modules\Customers\Models\Customer;
 use App\Modules\Delivery\Actions\CreateBiteshipShipment;
 use App\Modules\Delivery\Jobs\CreateShipmentJob;
 use App\Modules\Inventory\Actions\ConsumeOrderIngredients;
@@ -308,6 +309,19 @@ class BiteshipDeliveryTest extends TestCase
             'status' => 'delivered',
         ], ['X-Biteship-Signature' => self::BITESHIP['webhook_secret']])
             ->assertNotFound();
+    }
+
+    public function test_shipping_updates_only_notify_the_customer_once(): void
+    {
+        $customer = Customer::factory()->create();
+        $order = $this->deliveryOrder(['customer_id' => $customer->id, 'status' => OrderStatus::Ready, 'biteship_order_id' => 'BIT-1']);
+        foreach (['picked', 'in_transit', 'in_transit', 'dropping_off'] as $status) {
+            $this->postJson('/api/v1/webhooks/biteship', [
+                'event' => 'order.status', 'order_id' => 'BIT-1', 'status' => $status,
+            ], ['X-Biteship-Signature' => self::BITESHIP['webhook_secret']])->assertOk();
+        }
+        $this->assertSame(1, DB::table('customer_alerts')->where('customer_id', $customer->id)->where('order_id', $order->id)->where('kind', 'shipping')->count());
+        $this->assertSame(OrderStatus::Ready, $order->fresh()->status);
     }
 
     public function test_webhook_delivered_completes_order_without_stock_movement(): void

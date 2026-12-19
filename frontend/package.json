@@ -1,6 +1,7 @@
 {
   "name": "pizzafuzta",
   "private": true,
+  "packageManager": "bun@1.4.3",
   "version": "1.0.0",
   "type": "module",
   "scripts": {

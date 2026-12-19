@@ -12,13 +12,14 @@ use App\Modules\Customers\Models\CustomerDevice;
  */
 class RegisterCustomerDevice
 {
-    public function __invoke(Customer $customer, string $token, string $platform): CustomerDevice
+    public function __invoke(Customer $customer, string $token, string $platform, int $sessionId): CustomerDevice
     {
         $now = now();
 
         CustomerDevice::query()->upsert(
             [[
                 'customer_id' => $customer->id,
+                'customer_token_id' => $sessionId,
                 'token' => $token,
                 'platform' => $platform,
                 'last_seen_at' => $now,
@@ -26,7 +27,7 @@ class RegisterCustomerDevice
                 'updated_at' => $now,
             ]],
             ['token'],
-            ['customer_id', 'platform', 'last_seen_at', 'updated_at'],
+            ['customer_id', 'customer_token_id', 'platform', 'last_seen_at', 'updated_at'],
         );
 
         return CustomerDevice::query()->where('token', $token)->firstOrFail();

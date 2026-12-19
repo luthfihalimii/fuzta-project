@@ -2,7 +2,7 @@
 
 Digital ordering and branch operations for two Pizza Fruzta branches. Laravel serves the Inertia/Vue staff UI and the `/api/v1` customer API. The separate Vue app in `frontend/` uses that API for customer ordering.
 
-The staff UI records cash and static QRIS payments. Customer ordering uses DOKU QRIS and Biteship delivery. The repository does not yet include a Flutter app.
+The staff UI records cash and static QRIS payments. Customer ordering uses DOKU QRIS and Biteship delivery. The [Flutter Android app](mobile/README.md) supports guest and account ordering, saved addresses, order history and reordering through the same API.
 
 ## Requirements
 
@@ -83,7 +83,7 @@ Deploy produksi mengikuti checklist di [docs/superpowers/specs/2026-10-29-realti
 
 API publik untuk customer: katalog, checkout (pickup/delivery), bayar QRIS via DOKU, pengiriman via Biteship. Kontrak lengkap (request/response, aturan `Idempotency-Key`, status) ada di `docs/api.md`; spesifikasi mesin (OpenAPI 3.0) ada di `docs/openapi.yaml`.
 
-Ada juga **akun customer** (bagian "Akun customer" di `docs/api.md`): daftar/login dengan nomor HP + password, token bearer 30 hari, riwayat order, alamat tersimpan (maks 10, satu default), registrasi token FCM lewat `/api/v1/me/devices`, dan reset password via OTP email (Mailketing). Checkout tamu tetap jalan tanpa akun; checkout dengan bearer valid otomatis menghubungkan order ke akun (kontak diambil dari profil). Push FCM untuk status `accepted`/`ready`/`cancelled` aktif bila kredensial Firebase diisi.
+Ada juga **akun customer** (bagian "Akun customer" di `docs/api.md`): daftar/login dengan nomor HP + password, token bearer 30 hari, riwayat order, alamat tersimpan (maks 10, satu default), registrasi token FCM lewat `/api/v1/me/devices`, dan reset password via OTP email (Mailketing). Checkout tamu tetap jalan tanpa akun; checkout dengan bearer valid otomatis menghubungkan order ke akun (kontak diambil dari profil). Kotak masuk pelanggan memuat perubahan pesanan, pengiriman dan pembayaran setelah migrasi. Konfigurasi aplikasi untuk Reverb dan FCM ada di [panduan Android](mobile/README.md).
 
 Variabel env yang disyaratkan (lihat `.env.example`):
 

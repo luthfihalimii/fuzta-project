@@ -49,7 +49,10 @@ class CheckoutController extends Controller
             return $options; // 502: Biteship tidak bisa dihubungi.
         }
 
-        return response()->json(['options' => $options]);
+        return response()->json([
+            'subtotal' => array_sum(array_column($priced, 'line_total')),
+            'options' => $options,
+        ]);
     }
 
     /**

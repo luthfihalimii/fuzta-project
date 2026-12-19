@@ -85,29 +85,29 @@ Tidak ada library UI eksternal (Vuetify, Naive, dsb.). Seluruh tampilan dibangun
 ### 3.1 Prasyarat
 
 - Node.js 18+ (disarankan 20+)
-- npm
+- Bun 1.4.3
 - Backend Laravel berjalan di `http://localhost:8000` (opsional jika memakai mode demo)
 
 ### 3.2 Langkah menjalankan
 
 ```bash
-npm install
+bun install --frozen-lockfile
 copy .env.example .env.local   # Windows
 # cp .env.example .env.local    # macOS/Linux
-npm run dev
+bun run dev
 ```
 
 Buka alamat yang ditampilkan Vite, biasanya `http://localhost:5173`.
 
 > **Penting:** restart dev server setiap kali mengubah `.env.local`.
 
-### 3.3 Script npm
+### 3.3 Script Bun
 
 | Perintah | Fungsi |
 |---|---|
-| `npm run dev` | Menjalankan Vite dev server dengan hot reload |
-| `npm run build` | Cek tipe (`vue-tsc --noEmit`) lalu build produksi ke `dist/` |
-| `npm run preview` | Menyajikan hasil build lokal untuk pengecekan |
+| `bun run dev` | Menjalankan Vite dev server dengan hot reload |
+| `bun run build` | Cek tipe (`vue-tsc --noEmit`) lalu build produksi ke `dist/` |
+| `bun run preview` | Menyajikan hasil build lokal untuk pengecekan |
 
 ### 3.4 Menghubungkan ke backend
 
@@ -119,7 +119,7 @@ VITE_USE_MOCK=false
 VITE_API_URL=http://localhost:8000/api/v1
 ```
 
-3. Restart `npm run dev`.
+3. Restart `bun run dev`.
 4. Bila CORS backend belum dibuka, gunakan proxy Vite:
    - Set `VITE_API_URL=/api`
    - Proxy `/api` sudah diarahkan ke `http://127.0.0.1:8000` di `vite.config.ts`.
@@ -862,7 +862,7 @@ Yang terjadi:
 ### 18.1 Build produksi
 
 ```bash
-npm run build
+bun run build
 ```
 
 Perintah ini menjalankan:
@@ -879,7 +879,7 @@ Karena memakai history mode, server harus mengarahkan semua path ke `index.html`
 - [ ] `VITE_USE_MOCK=false`
 - [ ] `VITE_API_URL` menunjuk ke API produksi (termasuk `/api/v1` bila backend memakai prefix itu)
 - [ ] CORS backend mengizinkan domain frontend
-- [ ] `npm run build` lolos tanpa error
+- [ ] `bun run build` lolos tanpa error
 - [ ] Uji login, menu, checkout, lacak pesanan di environment produksi
 
 ### 18.3 Troubleshooting umum

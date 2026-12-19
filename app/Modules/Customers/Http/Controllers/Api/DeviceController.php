@@ -25,6 +25,7 @@ class DeviceController extends Controller
             $customer,
             (string) $request->validated('token'),
             (string) $request->validated('platform'),
+            $request->attributes->get('customer_token')->id,
         );
 
         return response()->json([

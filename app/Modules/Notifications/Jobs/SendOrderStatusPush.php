@@ -2,14 +2,16 @@
 
 namespace App\Modules\Notifications\Jobs;
 
+use App\Modules\Notifications\Listeners\SendCustomerOrderPush;
 use App\Modules\Notifications\Support\FcmClient;
-use App\Modules\Ordering\Enums\OrderStatus;
 use App\Modules\Ordering\Models\Order;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class SendOrderStatusPush implements ShouldQueue
 {
@@ -36,51 +38,33 @@ class SendOrderStatusPush implements ShouldQueue
             return;
         }
 
-        $status = OrderStatus::tryFrom($this->toStatus);
-
-        if ($status === null || ! in_array($status->value, config('notifications.order_push_statuses', []), true)) {
+        $kind = $this->toStatus;
+        if (! $order->customer->is_active || ! in_array($kind, config('notifications.order_push_statuses'), true)) {
             return;
         }
-
-        [$title, $body] = $this->copy($order, $status);
-
-        $data = [
-            'type' => 'order_status',
-            'order_token' => (string) $order->public_token,
-            'order_number' => $order->order_number,
-            'status' => $status->value,
-        ];
-
+        $id = DB::table('customer_alerts')->where('order_id', $order->id)->where('kind', $kind)->value('id');
+        if (! $id) {
+            return;
+        }
+        $title = SendCustomerOrderPush::LABELS[$kind].' · '.$order->order_number;
+        $data = ['type' => 'order_status', 'alert_id' => (string) $id, 'status' => $kind];
         foreach ($order->customer->devices as $device) {
-            // Token mati (app di-uninstall/ganti akun) dibersihkan di sini.
-            if (! $fcm->send($device->token, $title, $body, $data)) {
-                $device->delete();
+            if ($device->customer_token_id !== null && ! DB::table('customer_tokens')
+                ->where('customer_id', $order->customer_id)->where('id', $device->customer_token_id)->where('expires_at', '>', now())->exists()) {
+                continue;
+            }
+
+            $key = "push:$id:$device->id";
+            if (Cache::has($key)) {
+                continue;
+            }
+            // Perangkat lama membuka pesanan dengan token. Aplikasi baru wajib membuka notifikasi lewat akun.
+            $payload = $device->customer_token_id === null ? $data + ['order_token' => $order->public_token, 'order_number' => $order->order_number] : $data;
+            if (! $fcm->send($device->token, $title, 'Buka aplikasi untuk melihat detail pesanan.', $payload)) {
+                $order->customer->devices()->whereKey($device->id)->delete();
+            } else {
+                Cache::put($key, true, now()->addDay());
             }
         }
-    }
-
-    /**
-     * @return array{0: string, 1: string}
-     */
-    private function copy(Order $order, OrderStatus $status): array
-    {
-        return match ($status) {
-            OrderStatus::Accepted => [
-                "Pesanan {$order->order_number} diterima",
-                'Pesananmu sedang disiapkan.',
-            ],
-            OrderStatus::Ready => [
-                "Pesanan {$order->order_number} siap",
-                'Pesananmu sudah siap. Silakan ambil atau tunggu kurir.',
-            ],
-            OrderStatus::Cancelled => [
-                "Pesanan {$order->order_number} dibatalkan",
-                'Pesananmu dibatalkan. Hubungi cabang jika butuh bantuan.',
-            ],
-            default => [
-                "Update pesanan {$order->order_number}",
-                'Status pesananmu berubah menjadi '.$status->label().'.',
-            ],
-        };
     }
 }

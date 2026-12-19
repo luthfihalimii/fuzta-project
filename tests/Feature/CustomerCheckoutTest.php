@@ -58,6 +58,7 @@ class CustomerCheckoutTest extends TestCase
             'fulfillment' => 'pickup',
             'items' => [['product_id' => $product->id, 'quantity' => 1]],
         ])->assertOk()
+            ->assertJsonPath('subtotal', $product->base_price)
             ->assertJsonPath('options.0.courier_name', 'Ambil sendiri')
             ->assertJsonPath('options.0.courier_service', 'pickup')
             ->assertJsonPath('options.0.fee', 0)
@@ -78,6 +79,7 @@ class CustomerCheckoutTest extends TestCase
             'destination_area_id' => 'IDNP10',
             'items' => [['product_id' => $product->id, 'quantity' => 2]],
         ])->assertOk()
+            ->assertJsonPath('subtotal', $product->base_price * 2)
             ->assertJsonCount(2, 'options')
             ->assertJsonPath('options.0.courier_name', 'Gojek')
             ->assertJsonPath('options.0.courier_service', 'Instant')
