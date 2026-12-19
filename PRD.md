@@ -155,6 +155,7 @@ Access must be enforced on the server, not only by hiding UI elements.
 - Advanced CRM and segmented campaigns.
 - Delivery-driver app and live GPS tracking.
 - Demand forecasting and automated purchasing suggestions.
+- Opt-in owner pilot for the assistant, single-review sentiment and seven-day revenue forecasts by mapped branch. Use completed Jakarta business days and the dashboard sales rules. Predictions are advisory and never trigger transactions, stock changes or purchases.
 - Accounting software integration.
 - Multiple legal entities or franchise management.
 - Offline-first POS with conflict-aware synchronization.

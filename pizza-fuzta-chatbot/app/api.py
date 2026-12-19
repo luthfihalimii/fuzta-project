@@ -9,9 +9,10 @@ import os
 import hmac
 import logging
 import threading
+from datetime import date
 
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, Header, HTTPException, Depends
@@ -37,6 +38,12 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("pizza_fuzta.api")
 
 API_KEY = os.getenv("CHATBOT_API_KEY", "").strip()
+
+OWNER_KEY = os.getenv("CHATBOT_OWNER_KEY", "").strip()
+TELEGRAM_KEY = os.getenv("CHATBOT_TELEGRAM_KEY", "").strip()
+configured = [key for key in (API_KEY, OWNER_KEY, TELEGRAM_KEY) if key]
+if any(len(key) < 32 for key in configured) or len(set(configured)) != len(configured):
+    raise RuntimeError("Gunakan kunci berbeda dengan panjang minimal 32 karakter.")
 
 ADMIN_IDS = {
     item.strip()
@@ -100,7 +107,7 @@ class HistoryItem(BaseModel):
     content: str
 
 
-class ChatRequest(BaseModel):
+class ChatRequest(BaseModel, extra="forbid", str_strip_whitespace=True):
 
     message: str = Field(
         ...,
@@ -129,19 +136,17 @@ class TelegramChatRequest(BaseModel):
 # 7. AUTHENTICATION
 # ============================================================
 
-def verify_api_key(
-    x_api_key: str = Header(default="")
-):
+def chat_role(x_api_key: str = Header(default="")):
+    if OWNER_KEY and hmac.compare_digest(x_api_key.encode(), OWNER_KEY.encode()):
+        return "admin"
+    if hmac.compare_digest(x_api_key.encode(), API_KEY.encode()):
+        return "customer"
+    raise HTTPException(401, "API key tidak valid.")
 
-    if not hmac.compare_digest(
-        x_api_key.encode(),
-        API_KEY.encode()
-    ):
 
-        raise HTTPException(
-            status_code=401,
-            detail="API key tidak valid."
-        )
+def verify_telegram(x_api_key: str = Header(default="")):
+    if not TELEGRAM_KEY or not hmac.compare_digest(x_api_key.encode(), TELEGRAM_KEY.encode()):
+        raise HTTPException(401, "API key tidak valid.")
 
 
 # ============================================================
@@ -206,12 +211,34 @@ def health():
 # 11. LARAVEL CHAT ENDPOINT
 # ============================================================
 
-@app.post(
-    "/chat",
-    dependencies=[Depends(verify_api_key)]
-)
-def laravel_chat(payload: ChatRequest):
+class ForecastRequest(BaseModel, extra="forbid"):
+    outlet: Literal["Pizza Fuzta Karah", "Pizza Fuzta Medokan"]
+    through: date
+    sales: list[Annotated[int, Field(strict=True, ge=0)]] = Field(min_length=30, max_length=30)
 
+
+@app.post("/forecast")
+def forecast(payload: ForecastRequest, role: str = Depends(chat_role)):
+    if role != "admin":
+        raise HTTPException(403, "Khusus pemilik.")
+    import pandas as pd
+    from src.forecasting import forecast_omzet
+
+    history = pd.DataFrame({
+        "tanggal": pd.date_range(end=payload.through, periods=30),
+        "outlet": payload.outlet,
+        "total_sales": payload.sales,
+    })
+    with chat_lock:
+        result, _ = forecast_omzet(history, outlet=payload.outlet, end_date=payload.through)
+    return {"days": [
+        {"date": row.tanggal.date(), "idr": round(row.forecast_total_sales)}
+        for row in result.itertuples()
+    ]}
+
+
+@app.post("/chat")
+def laravel_chat(payload: ChatRequest, role: str = Depends(chat_role)):
     message = payload.message.strip()
 
     history = clean_history(payload.history)
@@ -223,7 +250,7 @@ def laravel_chat(payload: ChatRequest):
             result = chat(
                 user_message=message,
                 history=history,
-                user_role="admin"
+                user_role=role
             )
 
         return {
@@ -250,7 +277,7 @@ def laravel_chat(payload: ChatRequest):
 
 @app.get(
     "/telegram/profile/{telegram_user_id}",
-    dependencies=[Depends(verify_api_key)]
+    dependencies=[Depends(verify_telegram)]
 )
 def telegram_profile(telegram_user_id: str):
 
@@ -273,7 +300,7 @@ def telegram_profile(telegram_user_id: str):
 
 @app.post(
     "/telegram/chat",
-    dependencies=[Depends(verify_api_key)]
+    dependencies=[Depends(verify_telegram)]
 )
 def telegram_chat(payload: TelegramChatRequest):
 
@@ -302,7 +329,8 @@ def telegram_chat(payload: TelegramChatRequest):
             result = chat(
                 user_message=message,
                 history=history,
-                user_role=role
+                # Telegram has no verified branch membership for cashier tools.
+                user_role="admin" if role == "admin" else "customer"
             )
 
             new_history = clean_history(
@@ -334,7 +362,7 @@ def telegram_chat(payload: TelegramChatRequest):
 
 @app.delete(
     "/telegram/history/{telegram_user_id}",
-    dependencies=[Depends(verify_api_key)]
+    dependencies=[Depends(verify_telegram)]
 )
 def reset_telegram_history(telegram_user_id: str):
 

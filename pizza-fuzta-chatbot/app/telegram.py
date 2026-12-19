@@ -40,7 +40,7 @@ TELEGRAM_BOT_TOKEN = os.getenv(
 ).strip()
 
 API_KEY = os.getenv(
-    "CHATBOT_API_KEY", ""
+    "CHATBOT_TELEGRAM_KEY", ""
 ).strip()
 
 API_URL = os.getenv(
@@ -60,7 +60,7 @@ if not TELEGRAM_BOT_TOKEN:
 
 if len(API_KEY) < 32:
     raise RuntimeError(
-        "CHATBOT_API_KEY belum dikonfigurasi dengan benar."
+        "CHATBOT_TELEGRAM_KEY belum dikonfigurasi dengan benar."
     )
 
 

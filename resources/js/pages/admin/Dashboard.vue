@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import DashboardAi from '@/components/admin/DashboardAi.vue';
 import SalesOverview, {
     type SalesOverviewProps,
 } from '@/components/admin/SalesOverview.vue';
@@ -20,6 +21,7 @@ type LowStockRow = {
 
 const props = defineProps<
     SalesOverviewProps & {
+        ai_enabled: boolean;
         low_stock: LowStockRow[];
         transfers_awaiting_receipt: number;
         shift_attention: {
@@ -127,6 +129,7 @@ const metrics = computed(() => [
                     </Link>
                 </section>
             </SalesOverview>
+            <DashboardAi v-if="ai_enabled" :branches="branches" />
             <section class="mt-9" aria-labelledby="stock-title">
                 <div class="flex flex-wrap items-center justify-between gap-4">
                     <h2

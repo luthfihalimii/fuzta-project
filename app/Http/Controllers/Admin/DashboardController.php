@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Modules\Branches\Support\BranchPresenter;
 use App\Modules\Inventory\Enums\TransferStatus;
 use App\Modules\Inventory\Models\StockTransfer;
+use App\Modules\Reporting\Actions\DashboardAi;
+use App\Modules\Reporting\Http\Requests\DashboardAiRequest;
 use App\Modules\Reporting\Queries\DailySalesQuery;
 use App\Modules\Reporting\Queries\ProductSalesQuery;
 use App\Modules\Shifts\Models\CashierShift;
@@ -16,6 +18,11 @@ use Inertia\Response;
 
 class DashboardController
 {
+    public function ai(DashboardAiRequest $request, DashboardAi $ai): array
+    {
+        return $ai($request->validated());
+    }
+
     public function index(Request $request, DailySalesQuery $sales, ProductSalesQuery $products): Response
     {
         $filters = $request->validate(['branch' => ['nullable', 'integer', 'exists:branches,id,is_active,1']]);
@@ -79,6 +86,7 @@ class DashboardController
         ];
 
         return Inertia::render('admin/Dashboard', [
+            'ai_enabled' => (bool) config('services.ai.enabled'),
             'branches' => BranchPresenter::options(),
             'branch' => $branchId,
             'trend' => $sales->trend($today, $branchId),

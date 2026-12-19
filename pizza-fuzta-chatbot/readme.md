@@ -358,6 +358,8 @@ OPENROUTER_MODEL=nvidia/nemotron-3.5-lightning:free
 # =================================
 
 CHATBOT_API_KEY=
+CHATBOT_OWNER_KEY=
+CHATBOT_TELEGRAM_KEY=
 
 # =================================
 # TELEGRAM ROLE
@@ -414,3 +416,7 @@ python app/telegram.py
 ```
 
 Setelah berhasil dijalankan, bot dapat menerima pesan melalui Telegram.
+
+### Integrasi dasbor Laravel
+
+Lihat [panduan konfigurasi dan pengujian](../docs/api.md#asisten-ai-pada-dasbor-owner). Gunakan kunci berbeda minimal 32 karakter di header `X-API-Key`. Kunci customer hanya dapat memanggil `/chat` sebagai customer. Kunci owner dapat memanggil `/chat` sebagai admin dan `/forecast` untuk prediksi. Klien tidak dapat menentukan role di payload. Endpoint Telegram memakai kunci khusus bot. Kasir Telegram hanya dapat menggunakan fitur publik sampai cabangnya dapat diverifikasi. Untuk dasbor gunakan port 8002 agar tidak bentrok dengan Laravel.

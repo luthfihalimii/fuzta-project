@@ -121,6 +121,7 @@ Always run the relevant tests and linters for the code you changed before declar
 - Rate-limit authentication, checkout, and other sensitive endpoints.
 - Do not expose customer phone numbers or addresses to kitchen staff unnecessarily.
 - Production: HTTPS, debug mode off.
+- Keep dashboard AI disabled by default and owner-only. Map branch codes explicitly, send only daily totals for forecasts, and keep customer, owner and Telegram keys separate. Use synthetic PostgreSQL fixtures and no external AI providers in CI.
 
 ## Testing expectations
 

@@ -1572,6 +1572,9 @@ def chat(
             user_message
         )
 
+        if dashboard_answer and user_role != "admin":
+            return {"success": False, "response": "Dasbor khusus pemilik.", "history": history}
+
         if dashboard_answer:
 
             updated_history = history + [
