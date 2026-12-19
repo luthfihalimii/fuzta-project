@@ -1,7 +1,8 @@
 # 📈 Pizza Fuzta Sales Forecasting
 ### Sistem Peramalan Omzet Penjualan Harian Pizza Fuzta Menggunakan BiLSTM dan Random Forest Regressor
 
-## 1. Project Overview
+## 1. about project
+### 1.1 Project Overview
 
 Pizza Fuzta Sales Forecasting merupakan project AI Engineer yang dikembangkan untuk melakukan peramalan omzet penjualan harian pada dua outlet Pizza Fuzta, yaitu Karah dan Medokan.
 
@@ -10,6 +11,11 @@ Project ini menggunakan pendekatan Time Series Forecasting berbasis Machine Lear
 Selain pengembangan model forecasting, project ini juga menerapkan algoritma Random Forest Regressor untuk menangani missing value pada data omzet harian. Proses ini bertujuan menyediakan data historis yang lebih lengkap sebelum digunakan dalam analisis dan pemodelan.
 
 Pengembangan dilakukan secara terpisah untuk masing-masing outlet karena setiap outlet memiliki karakteristik dan pola penjualan yang berbeda.
+
+### 1.2 Business problem
+Pizza Fuzta membutuhkan kemampuan untuk memperkirakan pendapatan pada periode mendatang sebagai dasar dalam menyusun perencanaan dan strategi bisnis. Selama ini, data penjualan historis belum sepenuhnya dimanfaatkan untuk menghasilkan estimasi hasil penjualan yang dapat membantu hasil penjualan mengantisipasi perkembangan penjualan. Tanpa adanya prediksi yang memadai, owner akan kesulitan memperkirakan potensi pendapatan, menentukan target penjualan, serta merencanakan kebutuhan operasional berdasarkan kondisi bisnis yang mungkin terjadi di masa mendatang.
+
+Permasalahan ini juga perlu diperhatikan karena Pizza Fuzta memiliki dua outlet, yaitu Karah dan Medokan, yang memiliki pola penjualan berbeda. Oleh karena itu, diperlukan forecasting omzet secara terpisah untuk masing-masing outlet dengan memanfaatkan data penjualan historis. Hasil peramalan diharapkan dapat memberikan gambaran mengenai estimasi pendapatan setiap outlet pada periode mendatang, sehingga owner dapat melakukan perencanaan dan mengambil keputusan bisnis secara lebih terarah berdasarkan tren penjualan sebelumnya.
 
 ## 2. Project Objectives
 
