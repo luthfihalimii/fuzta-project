@@ -151,8 +151,8 @@ class CheckoutController extends Controller
         $payment = null;
 
         if ($dokuConfigured) {
-                    try {
-                        $payment = ($this->createDokuPayment)($order);
+            try {
+                $payment = ($this->createDokuPayment)($order);
             } catch (RuntimeException|ConnectionException) {
                 // DOKU down/miskonfigurasi: order tetap aman (unpaid, tanpa payment
                 // row palsu). Client retry dengan Idempotency-Key yang sama.
