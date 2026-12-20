@@ -267,6 +267,28 @@ class DokuPaymentTest extends TestCase
         $this->assertSame($firstRequest[0]->body(), $retryRequest[0]->body());
     }
 
+    public function test_checkout_without_doku_credentials_accepts_unpaid_order(): void
+    {
+        config([
+            'services.doku.client_id' => null,
+            'services.doku.secret_key' => null,
+        ]);
+        Http::fake();
+
+        $branch = Branch::factory()->create(['opens_at' => '09:00', 'closes_at' => '21:00']);
+        $product = $this->availableProductAt($branch);
+
+        $this->withHeader('Idempotency-Key', 'tanpa-doku')
+            ->postJson('/api/v1/orders', $this->pickupPayload($branch, $product))
+            ->assertCreated()
+            ->assertJsonPath('order.payment_status', 'unpaid')
+            ->assertJsonPath('payment_url', null);
+
+        $this->assertSame(1, Order::count());
+        $this->assertSame(0, Payment::count());
+        Http::assertNothingSent();
+    }
+
     public function test_second_invoice_request_while_first_is_in_flight_does_not_call_provider(): void
     {
         $didReplay = false;
