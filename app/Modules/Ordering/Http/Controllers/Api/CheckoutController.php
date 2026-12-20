@@ -161,7 +161,6 @@ class CheckoutController extends Controller
                     'token' => $order->public_token,
                 ], 502);
             }
-
         }
         
         $status = $order->wasRecentlyCreated ? 201 : 200;
