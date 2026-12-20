@@ -147,8 +147,8 @@ class CheckoutController extends Controller
 
         // DOKU belum dikonfigurasi (kredensial kosong): pesanan tetap diterima
         // sebagai unpaid (bayar di kasir), bukan 502 permanen.
-                $dokuConfigured = filled(config('services.doku.client_id')) && filled(config('services.doku.secret_key'));
-                $payment = null;
+        $dokuConfigured = filled(config('services.doku.client_id')) && filled(config('services.doku.secret_key'));
+        $payment = null;
 
         if ($dokuConfigured) {
                     try {
