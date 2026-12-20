@@ -145,17 +145,25 @@ class CheckoutController extends Controller
             $order = ($this->createCustomerOrder)($data, $deliveryFee);
         }
 
-        try {
-            $payment = ($this->createDokuPayment)($order);
-        } catch (RuntimeException|ConnectionException) {
-            // DOKU down/miskonfigurasi: order tetap aman (unpaid, tanpa payment
-            // row palsu). Client retry dengan Idempotency-Key yang sama.
-            return response()->json([
-                'message' => 'Pembayaran online sedang tidak tersedia. Coba lagi dengan Idempotency-Key yang sama.',
-                'token' => $order->public_token,
-            ], 502);
-        }
+        // DOKU belum dikonfigurasi (kredensial kosong): pesanan tetap diterima
+        // sebagai unpaid (bayar di kasir), bukan 502 permanen.
+        $dokuConfigured = filled(config('services.doku.client_id')) && filled(config('services.doku.secret_key'));
+        $payment = null;
 
+        if ($dokuConfigured) {
+                    try {
+                        $payment = ($this->createDokuPayment)($order);
+            } catch (RuntimeException|ConnectionException) {
+                // DOKU down/miskonfigurasi: order tetap aman (unpaid, tanpa payment
+                // row palsu). Client retry dengan Idempotency-Key yang sama.
+                return response()->json([
+                    'message' => 'Pembayaran online sedang tidak tersedia. Coba lagi dengan Idempotency-Key yang sama.',
+                    'token' => $order->public_token,
+                ], 502);
+            }
+
+        }
+        
         $status = $order->wasRecentlyCreated ? 201 : 200;
 
         return response()->json([
