@@ -162,7 +162,7 @@ class CheckoutController extends Controller
                 ], 502);
             }
         }
-        
+
         $status = $order->wasRecentlyCreated ? 201 : 200;
 
         return response()->json([

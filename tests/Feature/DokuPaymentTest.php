@@ -277,7 +277,7 @@ class DokuPaymentTest extends TestCase
 
         $branch = Branch::factory()->create(['opens_at' => '09:00', 'closes_at' => '21:00']);
         $product = $this->availableProductAt($branch);
-        
+
         $this->withHeader('Idempotency-Key', 'tanpa-doku')
             ->postJson('/api/v1/orders', $this->pickupPayload($branch, $product))
             ->assertCreated()
