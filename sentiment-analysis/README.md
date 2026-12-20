@@ -6,7 +6,7 @@ Proyek **Sentiment Analysis Pizza Fuzta** dikembangkan oleh Tim Capstone Asah 20
 
 Layanan inferensi disediakan melalui FastAPI agar model dapat digunakan oleh aplikasi utama Pizza Fuzta. Model dapat memproses satu ulasan maupun sekumpulan ulasan tanpa melakukan training ulang.
 
-> **Catatan status:** README ini menjelaskan model dan paket layanan yang tersedia dalam repository. Endpoint pada `main.py` masih perlu disepakati sebagai kontrak integrasi final bersama tim AI Engineer (AE) dan Full Stack (FS) sebelum digunakan pada produksi.
+
 
 ---
 
