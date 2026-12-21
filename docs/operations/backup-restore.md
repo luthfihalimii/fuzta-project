@@ -44,6 +44,8 @@ set +a
 
 Use the same `pg_dump` major version as the server (for example `postgresql-client-18` with PostgreSQL 18). A newer client can dump an older server; an older client against a newer server is not supported.
 
+When the Laravel command fails, it attempts to email active owners via Mailketing and still returns a failure. Monitor scheduler execution and the age of the last off-server archive independently. A stopped scheduler or inaccessible database can prevent application alerts.
+
 If the script fails, no newer dump is uploaded. Check the scheduler log, cron log, and backup directory:
 
 ```bash

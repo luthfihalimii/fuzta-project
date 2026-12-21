@@ -23,6 +23,7 @@ export type OrderItemModifier = {
 
 export type OrderItem = {
     id: number;
+    kitchen_minutes?: number | null;
     product_name: string;
     variant_name: string | null;
     quantity: number;
@@ -36,6 +37,7 @@ export type OrderPayment = {
     id: number;
     method: string;
     amount: number;
+    qris_amount?: number | null;
     cash_received: number | null;
     change_amount: number | null;
     status: string;
@@ -68,6 +70,7 @@ export type PosOrder = {
 };
 
 export type OrderRow = PosOrder & {
+    qris_remaining: number | null;
     refund_remaining: number;
     refunded_amount: number;
     unreconciled_late_amount: number;

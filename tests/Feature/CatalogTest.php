@@ -28,6 +28,7 @@ class CatalogTest extends TestCase
         $this->actingAs($owner)->post('/admin/catalog/products', [
             'category_id' => $category->id,
             'name' => 'Pizza Margherita',
+            'kitchen_minutes' => 12,
             'base_price' => 50000,
             'variants' => [
                 ['name' => 'Regular', 'price' => 50000],
@@ -37,6 +38,7 @@ class CatalogTest extends TestCase
         ])->assertRedirect();
 
         $product = Product::where('name', 'Pizza Margherita')->firstOrFail();
+        $this->assertSame(12, $product->kitchen_minutes);
         $this->assertSame(2, $product->variants()->count());
         $this->assertTrue($product->modifierGroups->contains($group));
     }
@@ -185,10 +187,11 @@ class CatalogTest extends TestCase
             'category_id' => $category->id,
             'name' => 'Pizza Salah',
             'base_price' => -1,
+            'kitchen_minutes' => 0,
             'variants' => [
                 ['name' => 'Regular', 'price' => -1],
             ],
-        ])->assertSessionHasErrors(['base_price', 'variants.0.price']);
+        ])->assertSessionHasErrors(['base_price', 'kitchen_minutes', 'variants.0.price']);
 
         $this->assertDatabaseMissing('products', ['name' => 'Pizza Salah']);
     }

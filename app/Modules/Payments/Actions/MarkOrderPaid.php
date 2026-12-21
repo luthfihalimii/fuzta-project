@@ -27,8 +27,9 @@ class MarkOrderPaid
         User $actor,
         PaymentMethod $method,
         ?int $cashReceived = null,
+        ?int $qrisAmount = null,
     ): Payment {
-        return DB::transaction(function () use ($order, $actor, $method, $cashReceived): Payment {
+        return DB::transaction(function () use ($order, $actor, $method, $cashReceived, $qrisAmount): Payment {
             $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
 
             $existing = $locked->payment()->first();
@@ -64,8 +65,17 @@ class MarkOrderPaid
 
             $shift = ($this->resolveOpenShift)($actor, $locked->branch_id, lockForShare: true);
 
-            if ($method === PaymentMethod::Cash) {
-                if ($cashReceived !== null && ($cashReceived < 0 || $cashReceived < $locked->total)) {
+            if ($method === PaymentMethod::Split) {
+                if ($qrisAmount === null || $qrisAmount < 1 || $qrisAmount >= $locked->total || $cashReceived === null) {
+                    throw ValidationException::withMessages(['qris_amount' => 'Isi kedua pembayaran. QRIS harus kurang dari total.']);
+                }
+            } elseif ($qrisAmount !== null || $method === PaymentMethod::DokuQris) {
+                throw ValidationException::withMessages(['method' => 'Metode pembayaran tidak valid.']);
+            }
+
+            $cashDue = $locked->total - ($qrisAmount ?? 0);
+            if ($method !== PaymentMethod::QrisStatic) {
+                if ($cashReceived !== null && ($cashReceived < 0 || $cashReceived < $cashDue)) {
                     throw ValidationException::withMessages([
                         'cash_received' => 'Uang diterima kurang dari total pesanan.',
                     ]);
@@ -76,8 +86,8 @@ class MarkOrderPaid
                 ]);
             }
 
-            $change = $method === PaymentMethod::Cash && $cashReceived !== null
-                ? $cashReceived - $locked->total
+            $change = $cashReceived !== null
+                ? $cashReceived - $cashDue
                 : null;
 
             $payment = Payment::create([
@@ -85,7 +95,8 @@ class MarkOrderPaid
                 'shift_id' => $shift->id,
                 'method' => $method,
                 'amount' => $locked->total,
-                'cash_received' => $method === PaymentMethod::Cash ? $cashReceived : null,
+                'qris_amount' => $qrisAmount,
+                'cash_received' => $cashReceived,
                 'change_amount' => $change,
                 'status' => PaymentStatus::Paid,
                 'paid_at' => now(),
@@ -111,6 +122,7 @@ class MarkOrderPaid
                     'payment_id' => $payment->id,
                     'method' => $method->value,
                     'amount' => $payment->amount,
+                    'qris_amount' => $qrisAmount,
                     'cash_received' => $payment->cash_received,
                     'change_amount' => $payment->change_amount,
                 ],

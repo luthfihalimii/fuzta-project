@@ -23,12 +23,15 @@ class ResolveOrderRequirements
     }
 
     /** @return array{quantities: Collection<int, int<min, -1>|int<1, max>>, complete: bool} */
-    public function forOrder(Order $order): array
+    public function forOrder(Order $order, bool $snapshot = false): array
     {
         ['items' => $items, 'complete' => $complete] = $this->itemSnapshot($order->items()->with('modifiers')->get());
         $requirements = [];
 
-        foreach ($items as $line) {
+        foreach ($items as $itemId => $line) {
+            if ($snapshot) {
+                $order->items()->whereKey($itemId)->update(['recipe_quantities' => json_encode($line, JSON_THROW_ON_ERROR)]);
+            }
             foreach ($line as $ingredientId => $quantity) {
                 $requirements[$ingredientId] = ($requirements[$ingredientId] ?? 0) + $quantity;
             }

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Modules\Branches\Models\Branch;
+use App\Modules\Catalog\Models\Product;
 use App\Modules\Ordering\Enums\OrderStatus;
 use App\Modules\Ordering\Models\Order;
 use App\Modules\Payments\Enums\PaymentStatus;
@@ -26,9 +27,11 @@ class KitchenTest extends TestCase
         Order::factory()->paid()->for($branchA)->create(['status' => OrderStatus::Accepted]);
         $kitchen = User::factory()->kitchen()->for($branchA)->create();
 
+        $product = Product::factory()->create(['kitchen_minutes' => 8]);
+        $paidA->items()->create(['product_id' => $product->id, 'product_name' => 'Pizza', 'quantity' => 1, 'unit_price' => 10000, 'line_total' => 10000]);
         $ids = $this->actingAs($kitchen)
             ->getJson('/kitchen/orders?status=queued')
-            ->assertOk()
+            ->assertOk()->assertJsonPath('orders.0.items.0.kitchen_minutes', 8)
             ->json('orders.*.id');
 
         $this->assertSame([$paidA->id], $ids);

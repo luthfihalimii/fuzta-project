@@ -18,8 +18,19 @@ const props = defineProps<{
     canChooseBranch: boolean;
     ingredients: StockRow[];
     low_stock: StockRow[];
+    today: string;
+    lots: {
+        origin_id: number;
+        ingredient_id: number;
+        batch_code: string;
+        expires_on: string;
+        remaining: number;
+    }[];
 }>();
 
+const ingredientsById = computed(
+    () => new Map(props.ingredients.map((i) => [i.ingredient_id, i])),
+);
 const page = usePage();
 const branchSelect = ref<number | null>(props.branch?.id ?? null);
 const counted = ref<Record<number, string>>({});
@@ -215,6 +226,30 @@ function logout(): void {
             </div>
 
             <template v-else>
+                <section v-if="lots.length" class="mb-5">
+                    <h2 class="text-lg font-bold">Urutan pakai batch</h2>
+                    <p class="mt-1 text-sm text-white/70">
+                        Gunakan batch dengan tanggal kedaluwarsa terdekat yang
+                        masih berlaku.
+                    </p>
+                    <ul class="mt-2 divide-y divide-white/10 text-sm">
+                        <li
+                            v-for="lot in lots"
+                            :key="lot.origin_id"
+                            class="py-2 break-words"
+                        >
+                            <strong
+                                v-if="lot.expires_on < today"
+                                class="text-brand-yellow"
+                                >Kedaluwarsa · Pisahkan ·
+                            </strong>
+                            {{ ingredientsById.get(lot.ingredient_id)?.name }} ·
+                            {{ lot.batch_code }} · {{ lot.remaining }}
+                            {{ ingredientsById.get(lot.ingredient_id)?.unit }} ·
+                            {{ lot.expires_on }}
+                        </li>
+                    </ul>
+                </section>
                 <section class="mb-5">
                     <div class="flex flex-wrap items-end justify-between gap-2">
                         <div>

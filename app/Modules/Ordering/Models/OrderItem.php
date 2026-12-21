@@ -35,6 +35,7 @@ class OrderItem extends Model
         return [
             'quantity' => 'integer',
             'unit_price' => 'integer',
+            'recipe_quantities' => 'array',
             'line_total' => 'integer',
         ];
     }

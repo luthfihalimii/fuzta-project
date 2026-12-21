@@ -23,6 +23,11 @@ class CreateDokuPayment
         private readonly SettleDokuPayment $settle,
     ) {}
 
+    public static function configured(): bool
+    {
+        return filled(config('services.doku.client_id')) && filled(config('services.doku.secret_key'));
+    }
+
     public function __invoke(Order $order): ?Payment
     {
         $claim = DB::transaction(function () use ($order): Order|Payment|null {
@@ -39,7 +44,7 @@ class CreateDokuPayment
                 throw new RuntimeException('Invoice DOKU sedang dibuat.');
             }
 
-            if (blank(config('services.doku.client_id')) || blank(config('services.doku.secret_key'))) {
+            if (! self::configured()) {
                 throw new RuntimeException('DOKU belum dikonfigurasi.');
             }
 

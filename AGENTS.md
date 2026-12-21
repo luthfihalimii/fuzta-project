@@ -97,6 +97,8 @@ Always run the relevant tests and linters for the code you changed before declar
 - Keep Android sessions, cart snapshots and checkout recovery in encrypted storage. Separate guest and account data and reuse the original checkout key only for its original owner.
 - Web and POS use the same effective branch schedule in `Asia/Jakarta`. Closing blocks new orders and preserves idempotent recovery and processing of existing orders. Shift performance reports keep refunds after the payment shift closed separate from recorded cash discrepancies.
 - API: consistent JSON and validation-error format, pagination on lists, filters by branch/status/date, no internal DB IDs used as authorization.
+- Keep FEFO allocations tied to original receipt or production movements through transfers and reversals. Expired stock counts physically and cannot cover reservations. Production uses net yield. Use the resulting ingredient in the final recipe.
+- Finance and production writes are owner-only and audited. Keep supplier invoice confirmation separate from payment. Link each drawer withdrawal at most once. Preserve unknown historical costs and payment status. Back up private finance photos separately.
 - Stock report CSV uses the report's owner-only authorization, branch and ingredient filters, and `Asia/Jakarta` date range. The date range applies to recorded activity. Physical balances reflect current stock.
 
 ## Non-negotiable business rules
@@ -168,9 +170,11 @@ MVP only unless told otherwise. The following are **out of scope** for the MVP: 
 - Make small, focused changes. One concern per commit/PR.
 - Follow existing conventions in the surrounding code before introducing new patterns.
 - Prefer clarity over cleverness; restaurant staff-facing flows should need minimal steps.
+- Check checkout replay before blocking new deliveries without DOKU credentials. Only pickup may fall back to counter payment.
+- Scope POS drafts to tab, account, branch and shift. Record cash plus static QRIS as one payment. Allocate each part in shift totals. Record confirmed refunds outside the drawer.
 - Keep POS item entry on the catalog until the cashier opens the cart. Keep active kitchen orders visible together and retain each server-side status transition.
 - Keep dashboard sales aligned with the sales report (paid, non-cancelled orders by creation date in Asia/Jakarta). The dashboard branch selector scopes sales only. Sidebar width is a per-user browser preference.
-- Keep the kitchen display free of a permanent sidebar. Show the full ticket number alongside its short sequence, retain item notes and modifiers, and keep the configured late threshold.
+- Keep the kitchen display free of a permanent sidebar. Show the full ticket number alongside its short sequence, retain item notes and modifiers, and use product targets with the configured late threshold as fallback.
 - If requirements are ambiguous or a change affects money, stock, or permissions, state your assumption explicitly or ask before proceeding.
 - Never run destructive commands (dropping databases, `migrate:fresh`, force-push) against any shared or production environment.
 - Update `PRD.md`, this file, and API docs when behavior or conventions change.

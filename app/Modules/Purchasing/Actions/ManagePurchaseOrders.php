@@ -4,6 +4,7 @@ namespace App\Modules\Purchasing\Actions;
 
 use App\Models\User;
 use App\Modules\Identity\Actions\WriteAuditLog;
+use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Purchasing\Data\RecordPurchaseData;
 use App\Modules\Purchasing\Enums\PurchaseOrderStatus;
 use App\Modules\Purchasing\Models\Purchase;
@@ -90,7 +91,7 @@ class ManagePurchaseOrders
     }
 
     /**
-     * @param  list<array{purchase_order_item_id: int, quantity: int}>  $items
+     * @param  list<array{purchase_order_item_id: int, quantity: int, batch_code?: ?string, expires_on?: ?string}>  $items
      */
     public function receive(User $owner, PurchaseOrder $order, string $key, string $date, ?string $reference, array $items): Purchase
     {
@@ -136,6 +137,8 @@ class ManagePurchaseOrders
                     'unit_id' => $line->unit_id,
                     'quantity' => $quantity,
                     'unit_price' => $line->unit_price,
+                    'batch_code' => $input['batch_code'] ?? null,
+                    'expires_on' => $input['expires_on'] ?? null,
                 ];
                 $expectedUnits[$line->ingredient_id] = [
                     $line->base_unit_id,
@@ -204,14 +207,16 @@ class ManagePurchaseOrders
         return $order;
     }
 
-    /** @param list<array{purchase_order_item_id: int, quantity: int}> $items */
+    /** @param list<array{purchase_order_item_id: int, quantity: int, batch_code?: ?string, expires_on?: ?string}> $items */
     private function replayReceipt(PurchaseOrder $order, Purchase $receipt, string $date, ?string $reference, array $items): Purchase
     {
         $orderLineIds = $order->items->pluck('id', 'ingredient_id');
+        $lots = StockMovement::query()->where('reference_type', Purchase::class)
+            ->where('reference_id', $receipt->id)->where('type', 'receipt')->get()->keyBy('ingredient_id');
         $original = $receipt->items->mapWithKeys(fn (PurchaseItem $line) => [
-            ($orderLineIds->get($line->ingredient_id) ?? 0) => $line->quantity,
+            ($orderLineIds->get($line->ingredient_id) ?? 0) => [$line->quantity, $lots->get($line->ingredient_id)?->batch_code, $lots->get($line->ingredient_id)?->expires_on],
         ])->sortKeys()->all();
-        $requested = collect($items)->pluck('quantity', 'purchase_order_item_id')->sortKeys()->all();
+        $requested = collect($items)->mapWithKeys(fn (array $input) => [$input['purchase_order_item_id'] => [$input['quantity'], $input['batch_code'] ?? null, $input['expires_on'] ?? null]])->sortKeys()->all();
 
         if ($receipt->received_at->toDateString() !== $date || $receipt->reference !== $reference || $original !== $requested) {
             $this->rejectChangedRequest();

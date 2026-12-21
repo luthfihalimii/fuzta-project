@@ -248,12 +248,13 @@ watch(isFinal, (final) => {
         Bayar sekarang · {{ formatRupiah(order.total) }}
       </a>
       <p
-        v-else-if="isNew && !showRecovery"
+        v-else-if="placed?.payAtCounter && order.channel === 'takeaway' && !showRecovery"
         class="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-800 ring-1 ring-amber-200"
         role="status"
       >
         Pembayaran online belum tersedia. Sebutkan nomor pesanan <strong>{{ order.orderNumber }}</strong> ke kasir untuk membayar.
       </p>
+      <p v-else-if="isNew && !showRecovery" role="status" class="mb-4 text-sm">Hubungi cabang dan sebutkan nomor pesanan untuk memeriksa pembayaran.</p>
     </template>
 
     <section

@@ -477,6 +477,10 @@ class _OrderStatusState extends State<OrderStatus> {
               )
             else if (canPay && invoice(saved) != null)
               const Text('Tautan pembayaran tidak dikenali. Hubungi cabang.')
+            else if (canPay && saved['pay_at_counter'] == true)
+              const Text(
+                'Sebutkan nomor pesanan dan bayar di kasir saat mengambil pesanan.',
+              )
             else if (canPay && saved['body'] != null && !refreshing)
               FilledButton(
                 onPressed: () => run(orders.submit),

@@ -6,6 +6,7 @@ import { formatJakartaDateTime } from '@/lib/date';
 import { formatRupiah, formatSignedRupiah } from '@/lib/money';
 import {
     printViaBrowser,
+    whatsappReceipt,
     printViaRawBt,
     type ReceiptPayload,
 } from '@/lib/receipt';
@@ -50,6 +51,14 @@ const backUrl = computed(() =>
                 >
                     Cetak RawBT
                 </Button>
+                <a
+                    v-if="receipt.payment_status === 'paid'"
+                    :href="whatsappReceipt(receipt)"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold"
+                    >Bagikan via WhatsApp</a
+                >
             </div>
 
             <p class="mb-4 text-xs text-muted print:hidden">
@@ -188,6 +197,22 @@ const backUrl = computed(() =>
                             paymentMethodLabel(receipt.payment_method)
                         }}</span>
                     </div>
+                    <template v-if="receipt.qris_amount">
+                        <div class="flex justify-between gap-3">
+                            <span>QRIS</span
+                            ><span>{{
+                                formatRupiah(receipt.qris_amount)
+                            }}</span>
+                        </div>
+                        <div class="flex justify-between gap-3">
+                            <span>Porsi tunai</span
+                            ><span>{{
+                                formatRupiah(
+                                    receipt.total - receipt.qris_amount,
+                                )
+                            }}</span>
+                        </div>
+                    </template>
                     <div
                         v-if="receipt.cash_received !== null"
                         class="flex justify-between gap-3"

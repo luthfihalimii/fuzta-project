@@ -1,5 +1,13 @@
 # Pilot acceptance checklist
 
+## Uji lokal tahap 1 dan 2 pada 21 Desember 2026
+
+- Jalankan `php artisan migrate` sebelum memasang aplikasi baru. Dua migrasi menambah porsi QRIS pada pembayaran dan refund serta target waktu dapur per produk.
+- Setelah delapan skenario POS dengan data sintetis, backup dan restore PostgreSQL menghasilkan isi yang sama untuk 6 pesanan, 4 pembayaran, 5 kejadian pembayaran, 1 refund, 3 pergerakan stok dan 1 reservasi.
+- Saat pilot, tahan pesanan dengan varian, topping dan catatan. Muat ulang tab dan lanjutkan. Konfirmasi nominal QRIS yang benar-benar masuk dan uang tunai. Periksa kembalian, struk dan kedua subtotal saat tutup shift. Draf berakhir bersama tab atau shift dan tidak memproses pembayaran offline.
+- Pada halaman struk lunas pilih **Bagikan via WhatsApp** hanya atas permintaan pelanggan. Periksa penerima dan isi sebelum mengirim. Atur target menit di editor produk bila diperlukan.
+- Masih perlu uji sandbox DOKU/Biteship, penerimaan email owner, cadangan di luar server, printer dan perangkat outlet. Jika booking tidak pasti, periksa referensi lama dengan penyedia sebelum tindakan manual.
+
 ## Verifikasi lokal P0 pada 13 Desember 2026
 
 - Verifikasi lanjutan pada branch yang sama lulus dengan 588 tes Laravel, 34 tes JavaScript, 6 skenario Playwright POS, dan 4 skenario customer web di desktop dan mobile. Tes mencakup pemulihan invoice kedaluwarsa, callback dari dua invoice, pengambilan status booking kurir, serta pilihan stok pada void.
@@ -206,3 +214,11 @@ php artisan serve --host=127.0.0.1 --port=8123
 - No open failure in ordering, payments, stock, branch access, or audit.
 - Thermal printer model, connection, and paper width remain unverified per branch.
 - The demo catalog, prices, ingredients, thresholds, and opening stock are placeholders; replace them with business-approved data before production.
+
+## Batch dan keuangan
+
+- Sebelum migrasi, uji pemulihan cadangan database dan pastikan ekstensi PHP zip tersedia untuk Excel. Cadangkan juga direktori finance pada disk lokal privat. Uji unduh foto setelah pemulihan.
+- Cocokkan stok awal dengan opname. Saldo lama tanpa asal batch tetap tanpa tanggal. Retur otomatis hanya berlaku untuk sisa penerimaan terlacak. Pisahkan bahan kedaluwarsa dan catat pembuangan atau retur.
+- Cocokkan urutan pakai di Stok Dapur dengan label fisik. Peringatan tujuh hari ada di halaman Produksi. Setelah memproduksi adonan, pakai adonan dalam resep akhir dan keluarkan bahan baku yang sudah terpakai dari resep tersebut.
+- Konfirmasi faktur lama satu per satu beserta pembayaran aktual. Periksa jatuh tempo di Keuangan. Catat setiap pembayaran biaya berulang pada tanggal bayar. Tautkan kas keluar dari laci. Jangan masukkan pembayaran pemasok sebagai biaya operasional kedua.
+- Cocokkan kas tercatat dengan bukti pembayaran. Biaya penyedia, gaji, sewa dan utilitas perlu dicatat sendiri. Estimasi HPP menggunakan biaya penerimaan atau produksi yang tersedia. Periksa data yang belum lengkap sebelum memakai angka laba.

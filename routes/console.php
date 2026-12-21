@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Notifications\Actions\SendOperationalAlert;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -30,9 +31,21 @@ Artisan::command('backup:database', function () {
     );
 
     $process->setTimeout(3600);
-    $process->mustRun(function (string $type, string $buffer): void {
-        $this->output->write($buffer);
-    });
+    try {
+        $process->mustRun(function (string $type, string $buffer): void {
+            $this->output->write($buffer);
+        });
+    } catch (RuntimeException $failure) {
+        try {
+            app(SendOperationalAlert::class)('Pencadangan database gagal', 'Backup gagal', [
+                'Periksa log backup, penyimpanan dan waktu cadangan terakhir.',
+            ]);
+        } catch (Throwable $alertFailure) {
+            report($alertFailure);
+        }
+
+        throw $failure;
+    }
 
     return 0;
 })->purpose('Write and verify a PostgreSQL backup');

@@ -48,6 +48,8 @@ const receipt = useForm({
     items: props.order.items.map((item) => ({
         purchase_order_item_id: item.id,
         quantity: 0,
+        batch_code: '',
+        expires_on: '',
     })),
 });
 const field =
@@ -235,6 +237,22 @@ function submitReceipt() {
                                 :class="field"
                             />
                         </label>
+                        <div
+                            v-if="item.received_quantity < item.quantity"
+                            class="grid grid-cols-2 gap-2"
+                        >
+                            <label
+                                >Nomor batch<input
+                                    v-model="receipt.items[index].batch_code"
+                                    :class="field"
+                            /></label>
+                            <label
+                                >Kedaluwarsa<input
+                                    v-model="receipt.items[index].expires_on"
+                                    type="date"
+                                    :class="field"
+                            /></label>
+                        </div>
                     </template>
                 </div>
                 <ul

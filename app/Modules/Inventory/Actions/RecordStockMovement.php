@@ -29,6 +29,8 @@ class RecordStockMovement
         string $reason,
         ?string $referenceType = null,
         ?int $referenceId = null,
+        ?string $batchCode = null,
+        ?string $expiresOn = null,
     ): StockMovement {
         if (! $actor->hasBranchAccess($branchId)) {
             throw new AuthorizationException('Anda tidak dapat mengubah stok cabang lain.');
@@ -52,7 +54,7 @@ class RecordStockMovement
             $type,
             $reason,
             $referenceType,
-            $referenceId,
+            $referenceId, $batchCode, $expiresOn,
         ): StockMovement {
             if (! Branch::query()->whereKey($branchId)->exists()) {
                 throw ValidationException::withMessages([
@@ -93,7 +95,9 @@ class RecordStockMovement
                 ]);
             }
 
-            if ($quantity < 0
+            $returnExpired = $type === StockMovementType::SupplierReturn && StockMovement::query()
+                ->whereKey($referenceId)->where('expires_on', '<', now('Asia/Jakarta')->toDateString())->exists();
+            if ($quantity < 0 && ! $returnExpired
                 && ! in_array($type, [StockMovementType::Waste, StockMovementType::CountCorrection], true)
                 && $balance->availableQuantity() < -$quantity) {
                 throw ValidationException::withMessages(['quantity' => 'Sebagian stok sudah ditahan untuk pesanan.']);
@@ -111,6 +115,8 @@ class RecordStockMovement
                 'reference_type' => $referenceType,
                 'reference_id' => $referenceId,
                 'actor_id' => $actor->id,
+                'batch_code' => $batchCode,
+                'expires_on' => $expiresOn,
             ]);
 
             if ($type === StockMovementType::Adjustment) {
@@ -137,6 +143,11 @@ class RecordStockMovement
         StockMovementType $type,
         string $reason,
     ): void {
+        if (($type === StockMovementType::ProductionYield && $quantity <= 0)
+            || (in_array($type, [StockMovementType::ProductionInput, StockMovementType::SupplierReturn], true) && $quantity >= 0)) {
+            throw ValidationException::withMessages(['quantity' => 'Arah stok tidak sesuai transaksi.']);
+        }
+
         if ($quantity === 0) {
             throw ValidationException::withMessages([
                 'quantity' => 'Jumlah stok tidak boleh nol.',

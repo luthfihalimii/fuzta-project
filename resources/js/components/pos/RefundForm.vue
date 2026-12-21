@@ -5,10 +5,15 @@ import Input from '@/components/Input.vue';
 import Money from '@/components/Money.vue';
 import { HttpError, postJson } from '@/lib/http';
 
-const props = defineProps<{ orderId: number; remaining: number }>();
+const props = defineProps<{
+    orderId: number;
+    remaining: number;
+    qrisRemaining: number | null;
+}>();
 const emit = defineEmits<{ recorded: []; cancel: [] }>();
 
 const amount = ref('');
+const qris = ref('');
 const reference = ref('');
 const reason = ref('');
 const refundedAt = ref('');
@@ -23,6 +28,8 @@ async function submit(): Promise<void> {
     try {
         await postJson(`/admin/orders/${props.orderId}/refunds`, {
             amount: Number(amount.value),
+            qris_amount:
+                props.qrisRemaining === null ? null : Number(qris.value),
             reference: reference.value,
             reason: reason.value,
             refunded_at: refundedAt.value || null,
@@ -55,6 +62,20 @@ async function submit(): Promise<void> {
                 :max="remaining"
                 required
             />
+            <div v-if="qrisRemaining !== null">
+                <Input
+                    v-model="qris"
+                    label="Bagian QRIS dari refund (Rp)"
+                    type="number"
+                    min="0"
+                    :max="qrisRemaining"
+                    required
+                />
+                <p class="text-sm">
+                    Sisa QRIS <Money :value="qrisRemaining" /> · Sisa tunai
+                    <Money :value="remaining - qrisRemaining" />
+                </p>
+            </div>
             <Input
                 v-model="reference"
                 label="Referensi bukti refund"

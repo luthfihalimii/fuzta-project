@@ -3,6 +3,7 @@
 namespace App\Modules\Inventory\Models;
 
 use App\Modules\Branches\Models\Branch;
+use App\Modules\Inventory\Actions\LotLedger;
 use Database\Factories\StockBalanceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -38,7 +39,7 @@ class StockBalance extends Model
             ->when($excludingOrder !== null, fn ($query) => $query->where('order_id', '!=', $excludingOrder))
             ->sum('quantity');
 
-        return $this->quantity - (int) $reserved;
+        return $this->quantity - (int) $reserved - LotLedger::expired($this->branch_id, $this->ingredient_id);
     }
 
     /**

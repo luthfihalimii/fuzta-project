@@ -78,6 +78,15 @@ class PosController extends Controller
             'branches' => $user->isOwner() ? BranchPresenter::options() : [],
             'canChooseBranch' => $user->isOwner(),
             'categories' => fn () => $loadCatalog()['categories'],
+            'bestSellers' => fn () => $branch === null ? [] : Order::query()
+                ->visibleToKitchen($branch->id)
+                ->join('order_items', 'order_items.order_id', '=', 'orders.id')
+                ->where('orders.created_at', '>=', now()->subDays(30))
+                ->whereNotNull('order_items.product_id')
+                ->groupBy('order_items.product_id')
+                ->orderByRaw('SUM(order_items.quantity) DESC')
+                ->orderBy('order_items.product_id')
+                ->limit(6)->pluck('order_items.product_id'),
             'products' => fn () => $loadCatalog()['products'],
             'ordersUrl' => $branch ? '/pos/orders?branch='.$branch->id : '/pos/orders',
             'shift' => $shift ? ShiftPresenter::summary($shift) : null,

@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import PurchaseFinance, {
+    type Entry,
+} from '@/components/purchasing/PurchaseFinance.vue';
 import StaffLayout from '@/layouts/StaffLayout.vue';
 import { formatDateTime } from '@/lib/datetime';
 import { formatRupiah } from '@/lib/money';
@@ -14,6 +17,7 @@ type PurchaseItemRow = {
 };
 
 type PurchaseDetail = {
+    branch_id: number;
     id: number;
     received_at: string | null;
     reference: string | null;
@@ -27,6 +31,8 @@ type PurchaseDetail = {
 
 const props = defineProps<{
     purchase: PurchaseDetail;
+    today: string;
+    entries: Entry[];
 }>();
 
 function formatDate(value: string | null): string {
@@ -174,6 +180,12 @@ function formatDate(value: string | null): string {
                     </table>
                 </div>
             </section>
+            <PurchaseFinance
+                :key="entries.length"
+                :purchase="purchase"
+                :entries="entries"
+                :today="today"
+            />
         </div>
     </StaffLayout>
 </template>

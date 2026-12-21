@@ -5,6 +5,7 @@ namespace App\Modules\Branches\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Modules\Branches\Models\Branch;
 use App\Modules\Branches\Support\OpeningHours;
+use App\Modules\Payments\Actions\CreateDokuPayment;
 use Illuminate\Http\JsonResponse;
 
 class BranchApiController extends Controller
@@ -24,7 +25,7 @@ class BranchApiController extends Controller
                 'address' => $branch->address,
                 'phone' => $branch->phone,
                 ...OpeningHours::schedule($branch, $now),
-                'supports_delivery' => $branch->delivery_area_id !== null,
+                'supports_delivery' => filled($branch->delivery_area_id) && CreateDokuPayment::configured(),
             ])
             ->values()
             ->all();

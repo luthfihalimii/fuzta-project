@@ -133,6 +133,7 @@ export const orderService = {
       return {
         orderNumber: `PF-MOCK-${Date.now().toString().slice(-6)}`,
         token: 'mock-token',
+        payAtCounter: payload.fulfillment === 'pickup',
         paymentUrl: null,
         paymentExpiresAt: null,
         order: {
@@ -165,6 +166,7 @@ export const orderService = {
     return {
       orderNumber: res.order.order_number,
       token: res.token,
+      payAtCounter: res.pay_at_counter === true,
       paymentUrl: res.payment_url ?? null,
       paymentExpiresAt: res.payment_expires_at ?? null,
       order: mapOrder(res.order),

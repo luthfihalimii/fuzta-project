@@ -4,7 +4,7 @@ import Button from '@/components/Button.vue';
 import Money from '@/components/Money.vue';
 import { formatDateTime } from '@/lib/datetime';
 import type { PosOrder } from '@/lib/order';
-import { formatSignedRupiah } from '@/lib/money';
+import { formatRupiah, formatSignedRupiah } from '@/lib/money';
 import {
     channelLabel,
     paymentMethodLabel,
@@ -168,6 +168,23 @@ const emit = defineEmits<{
                                     paymentMethodLabel(order.payment.method)
                                 }}</span>
                             </div>
+                            <template v-if="order.payment.qris_amount">
+                                <div class="flex justify-between gap-3">
+                                    <span>QRIS</span
+                                    ><span>{{
+                                        formatRupiah(order.payment.qris_amount)
+                                    }}</span>
+                                </div>
+                                <div class="flex justify-between gap-3">
+                                    <span>Porsi tunai</span
+                                    ><span>{{
+                                        formatRupiah(
+                                            order.total -
+                                                order.payment.qris_amount,
+                                        )
+                                    }}</span>
+                                </div>
+                            </template>
                             <div
                                 v-if="order.payment.cash_received !== null"
                                 class="flex justify-between gap-3"

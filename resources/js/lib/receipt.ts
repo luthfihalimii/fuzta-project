@@ -28,6 +28,7 @@ export type ReceiptPayload = {
     payment_status: string;
     payment_method: string | null;
     cashier: string | null;
+    qris_amount?: number | null;
     cash_received: number | null;
     change: number | null;
 };
@@ -202,6 +203,16 @@ export function toEscPos(payload: ReceiptPayload, columns = 32): string {
         );
     }
 
+    if (payload.qris_amount) {
+        push(...pair('QRIS', formatRupiah(payload.qris_amount), columns));
+        push(
+            ...pair(
+                'Porsi tunai',
+                formatRupiah(payload.total - payload.qris_amount),
+                columns,
+            ),
+        );
+    }
     if (payload.cash_received !== null) {
         push(...pair('Tunai', formatRupiah(payload.cash_received), columns));
     }
@@ -229,6 +240,43 @@ function utf8ToBase64(value: string): string {
     }
 
     return btoa(binary);
+}
+
+export function whatsappReceipt(payload: ReceiptPayload): string {
+    const lines = [
+        payload.branch?.name ?? 'Pizza Fuzta',
+        payload.order_number,
+        ...payload.items.map((item) => {
+            const name = [
+                item.product_name,
+                item.variant_name,
+                ...item.modifiers.map((mod) => mod.modifier_name),
+            ]
+                .filter(Boolean)
+                .join(' · ');
+            return (
+                item.quantity +
+                '× ' +
+                name +
+                ' — ' +
+                formatRupiah(item.line_total)
+            );
+        }),
+        ...(payload.delivery_fee
+            ? ['Ongkir ' + formatRupiah(payload.delivery_fee)]
+            : []),
+        'Total ' + formatRupiah(payload.total),
+        paymentStatusLabel(payload.payment_status) +
+            ' · ' +
+            paymentMethodLabel(payload.payment_method),
+    ];
+    if (payload.qris_amount) {
+        lines.push(
+            'QRIS ' + formatRupiah(payload.qris_amount),
+            'Tunai ' + formatRupiah(payload.total - payload.qris_amount),
+        );
+    }
+    return 'https://wa.me/?text=' + encodeURIComponent(lines.join('\n'));
 }
 
 export function rawBtIntentUrl(payload: ReceiptPayload): string {

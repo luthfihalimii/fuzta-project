@@ -20,6 +20,7 @@ class StoreProductRequest extends FormRequest
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:2000'],
+            'kitchen_minutes' => ['nullable', 'integer', 'min:1', 'max:1440'],
             'base_price' => ['required', 'integer', 'min:0'],
             'weight_grams' => ['nullable', 'integer', 'between:1,20000'],
             'is_active' => ['sometimes', 'boolean'],

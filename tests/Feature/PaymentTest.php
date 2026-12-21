@@ -7,9 +7,12 @@ use App\Modules\Branches\Models\Branch;
 use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\ModifierGroup;
 use App\Modules\Catalog\Models\Product;
+use App\Modules\Ordering\Enums\OrderChannel;
 use App\Modules\Ordering\Enums\OrderStatus;
 use App\Modules\Ordering\Models\Order;
 use App\Modules\Payments\Enums\PaymentStatus;
+use App\Modules\Reporting\Queries\DailySalesQuery;
+use App\Modules\Shifts\Actions\CalculateShiftTotals;
 use App\Modules\Shifts\Models\CashierShift;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia;
@@ -61,6 +64,50 @@ class PaymentTest extends TestCase
             'target_id' => $order->id,
             'actor_id' => $cashier->id,
         ]);
+    }
+
+    public function test_unpaid_delivery_cannot_be_paid_at_the_counter(): void
+    {
+        $order = Order::factory()->unpaid()->create(['channel' => OrderChannel::Delivery]);
+        $cashier = User::factory()->cashier()->for($order->branch)->create();
+        $this->openShiftFor($cashier);
+        $this->actingAs($cashier)->postJson("/orders/{$order->id}/pay", ['method' => 'cash'])->assertForbidden();
+        $this->assertDatabaseCount('payments', 0);
+    }
+
+    public function test_split_is_atomic_and_refunds_do_not_change_drawer_totals(): void
+    {
+        $order = Order::factory()->unpaid()->create(['total' => 70000]);
+        $cashier = User::factory()->cashier()->for($order->branch)->create();
+        $shift = $this->openShiftFor($cashier);
+        $url = "/orders/{$order->id}/pay";
+        $split = ['method' => 'split', 'cash_received' => 50000, 'qris_amount' => 30000];
+        $this->actingAs($cashier);
+        foreach ([['qris_amount' => 0], ['qris_amount' => 70000], ['cash_received' => 39999], ['method' => 'cash']] as $invalid) {
+            $this->postJson($url, $invalid + $split)->assertUnprocessable();
+        }
+        $this->assertDatabaseCount('payments', 0);
+        $this->postJson($url, $split)->assertOk()->assertJsonPath('order.payment.change_amount', 10000)
+            ->assertJsonPath('order.payment.qris_amount', 30000);
+        $this->postJson($url, $split)->assertOk();
+        $this->postJson($url, ['qris_amount' => 35000] + $split)->assertConflict();
+        $this->assertDatabaseCount('payment_events', 1);
+        $this->assertDatabaseCount('payments', 1);
+        $this->actingAs(User::factory()->owner()->create());
+        $refund = ['amount' => 35000, 'reference' => 'split-one', 'reason' => 'Koreksi'];
+        $url = "/admin/orders/{$order->id}/refunds";
+        $this->postJson($url, ['qris_amount' => 35000] + $refund)->assertUnprocessable();
+        $this->postJson($url, ['qris_amount' => 10000] + $refund)->assertCreated();
+        $this->postJson($url, ['qris_amount' => 9000] + $refund)->assertConflict();
+        $this->postJson($url, ['reference' => 'split-two', 'qris_amount' => 0] + $refund)->assertUnprocessable();
+        $totals = app(CalculateShiftTotals::class)($shift);
+        $report = app(DailySalesQuery::class)(now()->subDay()->toImmutable(), now()->addDay()->toImmutable(), $order->branch_id);
+        $this->assertSame(70000, $report['gross_sales']);
+        $this->assertSame(35000, $report['refunds_recorded']);
+        $this->assertSame('split', $report['by_payment_method'][0]['method']);
+        $this->assertSame(40000, $totals['cash_sales_total']);
+        $this->assertSame(30000, $totals['qris_sales_total']);
+        $this->assertSame($shift->opening_cash + 40000, $totals['expected_cash']);
     }
 
     public function test_marking_paid_twice_does_not_create_second_payment(): void

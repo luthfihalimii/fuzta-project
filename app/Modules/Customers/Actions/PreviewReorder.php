@@ -27,10 +27,9 @@ class PreviewReorder
         $remaining = StockBalance::query()
             ->where('branch_id', $branch->id)
             ->whereIn('ingredient_id', $ingredientIds)
-            ->withSum('activeReservations as reserved_quantity', 'quantity')
             ->get()
             ->mapWithKeys(fn (StockBalance $balance): array => [
-                $balance->ingredient_id => $balance->quantity - (int) $balance->getAttribute('reserved_quantity'),
+                $balance->ingredient_id => $balance->availableQuantity(),
             ])
             ->all();
 

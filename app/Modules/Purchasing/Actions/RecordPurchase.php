@@ -102,6 +102,8 @@ class RecordPurchase
                         'unit_id' => $line['base_unit_id'],
                         'quantity' => $line['base_quantity'],
                         'type' => StockMovementType::Receipt,
+                        'batch_code' => $line['batch_code'],
+                        'expires_on' => $line['expires_on'],
                         'reason' => "Penerimaan pembelian #{$purchase->id} — {$supplier->name}",
                         'reference_type' => Purchase::class,
                         'reference_id' => $purchase->id,
@@ -135,7 +137,7 @@ class RecordPurchase
     /**
      * @return array{
      *   supplier: Supplier,
-     *   lines: list<array{ingredient: Ingredient, unit_id: int, unit_code: string, quantity: int, unit_price: int, line_total: int, base_quantity: int, base_unit_id: int}>,
+     *   lines: list<array{ingredient: Ingredient, unit_id: int, unit_code: string, batch_code: ?string, expires_on: ?string, quantity: int, unit_price: int, line_total: int, base_quantity: int, base_unit_id: int}>,
      *   total: int,
      *   units: array<int, array{int, int}>
      * }
@@ -226,6 +228,8 @@ class RecordPurchase
                 'ingredient' => $ingredient,
                 'unit_id' => (int) $unit->id,
                 'unit_code' => $unit->code,
+                'batch_code' => $row['batch_code'] ?? null,
+                'expires_on' => $row['expires_on'] ?? null,
                 'quantity' => $quantity,
                 'unit_price' => $unitPrice,
                 'line_total' => $quantity * $unitPrice,
@@ -280,7 +284,7 @@ class RecordPurchase
     }
 
     /**
-     * @param  list<array{ingredient: Ingredient, unit_id: int, unit_code: string, quantity: int, unit_price: int, line_total: int, base_quantity: int, base_unit_id: int}>  $lines
+     * @param  list<array{ingredient: Ingredient, unit_id: int, unit_code: string, batch_code: ?string, expires_on: ?string, quantity: int, unit_price: int, line_total: int, base_quantity: int, base_unit_id: int}>  $lines
      * @return array<string, mixed>
      */
     private function snapshot(Purchase $purchase, Supplier $supplier, array $lines): array
@@ -292,6 +296,8 @@ class RecordPurchase
             'total' => $purchase->total,
             'items' => array_map(fn (array $line): array => [
                 'ingredient' => $line['ingredient']->name,
+                'batch_code' => $line['batch_code'],
+                'expires_on' => $line['expires_on'],
                 'unit_code' => $line['unit_code'],
                 'quantity' => $line['quantity'],
                 'unit_price' => $line['unit_price'],

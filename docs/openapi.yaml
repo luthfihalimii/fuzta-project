@@ -707,7 +707,7 @@ components:
         closes_at: {type: string, example: '22:00'}
         is_open: {type: boolean}
         is_closed_all_day: {type: boolean}
-        supports_delivery: {type: boolean}
+        supports_delivery: {type: boolean, description: Area cabang dan kredensial DOKU tersedia.}
     Product:
       type: object
       required: [id, name, description, category, base_price, weight_grams, image_url, variants, modifier_groups]
@@ -858,6 +858,7 @@ components:
       properties:
         order: {$ref: '#/components/schemas/Order'}
         token: {type: string, format: uuid}
+        pay_at_counter: {type: boolean, description: Pickup belum dibayar yang dapat dilunasi di kasir.}
         payment_url: {type: string, nullable: true}
         payment_expires_at: {type: string, format: date-time, nullable: true}
     OrderDetailResponse:

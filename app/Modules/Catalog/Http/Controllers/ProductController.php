@@ -80,6 +80,7 @@ class ProductController extends Controller
                 'name' => $data['name'],
                 'description' => $data['description'] ?? null,
                 'base_price' => $data['base_price'],
+                'kitchen_minutes' => $data['kitchen_minutes'] ?? null,
                 'weight_grams' => $data['weight_grams'] ?? null,
                 'is_active' => $data['is_active'] ?? true,
             ]);
@@ -139,6 +140,7 @@ class ProductController extends Controller
                 'name',
                 'description',
                 'base_price',
+                'kitchen_minutes',
                 'weight_grams',
                 'is_active',
             ]));
@@ -332,6 +334,7 @@ class ProductController extends Controller
             'name' => $product->name,
             'description' => $product->description,
             'base_price' => $product->base_price,
+            'kitchen_minutes' => $product->kitchen_minutes,
             'weight_grams' => $product->weight_grams,
             'is_active' => $product->is_active,
             'image_url' => $product->imageUrl(),

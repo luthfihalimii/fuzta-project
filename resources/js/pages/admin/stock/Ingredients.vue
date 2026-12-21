@@ -132,6 +132,14 @@ function submit(): void {
                     aria-label="Pekerjaan stok"
                 >
                     <Link href="/admin/purchases/create">Terima barang</Link>
+                    <Link
+                        :href="
+                            branchId
+                                ? '/admin/stock/production?branch=' + branchId
+                                : '/admin/stock/production'
+                        "
+                        >Batch dan produksi</Link
+                    >
                     <Link href="/admin/stock/transfers">Transfer</Link>
                     <Link
                         :href="

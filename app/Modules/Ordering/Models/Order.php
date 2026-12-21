@@ -76,6 +76,7 @@ class Order extends Model
             'delivery_fee' => 'integer',
             'complete_recipe_coverage' => 'boolean',
             'doku_requested_at' => 'immutable_datetime',
+            'shipment_claim_until' => 'immutable_datetime',
             'doku_claim_until' => 'immutable_datetime',
             'doku_due_minutes' => 'integer',
             'customer_id' => 'integer',

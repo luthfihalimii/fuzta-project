@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
     rawBtIntentUrl,
+    whatsappReceipt,
     toEscPos,
     type ReceiptPayload,
 } from '../../resources/js/lib/receipt';
@@ -52,6 +53,19 @@ const deliveryPayload: ReceiptPayload = {
     delivery_fee: 15000,
     total: 185000,
 };
+
+it('shares a split receipt without staff names or private notes', () => {
+    const split = { ...payload, payment_method: 'split', qris_amount: 70000 };
+    const url = new URL(whatsappReceipt(split));
+    expect(url.origin).toBe('https://wa.me');
+    const text = url.searchParams.get('text');
+    expect(text).toContain('Extra Cheese');
+    expect(text).toContain('70.000');
+    expect(text).toContain('100.000');
+    expect(text).not.toContain('Sari');
+    expect(text).not.toContain('Tanpa bawang');
+    expect(toEscPos(split)).toContain('Porsi tunai');
+});
 
 describe('toEscPos', () => {
     it('builds a printable receipt with ESC/POS init and cut commands', () => {

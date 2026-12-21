@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\User;
 use App\Modules\Identity\Enums\Role;
+use App\Modules\Ordering\Enums\OrderChannel;
 use App\Modules\Ordering\Enums\OrderStatus;
 use App\Modules\Ordering\Models\Order;
 use App\Modules\Payments\Enums\PaymentStatus;
@@ -19,6 +20,7 @@ class OrderPolicy
     {
         return $user->hasBranchAccess($order->branch_id)
             && in_array($user->role(), [Role::Owner, Role::Cashier], true)
+            && $order->channel !== OrderChannel::Delivery
             && $order->payment_status === PaymentStatus::Unpaid
             && $order->status !== OrderStatus::Cancelled;
     }

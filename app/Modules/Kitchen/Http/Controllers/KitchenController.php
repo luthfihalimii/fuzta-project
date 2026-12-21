@@ -69,7 +69,7 @@ class KitchenController extends Controller
         }
 
         $orders = Order::query()
-            ->with(['branch', 'items.modifiers', 'payment'])
+            ->with(['branch', 'items.modifiers', 'items.product:id,kitchen_minutes', 'payment'])
             ->visibleToKitchen($branch->id)
             ->when($activeOnly, fn ($query) => $query->where('status', '!=', OrderStatus::Completed))
             ->when($status !== null, fn ($query) => $query->where('status', $status))

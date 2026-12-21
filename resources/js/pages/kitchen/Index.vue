@@ -152,6 +152,17 @@ const columns = computed(() =>
 
 const isOpen = computed(() => props.branch_schedule?.is_open ?? false);
 usePoll(60_000, { only: ['branch_schedule'] });
+function itemLate(order: PosOrder, minutes?: number | null): boolean {
+    return (
+        !showHistory.value &&
+        isLate(
+            order.accepted_at ?? order.created_at,
+            now.value,
+            minutes ?? props.kitchenLateMinutes,
+        )
+    );
+}
+
 const lateIds = computed(
     () =>
         new Set(
@@ -159,11 +170,11 @@ const lateIds = computed(
                 .filter(
                     (order) =>
                         order.status !== 'completed' &&
-                        isLate(
-                            order.accepted_at ?? order.created_at,
-                            now.value,
-                            props.kitchenLateMinutes,
-                        ),
+                        (order.items.length
+                            ? order.items.some((item) =>
+                                  itemLate(order, item.kitchen_minutes),
+                              )
+                            : itemLate(order)),
                 )
                 .map((order) => order.id),
         ),
@@ -738,6 +749,33 @@ onUnmounted(() => {
                                     <div class="min-w-0">
                                         <p class="font-semibold">
                                             {{ item.product_name }}
+                                            <span
+                                                v-if="!showHistory"
+                                                class="block text-sm"
+                                                :class="
+                                                    itemLate(
+                                                        order,
+                                                        item.kitchen_minutes,
+                                                    )
+                                                        ? 'text-kitchen-danger-text'
+                                                        : 'text-white/75'
+                                                "
+                                            >
+                                                {{
+                                                    itemLate(
+                                                        order,
+                                                        item.kitchen_minutes,
+                                                    )
+                                                        ? 'Terlambat'
+                                                        : 'Target'
+                                                }}
+                                                ·
+                                                {{
+                                                    item.kitchen_minutes ??
+                                                    kitchenLateMinutes
+                                                }}
+                                                menit
+                                            </span>
                                         </p>
                                         <p
                                             v-if="item.variant_name"

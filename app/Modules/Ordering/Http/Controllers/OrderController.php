@@ -104,6 +104,7 @@ class OrderController extends Controller
 
                     return [
                         ...($this->payload)($order),
+                        'qris_remaining' => $ownerPayment?->qris_amount === null ? null : $ownerPayment->qris_amount - $ownerPayment->refunds->sum('qris_amount'),
                         'refund_remaining' => $ownerPayment?->refundableAmount() ?? 0,
                         'refunded_amount' => (int) ($ownerPayment?->refunds->sum('amount') ?? 0),
                         'unreconciled_late_amount' => $ownerPayment?->unreconciledLateAmount() ?? 0,

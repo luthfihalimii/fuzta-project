@@ -426,6 +426,44 @@ test('pending checkout from a different account does not expose its recovery lin
     ).toHaveCount(0);
 });
 
+test('unconfigured payments permit pickup at the counter', async ({ page }) => {
+    await givenCart(page);
+    const token = 'pickup-counter';
+    const order = {
+        order_number: 'PF-PICKUP',
+        token,
+        status: 'queued',
+        payment_status: 'unpaid',
+        channel: 'takeaway',
+        subtotal: 50000,
+        delivery_fee: 0,
+        total: 50000,
+        items: [],
+    };
+    await page.route('**/api/v1/orders/' + token, (route) =>
+        route.fulfill({ json: { order } }),
+    );
+    await page.route('**/api/v1/orders', (route) =>
+        route.fulfill({
+            json: {
+                order,
+                token,
+                pay_at_counter: true,
+                payment_url: null,
+                payment_expires_at: null,
+            },
+        }),
+    );
+    await page.goto('/checkout');
+    await page.getByLabel('Nama', { exact: true }).fill('Pelanggan Uji');
+    await page.getByLabel('Nomor HP').fill('081234567890');
+    await page.getByRole('button', { name: 'Buat pesanan' }).click();
+    await expect(page.getByText(/ke kasir untuk membayar/)).toBeVisible();
+    await expect(
+        page.getByRole('button', { name: 'Coba lagi pembayaran' }),
+    ).toHaveCount(0);
+});
+
 test('pickup starts with a compact branch summary and opens the invoice directly', async ({
     page,
 }) => {

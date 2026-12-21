@@ -307,6 +307,8 @@ Signed-in customers can review a past order against the selected branch's curren
 ### 7.5 Payments
 
 - **P0** Support cash payment at the branch or on collection, if enabled.
+- Without DOKU credentials, new delivery quotes and orders are unavailable. Pickup can be paid at the counter before the existing unpaid-order deadline. Provider outages preserve the original checkout key for recovery. Delivery requires online payment. Full refunds prevent new courier bookings. Check existing bookings with the courier.
+- POS accepts cash plus static QRIS in one confirmation. Only net cash enters expected drawer cash. Record confirmed refunds outside the drawer with each part identified. Closed shifts keep their totals.
 - **P0** Record payment method, amount, status, reference, and timestamps.
 - **P0** If a payment gateway is used, verify payment results through a trusted server-side callback/webhook.
 - **P0** Webhook processing is idempotent and validates authenticity.
@@ -319,6 +321,8 @@ Signed-in customers can review a past order against the selected branch's curren
 Payment provider, fees, settlement schedule, and supported methods must be confirmed before implementation.
 
 ### 7.6 POS and Cashier Shifts
+
+The active cart and held orders survive reloads within the same tab, account, branch and shift. Drafts reserve no stock. Recheck prices and availability at submission. POS shows browser connectivity and up to six best sellers by quantity in paid, non-cancelled branch orders over the last 30 days. Staff can share a paid receipt via WhatsApp at the customer's request and confirm the recipient before sending.
 
 - **P0** Cashier can create and complete an in-store sale.
 - **P0** Sales are assigned to the active branch and cashier.
@@ -337,7 +341,7 @@ The owner can inspect per-cashier shifts and summaries by cashier, branch, and W
 - **P0** Customer-facing status updates do not expose internal staff information.
 - **P1** Sound/visual alerts and configurable preparation-time indicators.
 
-Implemented in the current release: realtime broadcast to the kitchen display and POS over Laravel Reverb; sound alert when payment completes; late indicator with a configurable threshold (`KITCHEN_LATE_MINUTES`, default 15 minutes from acceptance, falling back to creation time for orders not yet accepted); per-order timers; refetch on reconnect. Detail: `docs/superpowers/specs/2026-10-29-realtime-kitchen-pos-design.md`.
+Implemented in the current release: realtime broadcast to the kitchen display and POS over Laravel Reverb; sound alert when payment completes; late indicator when any menu exceeds its owner-configured target in minutes, falling back to the global threshold (`KITCHEN_LATE_MINUTES`, default 15 minutes from acceptance, falling back to creation time for orders not yet accepted); per-order timers; refetch on reconnect. Detail: `docs/superpowers/specs/2026-10-29-realtime-kitchen-pos-design.md`.
 - Keep active queues together on the kitchen display. Provide independent scrolling on larger screens, queue shortcuts on phones, and full screen where supported. Keep accepted and preparing actions distinct.
 
 ### 7.8 Inventory and Recipes
@@ -352,7 +356,8 @@ Implemented in the current release: realtime broadcast to the kitchen display an
 - **P0** Order-driven ingredient consumption follows an explicitly configured business event, with reversals for cancellations/refunds where applicable.
 - **P0** POS and web orders reserve available ingredients at order creation. Cancellation or online payment expiry releases the reservation. Preparation records consumption against the reserved recipe quantities. Waste and stock counts still record physical stock reality, including shortages that require staff follow-up.
 - **P1** Low-stock alerts.
-- **P1** Lot, expiry, and FEFO tracking if required by actual food handling procedures.
+- **P1** Pair batch codes with expiry dates on receipts. Allocate the earliest valid expiry first, then undated stock. The expiry date is inclusive in Jakarta. Keep expired goods in physical stock until disposal or return. Show the sequence to kitchen staff by branch and flag the next seven days for owners.
+- **P1** Owners record raw material use, net output and damaged output in one production run. Use the finished ingredient in menu recipes. Show 30 days of net recipe usage, production and waste alongside stock count differences grouped by note.
 - **P1** Waste and variance reports.
 
 **Important:** The owner must confirm when ingredients are deducted (e.g. order acceptance or preparation start), how cancellations are reversed, and how recipe variance/waste is recorded. These are business decisions, not assumptions to bury in code.
@@ -373,7 +378,11 @@ Every purchase order, direct receipt, and manual stock change requires an explic
 
 The owner creates and approves purchase orders before receiving goods. The owner can receive all or part of the approved quantity and cancel the balance that has not arrived. An approved PO authorizes receipts within its approved quantities, units, and prices. Each receipt creates the associated immutable purchase and ledger entries once.
 
+Owners confirm supplier invoices against received totals and track due dates, partial payments, returns against remaining receipt lots, supplier credits and private receipts. Unconfirmed purchases have unknown payment status.
+
 ### 7.10 Reporting
+
+Owners record categorized expenses and compare branch periods of equal length in the finance view or Excel. Estimated operating profit uses net menu revenue less ingredient costs and recorded expenses. Incomplete ingredient costs leave profit unavailable. Use order item recipe snapshots for menu margin. Track payments, refunds, voids, supplier settlements and expenses separately for cash flow. A linked drawer withdrawal may fund only one entry.
 
 - **P0** Daily sales by branch and consolidated total.
 - **P0** Sales breakdown by payment method and order channel.
@@ -397,7 +406,7 @@ Reports must clearly distinguish sales, discounts, refunds, tax/fees, payment re
 - **P1** Operational alerts for low stock or failed integrations.
 - Notifications must not be the only source of truth; the user can refresh and retrieve current status from the backend.
 
-Implemented in the current release: customers can register and remove FCM device tokens over `/api/v1/me/devices` while signed in, and the server sends push notifications for acceptance, preparation, readiness, dispatch, completion, cancellation and payment updates when `FCM_PROJECT_ID` + `FCM_CREDENTIALS_PATH` are configured. Password reset is self-service via a 6-digit OTP sent to the customer's email through Mailketing; a successful reset revokes all bearer tokens. Operational alerts are emailed to active owners through Mailketing: a daily 07:00 low-stock digest (ingredients with a threshold above 0) and a 15-minute digest of new failed Biteship shipments and failed queue jobs, deduplicated so each failure is alerted once. Notifications remain supplementary — the app can always fetch current status from the API.
+Implemented in the current release: customers can register and remove FCM device tokens over `/api/v1/me/devices` while signed in, and the server sends push notifications for acceptance, preparation, readiness, dispatch, completion, cancellation and payment updates when `FCM_PROJECT_ID` + `FCM_CREDENTIALS_PATH` are configured. Password reset is self-service via a 6-digit OTP sent to the customer's email through Mailketing; a successful reset revokes all bearer tokens. Backup failures trigger an immediate owner alert when the database and Mailketing are reachable. Other operational alerts are emailed to active owners through Mailketing: a daily 07:00 low-stock digest (ingredients with a threshold above 0) and a 15-minute digest of new failed Biteship shipments and failed queue jobs, deduplicated so each failure is alerted once. Notifications remain supplementary — the app can always fetch current status from the API.
 
 ### 7.12 Audit and Administration
 

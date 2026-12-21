@@ -110,7 +110,7 @@ const closeOpen = ref(false);
                                 · <Money :value="movement.amount" />
                             </p>
                             <p class="text-muted">
-                                {{ movement.reason }} ·
+                                #{{ movement.id }} · {{ movement.reason }} ·
                                 {{ formatDateTime(movement.created_at) }}
                             </p>
                         </div>

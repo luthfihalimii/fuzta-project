@@ -8,6 +8,7 @@ use App\Http\Requests\StoreStockMovementRequest;
 use App\Modules\Approvals\Actions\SubmitApproval;
 use App\Modules\Branches\Models\Branch;
 use App\Modules\Branches\Support\BranchPresenter;
+use App\Modules\Inventory\Actions\LotLedger;
 use App\Modules\Inventory\Actions\RecordStockMovement;
 use App\Modules\Inventory\Enums\StockMovementType;
 use App\Modules\Inventory\Models\Ingredient;
@@ -93,6 +94,8 @@ class StockMovementController extends Controller
             'canChooseBranch' => $user->isOwner(),
             'ingredients' => $rows,
             'low_stock' => $lowStock,
+            'today' => now('Asia/Jakarta')->toDateString(),
+            'lots' => $branch ? LotLedger::balances($branch->id)->whereNotNull('origin.expires_on')->get() : [],
         ]);
     }
 

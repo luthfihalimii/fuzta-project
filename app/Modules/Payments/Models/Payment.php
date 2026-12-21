@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'shift_id',
     'method',
     'amount',
+    'qris_amount',
     'cash_received',
     'change_amount',
     'status',
@@ -38,6 +39,7 @@ class Payment extends Model
         return [
             'method' => PaymentMethod::class,
             'amount' => 'integer',
+            'qris_amount' => 'integer',
             'cash_received' => 'integer',
             'change_amount' => 'integer',
             'status' => PaymentStatus::class,
@@ -117,10 +119,12 @@ class Payment extends Model
     {
         $entries = [];
         if ($this->status === PaymentStatus::Paid) {
-            $entries[] = ['at' => $this->paid_at ?? $this->created_at, 'amount' => $this->amount, 'extra' => false];
+            $paidAt = $this->paid_at ?? $this->created_at ?? throw new \LogicException('Waktu pembayaran tidak tersedia.');
+            $entries[] = ['at' => $paidAt, 'amount' => $this->amount, 'extra' => false];
         }
         foreach ($this->events->where('type', PaymentEventType::LatePaid) as $event) {
-            $entries[] = ['at' => $event->created_at, 'amount' => $event->amount, 'extra' => true];
+            $amount = $event->amount ?? throw new \LogicException('Nominal pembayaran terlambat tidak tersedia.');
+            $entries[] = ['at' => $event->created_at, 'amount' => $amount, 'extra' => true];
         }
         foreach ($this->refunds as $refund) {
             $entries[] = ['at' => $refund->refunded_at, 'amount' => -$refund->amount, 'extra' => false];

@@ -598,6 +598,7 @@ onUnmounted(() => {
                         "
                         :order-id="order.id"
                         :remaining="order.refund_remaining"
+                        :qris-remaining="order.qris_remaining"
                         @recorded="onRefundRecorded"
                         @cancel="refundingOrder = null"
                     />

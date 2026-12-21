@@ -77,6 +77,37 @@ test.describe('POS to kitchen order flow', () => {
         await kitchenContext.close();
     });
 
+    test('holds a customized cart across reloads and confirms split tender', async ({
+        page,
+        context,
+    }) => {
+        await openShiftIfNeeded(page);
+        await page
+            .getByRole('button', { name: 'Kustomisasi Pizza Margherita' })
+            .click();
+        await page.getByText('Extra Cheese', { exact: true }).click();
+        await page.getByLabel('Catatan item').fill('Potong empat');
+        await page.getByRole('button', { name: /Tambah ·/ }).click();
+        await page.getByRole('button', { name: 'Tahan pesanan' }).click();
+        await page.reload();
+        await page.getByRole('button', { name: /Lanjutkan #1/ }).click();
+        await page.reload();
+        await expect(page.getByText('Potong empat')).toBeVisible();
+        await expect(page.getByText(/Extra Cheese/)).toBeVisible();
+        const pay = page.getByRole('button', { name: /^Bayar/ });
+        await context.setOffline(true);
+        await expect(pay).toBeDisabled();
+        await context.setOffline(false);
+        await pay.click();
+        const dialog = page.getByRole('dialog', { name: 'Pembayaran' });
+        await dialog.getByRole('button', { name: 'Tunai + QRIS' }).click();
+        await dialog.getByLabel('QRIS yang sudah masuk').fill('10000');
+        await dialog.getByLabel('Uang diterima').fill('100000');
+        await dialog.getByRole('button', { name: 'Konfirmasi' }).click();
+        await page.getByRole('button', { name: /^Lihat struk/ }).click();
+        await expect(page.getByText('Porsi tunai')).toBeVisible();
+    });
+
     test('small-screen cashier can add several items before opening the cart', async ({
         page,
     }) => {

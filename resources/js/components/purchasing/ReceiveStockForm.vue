@@ -30,6 +30,8 @@ type FormRow = {
     unit_id: number | null;
     quantity: string | number;
     unit_price: string | number;
+    batch_code: string;
+    expires_on: string;
 };
 
 const props = defineProps<{
@@ -51,6 +53,8 @@ function emptyRow(): FormRow {
         unit_id: null,
         quantity: 1,
         unit_price: 0,
+        batch_code: '',
+        expires_on: '',
     };
 }
 
@@ -173,6 +177,8 @@ function submit(): void {
                 ingredient_id: row.ingredient_id,
                 unit_id: row.unit_id,
                 quantity: Math.trunc(Number(row.quantity)),
+                batch_code: row.batch_code || null,
+                expires_on: row.expires_on || null,
                 unit_price: Math.trunc(Number(row.unit_price)),
             })),
         },
@@ -240,7 +246,7 @@ function submit(): void {
                 <div
                     v-for="(row, index) in rows"
                     :key="index"
-                    class="grid items-end gap-3 rounded-xl border border-line bg-canvas/50 p-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto_auto]"
+                    class="grid items-end gap-3 rounded-xl border border-line bg-canvas/50 p-3 sm:grid-cols-2 lg:grid-cols-4"
                 >
                     <Select
                         :model-value="row.ingredient_id"
@@ -278,6 +284,17 @@ function submit(): void {
                         label="Harga satuan"
                         :error="errors[`items.${index}.unit_price`]"
                         required
+                    />
+                    <Input
+                        v-model="row.batch_code"
+                        label="Nomor batch"
+                        :error="errors[`items.${index}.batch_code`]"
+                    />
+                    <Input
+                        v-model="row.expires_on"
+                        label="Kedaluwarsa"
+                        type="date"
+                        :error="errors[`items.${index}.expires_on`]"
                     />
                     <p
                         class="min-h-12 text-right text-sm leading-[3rem] font-semibold whitespace-nowrap text-ink tabular-nums"

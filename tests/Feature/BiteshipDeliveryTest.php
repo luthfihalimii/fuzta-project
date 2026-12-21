@@ -530,6 +530,24 @@ class BiteshipDeliveryTest extends TestCase
 
     // ============ retry ============
 
+    public function test_full_refund_prevents_retry_and_already_queued_booking(): void
+    {
+        Http::fake();
+        $order = Order::factory()->paid()->create([
+            'channel' => OrderChannel::Delivery, 'status' => OrderStatus::Ready,
+            'delivery_area_id' => 'IDNP01', 'delivery_status' => 'failed', 'total' => 70000,
+        ]);
+        $refund = ['amount' => 70000, 'reason' => 'Kurir gagal', 'reference' => 'DEL-1'];
+        $this->actingAs(User::factory()->owner()->create());
+        $order->forceFill(['shipment_claim_until' => now()->addMinute()])->save();
+        $this->postJson("/admin/orders/{$order->id}/refunds", $refund)->assertUnprocessable();
+        $order->forceFill(['shipment_claim_until' => null])->save();
+        $this->postJson("/admin/orders/{$order->id}/refunds", $refund)->assertCreated();
+        $this->postJson("/admin/orders/{$order->id}/delivery/retry")->assertUnprocessable();
+        app(CreateBiteshipShipment::class)($order);
+        Http::assertNothingSent();
+    }
+
     public function test_retry_endpoint_owner_only_and_only_when_failed(): void
     {
         $order = $this->deliveryOrder(['status' => OrderStatus::Ready, 'delivery_status' => 'failed']);

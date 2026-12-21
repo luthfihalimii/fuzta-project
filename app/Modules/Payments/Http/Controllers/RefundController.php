@@ -16,6 +16,7 @@ class RefundController extends Controller
     {
         $data = $request->validate([
             'amount' => ['required', 'integer', 'min:1'],
+            'qris_amount' => ['nullable', 'integer', 'min:0', 'lte:amount'],
             'reference' => ['required', 'string', 'max:120'],
             'reason' => ['required', 'string', 'max:500'],
             'refunded_at' => ['nullable', 'date_format:Y-m-d\TH:i'],
@@ -36,6 +37,7 @@ class RefundController extends Controller
             $data['reference'],
             $data['reason'],
             $refundedAt,
+            isset($data['qris_amount']) ? (int) $data['qris_amount'] : null,
         );
 
         return response()->json([

@@ -24,10 +24,11 @@ class RecordRefund
         string $reference,
         string $reason,
         ?CarbonImmutable $refundedAt = null,
+        ?int $qrisAmount = null,
     ): Refund {
         abort_unless($owner->is_active && $owner->isOwner() && $owner->hasBranchAccess($order->branch_id), 403);
 
-        return DB::transaction(function () use ($order, $owner, $amount, $reference, $reason, $refundedAt): Refund {
+        return DB::transaction(function () use ($order, $owner, $amount, $reference, $reason, $refundedAt, $qrisAmount): Refund {
             $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
             $payment = $locked->payment()->lockForUpdate()->first();
 
@@ -37,7 +38,7 @@ class RecordRefund
 
             $existing = $payment->refunds()->where('reference', $reference)->first();
             if ($existing !== null) {
-                abort_if($existing->amount !== $amount || $existing->reason !== $reason
+                abort_if($existing->amount !== $amount || $existing->qris_amount !== $qrisAmount || $existing->reason !== $reason
                     || ($refundedAt !== null && ! $existing->refunded_at->copy()->startOfMinute()->equalTo($refundedAt)),
                     409, 'Referensi refund sudah digunakan.');
 
@@ -47,6 +48,20 @@ class RecordRefund
             $remaining = $payment->refundableAmount();
             if ($amount < 1 || $amount > $remaining) {
                 throw ValidationException::withMessages(['amount' => 'Nominal melebihi dana yang masih bisa direfund.']);
+            }
+
+            if ($remaining === $amount && $locked->shipment_claim_until?->isFuture()) {
+                throw ValidationException::withMessages(['amount' => 'Pemesanan kurir sedang berlangsung. Periksa statusnya sebelum refund penuh.']);
+            }
+
+            if ($payment->qris_amount !== null) {
+                $qrisLeft = $payment->qris_amount - $payment->refunds->sum('qris_amount');
+                if ($qrisAmount === null || $qrisAmount < 0 || $qrisAmount > min($amount, $qrisLeft)
+                    || $amount - $qrisAmount > $remaining - $qrisLeft) {
+                    throw ValidationException::withMessages(['qris_amount' => 'Periksa porsi refund tunai dan QRIS.']);
+                }
+            } elseif ($qrisAmount !== null) {
+                throw ValidationException::withMessages(['qris_amount' => 'Porsi QRIS khusus pembayaran gabungan.']);
             }
 
             // Bukti dimasukkan hingga menit. Catat di akhir menit, maksimal waktu sekarang.
@@ -59,6 +74,7 @@ class RecordRefund
             $refund = $payment->refunds()->create([
                 'actor_id' => $owner->id,
                 'amount' => $amount,
+                'qris_amount' => $qrisAmount,
                 'reference' => $reference,
                 'reason' => $reason,
                 'refunded_at' => $effectiveAt,
@@ -70,6 +86,7 @@ class RecordRefund
                 'order_id' => $locked->id,
                 'payment_id' => $payment->id,
                 'amount' => $amount,
+                'qris_amount' => $qrisAmount,
                 'remaining' => $remaining - $amount,
             ]);
 

@@ -12,6 +12,7 @@ use App\Modules\Catalog\Http\Controllers\ProductController;
 use App\Modules\Delivery\Http\Controllers\RetryShipmentController;
 use App\Modules\Identity\Enums\Role;
 use App\Modules\Inventory\Http\Controllers\IngredientController;
+use App\Modules\Inventory\Http\Controllers\ProductionController;
 use App\Modules\Inventory\Http\Controllers\RecipeController;
 use App\Modules\Inventory\Http\Controllers\StockCountController;
 use App\Modules\Inventory\Http\Controllers\StockMovementController;
@@ -26,6 +27,7 @@ use App\Modules\Purchasing\Http\Controllers\PurchaseController;
 use App\Modules\Purchasing\Http\Controllers\PurchaseOrderController;
 use App\Modules\Purchasing\Http\Controllers\SupplierController;
 use App\Modules\Purchasing\Http\Controllers\SupplierPriceHistoryController;
+use App\Modules\Reporting\Http\Controllers\FinanceController;
 use App\Modules\Reporting\Http\Controllers\ReportController;
 use App\Modules\Shifts\Http\Controllers\AdminShiftController;
 use App\Modules\Shifts\Http\Controllers\PosShiftController;
@@ -104,6 +106,13 @@ Route::middleware(['auth', 'role:owner'])->prefix('admin')->group(function () {
     Route::post('/shifts/{shift}/cash-movements', [AdminShiftController::class, 'storeCashMovement'])
         ->middleware('throttle:shifts')
         ->name('admin.shifts.cash-movements.store');
+
+    Route::get('/stock/production', [ProductionController::class, 'index'])->name('admin.production');
+    Route::post('/stock/production', [ProductionController::class, 'store'])->middleware('throttle:purchases');
+    Route::get('/finance', [FinanceController::class, 'index'])->name('admin.finance');
+    Route::get('/finance.xlsx', [FinanceController::class, 'index'])->name('admin.finance.download');
+    Route::post('/finance', [FinanceController::class, 'store'])->middleware('throttle:purchases');
+    Route::get('/finance/{entry}/photo', [FinanceController::class, 'photo'])->name('admin.finance.photo');
 
     Route::prefix('reports')->name('admin.reports.')->group(function () {
         Route::get('/sales', [ReportController::class, 'sales'])->name('sales');

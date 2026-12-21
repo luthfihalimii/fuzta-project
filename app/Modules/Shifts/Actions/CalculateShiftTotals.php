@@ -18,15 +18,12 @@ class CalculateShiftTotals
      */
     public function __invoke(CashierShift $shift): array
     {
-        $cashSales = (int) $shift->payments()
-            ->where('method', 'cash')
-            ->where('status', 'paid')
-            ->sum('amount');
-
-        $qrisSales = (int) $shift->payments()
-            ->where('method', 'qris_static')
-            ->where('status', 'paid')
-            ->sum('amount');
+        $sales = $shift->payments()->where('status', 'paid')
+            ->selectRaw("SUM(CASE method WHEN 'cash' THEN amount WHEN 'split' THEN amount - qris_amount ELSE 0 END) AS cash,
+                SUM(CASE method WHEN 'qris_static' THEN amount WHEN 'split' THEN qris_amount ELSE 0 END) AS qris")
+            ->first();
+        $cashSales = (int) $sales->getAttribute('cash');
+        $qrisSales = (int) $sales->getAttribute('qris');
 
         $cashIn = (int) $shift->cashMovements()
             ->where('direction', CashMovementDirection::In->value)

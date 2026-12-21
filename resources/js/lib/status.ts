@@ -2,6 +2,7 @@ export type Tone = 'neutral' | 'success' | 'danger' | 'warning' | 'info';
 
 export const paymentMethods = [
     { value: 'cash', label: 'Tunai' },
+    { value: 'split', label: 'Tunai + QRIS' },
     { value: 'qris_static', label: 'QRIS statis' },
 ] as const;
 
