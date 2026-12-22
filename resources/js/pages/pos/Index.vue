@@ -359,6 +359,16 @@ const filteredProducts = computed(() => {
     });
 });
 
+const quantities = computed(() => {
+    const counts = new Map<number, number>();
+    for (const line of cart.value)
+        counts.set(
+            line.product.id,
+            (counts.get(line.product.id) ?? 0) + line.quantity,
+        );
+    return counts;
+});
+
 const cartCount = computed(() =>
     cart.value.reduce((total, line) => total + line.quantity, 0),
 );
@@ -930,12 +940,20 @@ usePoll(30_000, { only: ['branch', 'branch_schedule', 'can_create_orders'] });
                 :shift="props.unreconciled_shift"
             />
 
-            <ShiftSummary
-                v-if="props.shift"
-                id="shift"
-                class="scroll-mt-20"
-                :shift="props.shift"
-            />
+            <details v-if="props.shift" id="shift" class="scroll-mt-20">
+                <summary
+                    class="min-h-12 cursor-pointer py-3 text-base font-semibold text-brand hover:underline"
+                >
+                    Rincian shift · Kas seharusnya
+                    <Money
+                        :value="
+                            props.shift.expected_cash ??
+                            props.shift.opening_cash
+                        "
+                    />
+                </summary>
+                <ShiftSummary :shift="props.shift" />
+            </details>
 
             <div
                 v-if="props.shift"
@@ -1060,7 +1078,15 @@ usePoll(30_000, { only: ['branch', 'branch_schedule', 'can_create_orders'] });
                         v-else-if="filteredProducts.length === 0"
                         title="Menu tidak ditemukan"
                         description="Coba kata kunci atau kategori lain."
-                    />
+                        ><Button
+                            variant="secondary"
+                            @click="
+                                search = '';
+                                selectedCategoryId = null;
+                            "
+                            >Tampilkan semua menu</Button
+                        ></EmptyState
+                    >
 
                     <div
                         v-else
@@ -1095,7 +1121,7 @@ usePoll(30_000, { only: ['branch', 'branch_schedule', 'can_create_orders'] });
                                 >
                                     Tanpa foto
                                 </span>
-                                <span class="text-sm font-semibold text-ink">
+                                <span class="text-base font-semibold text-ink">
                                     {{ product.name }}
                                 </span>
                                 <span class="mt-0.5 text-xs text-muted">
@@ -1105,7 +1131,13 @@ usePoll(30_000, { only: ['branch', 'branch_schedule', 'can_create_orders'] });
                                     }}
                                 </span>
                                 <span
-                                    class="mt-auto pt-3 text-sm font-bold text-brand"
+                                    v-if="quantities.has(product.id)"
+                                    class="mt-1 text-sm font-semibold text-brand"
+                                    >{{ quantities.get(product.id) }} di
+                                    keranjang</span
+                                >
+                                <span
+                                    class="mt-auto pt-3 text-base font-bold text-brand"
                                 >
                                     <span
                                         v-if="product.variants.length > 0"
@@ -1131,7 +1163,7 @@ usePoll(30_000, { only: ['branch', 'branch_schedule', 'can_create_orders'] });
                                     v-for="variant in product.variants"
                                     :key="variant.id"
                                     type="button"
-                                    class="flex min-h-11 flex-wrap items-center justify-between gap-x-1 rounded-lg border border-line px-2 py-1 text-left text-xs font-semibold hover:bg-canvas"
+                                    class="flex min-h-12 flex-wrap items-center justify-between gap-x-1 rounded-lg border border-line px-2 py-1 text-left text-base font-semibold hover:bg-canvas"
                                     :aria-label="`Tambah ${variant.name} untuk ${product.name} · ${formatRupiah(variant.price)}`"
                                     @click="addStandardItem(product, variant)"
                                 >
@@ -1346,8 +1378,7 @@ usePoll(30_000, { only: ['branch', 'branch_schedule', 'can_create_orders'] });
                             </span>
                         </div>
                         <p class="text-xs text-muted">
-                            Total akhir dihitung ulang oleh server saat pesanan
-                            dibuat.
+                            Periksa jumlah dan pilihan menu sebelum membayar.
                         </p>
 
                         <div

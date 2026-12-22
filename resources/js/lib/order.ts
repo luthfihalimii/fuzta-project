@@ -71,6 +71,7 @@ export type PosOrder = {
 
 export type OrderRow = PosOrder & {
     qris_remaining: number | null;
+    refund_proofs?: { id: number; reference: string }[];
     refund_remaining: number;
     refunded_amount: number;
     unreconciled_late_amount: number;

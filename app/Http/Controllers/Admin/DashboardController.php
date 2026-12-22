@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Modules\Approvals\Models\Approval;
 use App\Modules\Branches\Support\BranchPresenter;
+use App\Modules\Inventory\Actions\LotLedger;
 use App\Modules\Inventory\Enums\TransferStatus;
 use App\Modules\Inventory\Models\StockTransfer;
 use App\Modules\Reporting\Actions\DashboardAi;
 use App\Modules\Reporting\Http\Requests\DashboardAiRequest;
 use App\Modules\Reporting\Queries\DailySalesQuery;
+use App\Modules\Reporting\Queries\FinanceReport;
 use App\Modules\Reporting\Queries\ProductSalesQuery;
 use App\Modules\Shifts\Models\CashierShift;
 use Carbon\CarbonImmutable;
@@ -18,12 +21,13 @@ use Inertia\Response;
 
 class DashboardController
 {
+    /** @return array<string, mixed> */
     public function ai(DashboardAiRequest $request, DashboardAi $ai): array
     {
         return $ai($request->validated());
     }
 
-    public function index(Request $request, DailySalesQuery $sales, ProductSalesQuery $products): Response
+    public function index(Request $request, DailySalesQuery $sales, ProductSalesQuery $products, FinanceReport $finance): Response
     {
         $filters = $request->validate(['branch' => ['nullable', 'integer', 'exists:branches,id,is_active,1']]);
         $branchId = isset($filters['branch']) ? (int) $filters['branch'] : null;
@@ -85,9 +89,23 @@ class DashboardController
                 ->count(),
         ];
 
+        $branches = BranchPresenter::options();
+        $overview = [];
+        foreach ($branches as $branch) {
+            $id = (int) $branch['id'];
+            $dates = LotLedger::balances($id)->where('origin.expires_on', '<=', $today->addDays(7)->toDateString())->get();
+            $expired = $dates->where('expires_on', '<', $today->toDateString())->count();
+            $overview[] = $finance->today($id, $today) + [
+                'id' => $id, 'name' => $branch['name'], 'expired' => $expired, 'expiring' => $dates->count() - $expired,
+            ];
+        }
+
         return Inertia::render('admin/Dashboard', [
+            'overview' => $overview,
+            'pending_approvals' => Approval::query()->where('status', Approval::PENDING)->count(),
+            'today' => $today->toDateString(),
             'ai_enabled' => (bool) config('services.ai.enabled'),
-            'branches' => BranchPresenter::options(),
+            'branches' => $branches,
             'branch' => $branchId,
             'trend' => $sales->trend($today, $branchId),
             'top_product' => $products->topToday($today, $branchId),

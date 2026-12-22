@@ -9,11 +9,31 @@ use App\Modules\Payments\Enums\PaymentEventType;
 use App\Modules\Payments\Enums\PaymentStatus;
 use App\Modules\Shifts\Models\CashierShift;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class RefundTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_private_proof_is_scoped_and_retries_keep_one_file(): void
+    {
+        Storage::fake('local');
+        $owner = User::factory()->owner()->create();
+        $order = Order::factory()->paid()->create(['total' => 100000]);
+        $url = "/admin/orders/{$order->id}/refunds";
+        $data = ['amount' => 30000, 'reference' => 'TRF', 'reason' => 'Salah menu', 'proof' => UploadedFile::fake()->image('nota.jpg')];
+        $this->actingAs($owner)->postJson($url, ['proof' => UploadedFile::fake()->create('file.pdf')] + $data)->assertUnprocessable();
+        $id = $this->postJson($url, $data)->assertCreated()->json('refund_id');
+        $this->postJson($url, $data)->assertOk();
+        $this->postJson($url, ['proof' => UploadedFile::fake()->image('lain.png', 5, 5)] + $data)->assertConflict();
+        $this->assertCount(1, Storage::disk('local')->allFiles('refunds'));
+        $this->get("$url/$id/proof")->assertOk()->assertDownload();
+        $other = Order::factory()->paid()->create();
+        $this->getJson("/admin/orders/{$other->id}/refunds/$id/proof")->assertNotFound();
+        $this->actingAs(User::factory()->cashier()->for($order->branch)->create())->getJson("$url/$id/proof")->assertForbidden();
+    }
 
     public function test_only_owner_records_partial_refunds_and_cannot_exceed_payment(): void
     {

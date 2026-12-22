@@ -217,8 +217,15 @@ php artisan serve --host=127.0.0.1 --port=8123
 
 ## Batch dan keuangan
 
-- Sebelum migrasi, uji pemulihan cadangan database dan pastikan ekstensi PHP zip tersedia untuk Excel. Cadangkan juga direktori finance pada disk lokal privat. Uji unduh foto setelah pemulihan.
+- Sebelum migrasi, uji pemulihan cadangan database dan pastikan ekstensi PHP zip tersedia untuk Excel. Cadangkan direktori `finance` dan `refunds` pada disk lokal privat. Uji unduh foto setelah pemulihan.
 - Cocokkan stok awal dengan opname. Saldo lama tanpa asal batch tetap tanpa tanggal. Retur otomatis hanya berlaku untuk sisa penerimaan terlacak. Pisahkan bahan kedaluwarsa dan catat pembuangan atau retur.
 - Cocokkan urutan pakai di Stok Dapur dengan label fisik. Peringatan tujuh hari ada di halaman Produksi. Setelah memproduksi adonan, pakai adonan dalam resep akhir dan keluarkan bahan baku yang sudah terpakai dari resep tersebut.
 - Konfirmasi faktur lama satu per satu beserta pembayaran aktual. Periksa jatuh tempo di Keuangan. Catat setiap pembayaran biaya berulang pada tanggal bayar. Tautkan kas keluar dari laci. Jangan masukkan pembayaran pemasok sebagai biaya operasional kedua.
 - Cocokkan kas tercatat dengan bukti pembayaran. Biaya penyedia, gaji, sewa dan utilitas perlu dicatat sendiri. Estimasi HPP menggunakan biaya penerimaan atau produksi yang tersedia. Periksa data yang belum lengkap sebelum memakai angka laba.
+
+## Uji singkat sebelum buka
+
+- Di layar dapur, pilih **Menu dapur** lalu **Uji suara pesanan**. Pastikan suara terdengar dari meja kerja, notifikasi aktif dan tab dapur tetap terlihat. Gunakan pesanan uji untuk memastikan bunyi hanya sekali.
+- Putuskan Wi-Fi pada perangkat uji. Pastikan tiket tetap terlihat, peringatan muncul, dan pesanan diperbarui saat tersambung kembali.
+- Minta pemilik mencari bahan yang akan kedaluwarsa dan membuka laporan laba dari ringkasan tanpa bantuan. Cocokkan cabang dan tanggal laporan.
+- Untuk latihan refund, gunakan data uji. Pastikan hanya pemilik yang bisa membuka bukti. Tutupi data pribadi sebelum mengunggah foto. Pencatatan ini tidak memindahkan dana.

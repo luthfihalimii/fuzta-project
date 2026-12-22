@@ -17,6 +17,7 @@ const qris = ref('');
 const reference = ref('');
 const reason = ref('');
 const refundedAt = ref('');
+const proof = ref<HTMLInputElement>();
 const saving = ref(false);
 const error = ref('');
 
@@ -26,14 +27,20 @@ async function submit(): Promise<void> {
     saving.value = true;
     error.value = '';
     try {
-        await postJson(`/admin/orders/${props.orderId}/refunds`, {
-            amount: Number(amount.value),
-            qris_amount:
-                props.qrisRemaining === null ? null : Number(qris.value),
-            reference: reference.value,
-            reason: reason.value,
-            refunded_at: refundedAt.value || null,
-        });
+        const data = new FormData();
+        data.set('amount', String(amount.value));
+        if (props.qrisRemaining !== null)
+            data.set('qris_amount', String(qris.value));
+        data.set('reference', reference.value);
+        data.set('reason', reason.value);
+        if (refundedAt.value) data.set('refunded_at', refundedAt.value);
+        const file = proof.value?.files?.[0];
+        if (file) data.set('proof', file);
+        const result = await postJson<{ refund_id: number }>(
+            `/admin/orders/${props.orderId}/refunds`,
+            data,
+        );
+        if (!result.refund_id) throw new Error();
         emit('recorded');
     } catch (failure) {
         error.value =
@@ -48,12 +55,14 @@ async function submit(): Promise<void> {
 
 <template>
     <form class="space-y-3 border-t border-line pt-4" @submit.prevent="submit">
-        <div class="text-sm text-muted">
-            Catat dana yang sudah dikembalikan di luar laci POS. Dana yang masih
-            bisa dikembalikan
+        <div class="text-base text-muted">
+            Catat setelah uang dikembalikan di luar laci kasir. Tombol ini hanya
+            menyimpan catatan. Sisa yang bisa dikembalikan
             <Money :value="remaining" class="font-semibold text-ink" />.
         </div>
-        <div class="grid gap-3 sm:grid-cols-2">
+        <div
+            class="grid grid-cols-1 gap-3 sm:grid-cols-2 [&_label]:min-w-0 [&_label>span]:text-base"
+        >
             <Input
                 v-model="amount"
                 label="Nominal refund (Rp)"
@@ -71,7 +80,7 @@ async function submit(): Promise<void> {
                     :max="qrisRemaining"
                     required
                 />
-                <p class="text-sm">
+                <p class="text-base">
                     Sisa QRIS <Money :value="qrisRemaining" /> · Sisa tunai
                     <Money :value="remaining - qrisRemaining" />
                 </p>
@@ -93,8 +102,29 @@ async function submit(): Promise<void> {
                 label="Waktu refund (WIB, opsional)"
                 type="datetime-local"
             />
+            <label class="font-medium"
+                >Foto bukti (opsional)
+                <input
+                    type="file"
+                    ref="proof"
+                    accept="image/jpeg,image/png,image/webp"
+                    class="mt-2 block min-h-12 w-full cursor-pointer"
+                />
+                <span class="text-muted"
+                    >JPG, PNG atau WebP hingga 4 MB. Tutupi nomor rekening dan
+                    data pribadi.</span
+                >
+            </label>
         </div>
-        <p v-if="error" role="alert" class="text-sm text-danger">{{ error }}</p>
+        <p v-if="error" role="alert" class="text-base text-danger">
+            {{ error }}
+        </p>
+        <p
+            v-if="Number(amount) > 0 && Number(amount) <= remaining"
+            class="font-semibold"
+        >
+            Pengembalian <Money :value="Number(amount)" />
+        </p>
         <div class="flex flex-wrap gap-2">
             <Button
                 type="submit"

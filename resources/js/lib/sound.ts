@@ -5,23 +5,32 @@ function context(): AudioContext | null {
         return null;
     }
 
-    audio ??= new AudioContext();
+    try {
+        audio ??= new AudioContext();
+    } catch {
+        return null;
+    }
 
     return audio;
 }
 
-export function unlockAudio(): void {
+export async function unlockAudio(): Promise<boolean> {
     const ctx = context();
 
     if (ctx?.state === 'suspended') {
-        void ctx.resume();
+        try {
+            await ctx.resume();
+        } catch {
+            return false;
+        }
     }
+    return ctx?.state === 'running';
 }
 
 export function playBeep(): void {
     const ctx = context();
 
-    if (ctx === null || ctx.state === 'suspended') {
+    if (ctx?.state !== 'running') {
         return;
     }
 

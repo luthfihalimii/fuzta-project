@@ -30,9 +30,9 @@
         "semantic_hash": ""
     },
     "app/Http/Controllers/Admin/DashboardController.php": {
-        "mtime": 1797700285.4985478,
-        "seen": 1797861040.3001356,
-        "ast_hash": "c6b93bb190784a35f617e5518a6e4b48",
+        "mtime": 1797940821.4989798,
+        "seen": 1797941227.2401183,
+        "ast_hash": "f99287d46648b6e11b306a718a835f53",
         "semantic_hash": ""
     },
     "app/Http/Controllers/Admin/StaffController.php": {
@@ -600,9 +600,9 @@
         "semantic_hash": "4407e6ee2efcf57355e284c32c4e865e"
     },
     "app/Modules/Ordering/Http/Controllers/OrderController.php": {
-        "mtime": 1797860338.234468,
-        "seen": 1797861040.300748,
-        "ast_hash": "c3047215d9d1db4b20f89d4a5babb075",
+        "mtime": 1797940554.5752492,
+        "seen": 1797941227.2406209,
+        "ast_hash": "d52f3ccf78324dd26f37305ca0c33be9",
         "semantic_hash": ""
     },
     "app/Modules/Ordering/Http/Controllers/PosController.php": {
@@ -1548,9 +1548,9 @@
         "semantic_hash": ""
     },
     "resources/js/components/purchasing/ReceiveStockForm.vue": {
-        "mtime": 1797862913.9904406,
-        "seen": 1797863411.1201935,
-        "ast_hash": "8ee8b9856a3d05ef86e987d419ab4dd2",
+        "mtime": 1797869988.5214515,
+        "seen": 1797939883.5687625,
+        "ast_hash": "735dce47ea451633363500b255b2f051",
         "semantic_hash": ""
     },
     "resources/js/components/shifts/CashMovementForm.vue": {
@@ -1584,10 +1584,10 @@
         "semantic_hash": "bba3adf025c61d658643f4d44e0a1aa7"
     },
     "resources/js/components/shifts/ShiftSummary.vue": {
-        "mtime": 1793200573.523508,
-        "seen": 1797861040.3018208,
-        "ast_hash": "e9cc866fa81911df6afa07906b4bde9b",
-        "semantic_hash": "e9cc866fa81911df6afa07906b4bde9b"
+        "mtime": 1797941206.0897899,
+        "seen": 1797941227.2416782,
+        "ast_hash": "359f75e61be242d401da60abd019f4a3",
+        "semantic_hash": ""
     },
     "resources/js/layouts/StaffLayout.vue": {
         "mtime": 1797862913.2794328,
@@ -1596,10 +1596,10 @@
         "semantic_hash": ""
     },
     "resources/js/lib/date.ts": {
-        "mtime": 1793200573.523508,
-        "seen": 1797861040.301831,
-        "ast_hash": "17c5ffa4db4aece006a621358f873576",
-        "semantic_hash": "17c5ffa4db4aece006a621358f873576"
+        "mtime": 1797939794.7442873,
+        "seen": 1797939883.5688179,
+        "ast_hash": "f7d59f9d176ca2f1213787390c01e80c",
+        "semantic_hash": ""
     },
     "resources/js/lib/datetime.ts": {
         "mtime": 1793200573.5246239,
@@ -1608,10 +1608,10 @@
         "semantic_hash": "353ade7f5f49689ab011775c0a5e4292"
     },
     "resources/js/lib/http.ts": {
-        "mtime": 1793200573.5246239,
-        "seen": 1797861040.3018382,
-        "ast_hash": "0c5785f018a80739c9842188d1643e5f",
-        "semantic_hash": "0c5785f018a80739c9842188d1643e5f"
+        "mtime": 1797940771.2124717,
+        "seen": 1797941227.241692,
+        "ast_hash": "83c6c6d3742e0db833818caf0cdc31c2",
+        "semantic_hash": ""
     },
     "resources/js/lib/money.ts": {
         "mtime": 1793200573.5246239,
@@ -1620,9 +1620,9 @@
         "semantic_hash": "59005e1bba34761c5f1ba3c5f1ec97f2"
     },
     "resources/js/lib/order.ts": {
-        "mtime": 1797860464.8807402,
-        "seen": 1797861040.3018515,
-        "ast_hash": "6b13b93616a355e9a3c46924c141e1b0",
+        "mtime": 1797940771.2064717,
+        "seen": 1797941227.2417004,
+        "ast_hash": "c5462bdb05134c328d55cab986e5e6a9",
         "semantic_hash": ""
     },
     "resources/js/lib/realtime.ts": {
@@ -1644,10 +1644,10 @@
         "semantic_hash": "207701692b73bca5652ac672e069ecee"
     },
     "resources/js/lib/sound.ts": {
-        "mtime": 1793232694.9587069,
-        "seen": 1797861040.3018637,
-        "ast_hash": "a46520e55d9f7592282bdefdc4b7c12d",
-        "semantic_hash": "a46520e55d9f7592282bdefdc4b7c12d"
+        "mtime": 1797940771.2244718,
+        "seen": 1797941227.2417114,
+        "ast_hash": "5b44cd8ea6052ef052be200e81549f6c",
+        "semantic_hash": ""
     },
     "resources/js/lib/status.ts": {
         "mtime": 1797860464.8786922,
@@ -1668,9 +1668,9 @@
         "semantic_hash": "4a2b9946d24bdb712849f3e935ed7dfc"
     },
     "resources/js/pages/admin/Dashboard.vue": {
-        "mtime": 1797700285.72155,
-        "seen": 1797861040.3018787,
-        "ast_hash": "7f0a7fb32cd7d0093c16da6d8301e477",
+        "mtime": 1797941202.9677596,
+        "seen": 1797941227.2417223,
+        "ast_hash": "a2935142c9072f24904ad5a90e7211a7",
         "semantic_hash": ""
     },
     "resources/js/pages/admin/audit/Index.vue": {
@@ -1710,9 +1710,9 @@
         "semantic_hash": ""
     },
     "resources/js/pages/admin/purchases/Index.vue": {
-        "mtime": 1797610838.2888534,
-        "seen": 1797861040.301906,
-        "ast_hash": "3518a67c2bd7644b7fa0658990d470d4",
+        "mtime": 1797939796.399304,
+        "seen": 1797939883.5689352,
+        "ast_hash": "b41ae92dc3cb6be0de8cc57c3d0480e3",
         "semantic_hash": ""
     },
     "resources/js/pages/admin/purchases/Receive.vue": {
@@ -1722,9 +1722,9 @@
         "semantic_hash": "57192e94213b102fa1bdbbe0b59b1627"
     },
     "resources/js/pages/admin/purchases/Show.vue": {
-        "mtime": 1797862913.3154333,
-        "seen": 1797863411.1202867,
-        "ast_hash": "0d93bff0e76f71e4d97a2c913e4a929c",
+        "mtime": 1797939796.318303,
+        "seen": 1797939883.568951,
+        "ast_hash": "21d6f97f6356bf42fd4d73d95c6a5362",
         "semantic_hash": ""
     },
     "resources/js/pages/admin/reports/Sales.vue": {
@@ -1806,9 +1806,9 @@
         "semantic_hash": ""
     },
     "resources/js/pages/kitchen/Index.vue": {
-        "mtime": 1797860552.4052725,
-        "seen": 1797861040.3019962,
-        "ast_hash": "eccf537c80f149aec71e8cb41f5e8ad1",
+        "mtime": 1797940996.8587413,
+        "seen": 1797941227.2417974,
+        "ast_hash": "b3df925263ec4b48ef5b063b73f6fece",
         "semantic_hash": ""
     },
     "resources/js/pages/kitchen/ReceiveStock.vue": {
@@ -1824,15 +1824,15 @@
         "semantic_hash": ""
     },
     "resources/js/pages/pos/Index.vue": {
-        "mtime": 1797860886.7453938,
-        "seen": 1797861040.302007,
-        "ast_hash": "063fa4d2a5b1e2b37598e561fb720f7c",
+        "mtime": 1797941206.8657975,
+        "seen": 1797941227.241805,
+        "ast_hash": "2c337b0325670de431134ae9d0e45c36",
         "semantic_hash": ""
     },
     "resources/js/pages/pos/Orders.vue": {
-        "mtime": 1797860552.2842715,
-        "seen": 1797861040.3020103,
-        "ast_hash": "64b714956b53af73b7f7679694953a8c",
+        "mtime": 1797940776.042521,
+        "seen": 1797941227.2418075,
+        "ast_hash": "40e07a7b4befa505f8ef2176266b87b0",
         "semantic_hash": ""
     },
     "resources/js/pages/pos/Receipt.vue": {
@@ -1890,9 +1890,9 @@
         "semantic_hash": ""
     },
     "routes/web.php": {
-        "mtime": 1797863017.8507006,
-        "seen": 1797863411.1203763,
-        "ast_hash": "bda9a9fba6d82fce0585e63f5e5959d8",
+        "mtime": 1797940553.7962406,
+        "seen": 1797941227.2418385,
+        "ast_hash": "60410c0fce80088f2310f6eca217350e",
         "semantic_hash": ""
     },
     "scripts/backup-database.sh": {
@@ -2718,8 +2718,8 @@
         "semantic_hash": ""
     },
     "app/Modules/Ordering/Http/Controllers/Api/CheckoutController.php": {
-        "mtime": 1797860534.8852935,
-        "seen": 1797861040.3007426,
+        "mtime": 1797868700.5547435,
+        "seen": 1797939883.5670695,
         "ast_hash": "a3e234888aa8c4a6b51b34472e0bed4f",
         "semantic_hash": ""
     },
@@ -2754,9 +2754,9 @@
         "semantic_hash": ""
     },
     "app/Modules/Payments/Actions/RecordRefund.php": {
-        "mtime": 1797860843.603533,
-        "seen": 1797861040.3007827,
-        "ast_hash": "f06233151bef33f7f647d2c0b27cc26a",
+        "mtime": 1797940771.2979836,
+        "seen": 1797941227.2406561,
+        "ast_hash": "384493ae6f26a1b006d37847148f1105",
         "semantic_hash": ""
     },
     "app/Modules/Payments/Actions/SettleDokuPayment.php": {
@@ -2778,9 +2778,9 @@
         "semantic_hash": ""
     },
     "app/Modules/Payments/Http/Controllers/RefundController.php": {
-        "mtime": 1797860338.2331038,
-        "seen": 1797861040.3008046,
-        "ast_hash": "d35c61cecdb16db0de22641537e84351",
+        "mtime": 1797940771.383491,
+        "seen": 1797941227.240677,
+        "ast_hash": "aa8d94a1640f7f6c930db3ebc616b1b1",
         "semantic_hash": ""
     },
     "app/Modules/Payments/Models/DokuInvoiceAttempt.php": {
@@ -2790,9 +2790,9 @@
         "semantic_hash": ""
     },
     "app/Modules/Payments/Models/Refund.php": {
-        "mtime": 1797860338.231414,
-        "seen": 1797861040.3008153,
-        "ast_hash": "d91ffddf888f54a6ff15fa8551e384df",
+        "mtime": 1797940551.522216,
+        "seen": 1797941227.2406883,
+        "ast_hash": "834d66805405d6408c2c1d80225d3efc",
         "semantic_hash": ""
     },
     "config/cors.php": {
@@ -2952,9 +2952,9 @@
         "semantic_hash": ""
     },
     "e2e/admin-stock.spec.ts": {
-        "mtime": 1797700286.112554,
-        "seen": 1797861040.3013692,
-        "ast_hash": "cc7f152920129fd6257f56a63d24dc87",
+        "mtime": 1797939794.7492871,
+        "seen": 1797939883.5678704,
+        "ast_hash": "6e1ee1d9dcc6aa1f1ae555cce3036f0d",
         "semantic_hash": ""
     },
     "e2e/auth.spec.ts": {
@@ -2982,9 +2982,9 @@
         "semantic_hash": ""
     },
     "e2e/order-flow.spec.ts": {
-        "mtime": 1797860596.0876667,
-        "seen": 1797861040.3013918,
-        "ast_hash": "6e120254e464c717d0b617da59e3064b",
+        "mtime": 1797941204.8977783,
+        "seen": 1797941227.2412665,
+        "ast_hash": "d8e7d4847d2e89ef85bbd3f846e1ec07",
         "semantic_hash": ""
     },
     "e2e/smoke.spec.ts": {
@@ -3318,9 +3318,9 @@
         "semantic_hash": ""
     },
     "frontend/src/views/CheckoutView.vue": {
-        "mtime": 1797610838.2788534,
-        "seen": 1797861040.301573,
-        "ast_hash": "de76618843efdf067b9b0c8438438625",
+        "mtime": 1797941015.7739313,
+        "seen": 1797941227.2414224,
+        "ast_hash": "f772b726c8c863db1ded6e431539b0c1",
         "semantic_hash": ""
     },
     "frontend/src/views/HomeView.vue": {
@@ -3408,9 +3408,9 @@
         "semantic_hash": ""
     },
     "resources/js/components/pos/RefundForm.vue": {
-        "mtime": 1797860551.330263,
-        "seen": 1797861040.3017936,
-        "ast_hash": "604c6e28255846632bec17d25ad5c721",
+        "mtime": 1797940995.3227258,
+        "seen": 1797941227.2416534,
+        "ast_hash": "f72053548ca9016e0d0ae78fe35d1ce6",
         "semantic_hash": ""
     },
     "resources/js/composables/useDialog.ts": {
@@ -3540,9 +3540,9 @@
         "semantic_hash": ""
     },
     "tests/Feature/DokuPaymentTest.php": {
-        "mtime": 1797642214.1162841,
-        "seen": 1797861040.302305,
-        "ast_hash": "c762fc776106ade07d286e53ad3bea2e",
+        "mtime": 1797868700.5097432,
+        "seen": 1797939883.569735,
+        "ast_hash": "99a14bc52948f6689c8638665a837481",
         "semantic_hash": ""
     },
     "tests/Feature/OperationalAlertTest.php": {
@@ -3558,9 +3558,9 @@
         "semantic_hash": ""
     },
     "tests/Feature/RefundTest.php": {
-        "mtime": 1797610838.2938535,
-        "seen": 1797861040.3024113,
-        "ast_hash": "14aa35ecf65f0ca2920a6c3b53abcbe4",
+        "mtime": 1797940631.0800447,
+        "seen": 1797941227.2420912,
+        "ast_hash": "05fd3c88e7b028b6731522f2a9e5ea51",
         "semantic_hash": ""
     },
     "tests/Unit/DokuSignatureTest.php": {
@@ -3714,9 +3714,9 @@
         "semantic_hash": ""
     },
     "AGENTS.md": {
-        "mtime": 1797863382.27576,
-        "seen": 1797863411.120744,
-        "ast_hash": "acfa7b2bbbd3bac6c66daa93a0d4b75f",
+        "mtime": 1797941036.366138,
+        "seen": 1797941227.2422018,
+        "ast_hash": "f554476dd7d86b1fd9bd933b3d123f89",
         "semantic_hash": ""
     },
     "DESIGN.md": {
@@ -3726,9 +3726,9 @@
         "semantic_hash": ""
     },
     "PRD.md": {
-        "mtime": 1797863382.2735093,
-        "seen": 1797863411.1207538,
-        "ast_hash": "31b88aa6aa9694f5039248ba4bd50e4a",
+        "mtime": 1797941036.969144,
+        "seen": 1797941227.242213,
+        "ast_hash": "c34f102b52917160dc38f006a98f060f",
         "semantic_hash": ""
     },
     "README.md": {
@@ -3738,9 +3738,9 @@
         "semantic_hash": ""
     },
     "docs/api.md": {
-        "mtime": 1797863382.2773693,
-        "seen": 1797863411.120781,
-        "ast_hash": "b510831dc99761c387bfe32eab737fe3",
+        "mtime": 1797941037.5781503,
+        "seen": 1797941227.2422447,
+        "ast_hash": "b3503f1a78f5c20029b77c4882931f41",
         "semantic_hash": ""
     },
     "docs/operations/backup-restore.md": {
@@ -3756,9 +3756,9 @@
         "semantic_hash": ""
     },
     "docs/operations/pilot-checklist.md": {
-        "mtime": 1797863382.2791188,
-        "seen": 1797863411.120789,
-        "ast_hash": "868e44305c8835136ecc030d73178ed6",
+        "mtime": 1797941119.2379463,
+        "seen": 1797941227.2422535,
+        "ast_hash": "2007459b15d099341ac3cf96beb71020",
         "semantic_hash": ""
     },
     "docs/operations/printing.md": {
@@ -4026,9 +4026,9 @@
         "semantic_hash": ""
     },
     "resources/js/pages/admin/purchases/orders/Show.vue": {
-        "mtime": 1797862914.1084418,
-        "seen": 1797863411.1202922,
-        "ast_hash": "b5c47dcba71e070ffbce44b1219054bd",
+        "mtime": 1797869988.6034522,
+        "seen": 1797939883.5689626,
+        "ast_hash": "18bf03bcdc129090039390876c0499f0",
         "semantic_hash": ""
     },
     "tests/Feature/ApprovalConcurrencyTest.php": {
@@ -4200,9 +4200,9 @@
         "semantic_hash": ""
     },
     "e2e/kitchen.spec.ts": {
-        "mtime": 1797610838.2748535,
-        "seen": 1797861040.3013885,
-        "ast_hash": "c31a271b32b21289297b0db711a0dfc3",
+        "mtime": 1797940771.2094717,
+        "seen": 1797941227.2412636,
+        "ast_hash": "1ad66cde4429c9b3270615402c693656",
         "semantic_hash": ""
     },
     "frontend/src/data/about.ts": {
@@ -4278,9 +4278,9 @@
         "semantic_hash": ""
     },
     "mobile/lib/checkout.dart": {
-        "mtime": 1797860571.839448,
-        "seen": 1797861040.3016386,
-        "ast_hash": "2fb5c587416b05c8a6989778dc9181ff",
+        "mtime": 1797940825.3670187,
+        "seen": 1797941227.2414868,
+        "ast_hash": "6daf6e6cc9697e5b2e3cfab5baa4c958",
         "semantic_hash": ""
     },
     "mobile/lib/history.dart": {
@@ -4296,9 +4296,9 @@
         "semantic_hash": ""
     },
     "mobile/lib/main.dart": {
-        "mtime": 1797642126.978897,
-        "seen": 1797861040.301649,
-        "ast_hash": "930944e9159bd14a0021250999aad263",
+        "mtime": 1797940855.6295424,
+        "seen": 1797941227.2414956,
+        "ast_hash": "db97cfa8c35f77db3df92ff1c32548a1",
         "semantic_hash": ""
     },
     "mobile/lib/menu.dart": {
@@ -4338,9 +4338,9 @@
         "semantic_hash": ""
     },
     "mobile/test/shop_test.dart": {
-        "mtime": 1797616864.4888282,
-        "seen": 1797861040.3016658,
-        "ast_hash": "0de92f2e6bf9a92e59825651114fea7f",
+        "mtime": 1797940759.2263489,
+        "seen": 1797941227.2415144,
+        "ast_hash": "4ffc3a5a3236ea68657b3b03aebffe8f",
         "semantic_hash": ""
     },
     "mobile/test/transport_test.dart": {
@@ -5148,9 +5148,9 @@
         "semantic_hash": ""
     },
     "app/Modules/Reporting/Queries/FinanceReport.php": {
-        "mtime": 1797863011.3780425,
-        "seen": 1797863411.119285,
-        "ast_hash": "f1f69e6ddcdf4b2e575138dda85b2791",
+        "mtime": 1797940821.4919798,
+        "seen": 1797941227.2407627,
+        "ast_hash": "8cb23e44b1bdb7346396ad71726a32ec",
         "semantic_hash": ""
     },
     "database/migrations/2026_12_21_000003_track_inventory_lots.php": {
@@ -5166,33 +5166,69 @@
         "semantic_hash": ""
     },
     "e2e/finance.spec.ts": {
-        "mtime": 1797863179.3273125,
-        "seen": 1797863411.1197836,
-        "ast_hash": "866b300640cad15915b99a7e57b92f9f",
+        "mtime": 1797870063.2911923,
+        "seen": 1797939883.5679004,
+        "ast_hash": "7a808adac6b91bef5a1ef600b0ac728a",
         "semantic_hash": ""
     },
     "resources/js/components/purchasing/PurchaseFinance.vue": {
-        "mtime": 1797863183.3203557,
-        "seen": 1797863411.1201904,
-        "ast_hash": "818801316a074379f2b116ac78705465",
+        "mtime": 1797939796.6293063,
+        "seen": 1797939883.568755,
+        "ast_hash": "4d49b369456617dd8b87a468a40f07a5",
         "semantic_hash": ""
     },
     "resources/js/pages/admin/reports/Finance.vue": {
-        "mtime": 1797863012.882511,
-        "seen": 1797863411.1202948,
-        "ast_hash": "4a60d2bb6902f0d0b186386716354082",
+        "mtime": 1797939796.7233071,
+        "seen": 1797939883.5689683,
+        "ast_hash": "bbd3072d635bedd13b73aa47005374bd",
         "semantic_hash": ""
     },
     "resources/js/pages/admin/stock/Production.vue": {
-        "mtime": 1797863332.8853643,
-        "seen": 1797863411.1203187,
-        "ast_hash": "58ee01b346835c083a64e03bafdf6cbd",
+        "mtime": 1797870017.025734,
+        "seen": 1797939883.5690286,
+        "ast_hash": "e2ba0a7f2df09b8109da37f9bdc3cde5",
         "semantic_hash": ""
     },
     "tests/Feature/OperationsFinanceTest.php": {
-        "mtime": 1797863336.1877847,
-        "seen": 1797863411.120595,
-        "ast_hash": "acaa256aa173d1a4ac9f2803412e604e",
+        "mtime": 1797940631.824052,
+        "seen": 1797941227.2420416,
+        "ast_hash": "ae5b36452cbf5e0d11d7fc3ae33ed4c4",
+        "semantic_hash": ""
+    },
+    "docs/KEKURANGAN.md": {
+        "mtime": 1797941038.2111566,
+        "seen": 1797941227.242241,
+        "ast_hash": "009bb1b43bcac6d9bc7f7780b0ae1c56",
+        "semantic_hash": ""
+    },
+    "docs/operations/screenshots/dapur.png": {
+        "mtime": 1797868771.1194322,
+        "seen": 1797939883.570532,
+        "ast_hash": "7ab3ea43257ac25f88b18f3644d52bbf",
+        "semantic_hash": ""
+    },
+    "docs/operations/screenshots/kasir.png": {
+        "mtime": 1797868769.9604208,
+        "seen": 1797939883.5705388,
+        "ast_hash": "84a7ba63a391c72666354b7503c16325",
+        "semantic_hash": ""
+    },
+    "docs/operations/screenshots/keuangan.png": {
+        "mtime": 1797939983.6704576,
+        "seen": 1797941227.242416,
+        "ast_hash": "72b486defb9efba4e0c2e025c69e4520",
+        "semantic_hash": ""
+    },
+    "docs/operations/screenshots/produksi.png": {
+        "mtime": 1797939983.6657693,
+        "seen": 1797941227.242419,
+        "ast_hash": "9eeb92b1c902534a2c25b75f400da02f",
+        "semantic_hash": ""
+    },
+    "database/migrations/2026_12_22_000001_add_refund_proof.php": {
+        "mtime": 1797940550.7408648,
+        "seen": 1797941227.241218,
+        "ast_hash": "0f5853b336b6aa406e721ac254544727",
         "semantic_hash": ""
     }
 }

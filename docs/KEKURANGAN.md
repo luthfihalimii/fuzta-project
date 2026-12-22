@@ -52,7 +52,8 @@ P1 diprioritaskan setelah pilot. P2 dipilih sesuai pola penggunaan outlet. Kotak
 
 ### Pembayaran dan pengiriman
 
-- [ ] **P1** Sediakan antrean refund dengan status menunggu, diproses, berhasil dan gagal beserta bukti dan petugas.
+- [x] **P1** Owner dapat mencatat refund yang sudah dilakukan dengan nomor referensi dan foto bukti opsional.
+- [ ] **P2** Pertimbangkan antrean refund bertahap bila pencatatan sederhana sudah tidak memadai.
 - [ ] **P1** Cocokkan transaksi dengan dana masuk, biaya penyedia dan refund. Tandai selisih untuk diperiksa.
 - [ ] **P1** Tetapkan radius dan batas waktu antar per cabang. Gunakan koordinat bila diperlukan untuk kurir instan.
 - [x] **P1** Sediakan pilihan pesan ulang kurir atau catat refund manual jika pengiriman gagal setelah pembayaran.
@@ -61,7 +62,7 @@ P1 diprioritaskan setelah pilot. P2 dipilih sesuai pola penggunaan outlet. Kotak
 ### Dapur
 
 - [x] **P1** Tampilkan timer dan peringatan warna berdasarkan target waktu tiap menu.
-- [ ] **P1** Beri notifikasi suara untuk pesanan baru dan peringatan bila layar kehilangan koneksi.
+- [x] **P1** Beri notifikasi suara untuk pesanan baru dan peringatan bila layar kehilangan koneksi.
 - [ ] **P1** Catat waktu setiap tahap dan tampilkan menu yang paling sering terlambat.
 - [ ] **P1** Estimasikan waktu selesai berdasarkan antrean dan kapasitas dapur.
 - [ ] **P2** Pisahkan antrean per stasiun kerja, misalnya oven dan minuman.
@@ -91,7 +92,8 @@ P1 diprioritaskan setelah pilot. P2 dipilih sesuai pola penggunaan outlet. Kotak
 - [x] **P1** Pisahkan arus kas dari laba agar pembelian tempo dan pembayaran utang terbaca dengan benar.
 - [x] **P1** Tampilkan margin per menu dan laba per cabang. Tandai data biaya bahan yang belum lengkap.
 - [x] **P1** Ringkas omzet, jumlah transaksi, rata-rata belanja dan perubahan dibanding periode sebelumnya.
-- [ ] **P1** Satukan peringatan stok, selisih kas, kenaikan harga pemasok dan refund tertunda dengan tautan tindakan.
+- [x] **P1** Tampilkan peringatan stok, kedaluwarsa, tagihan pemasok, persetujuan, transfer dan shift dengan tautan tindakan di ringkasan owner.
+- [ ] **P1** Tambahkan penanda selisih kas, kenaikan harga pemasok dan refund tertunda bila dibutuhkan.
 - [x] **P1** Ekspor laporan keuangan ke Excel per cabang dan periode.
 - [ ] **P2** Hitung titik impas dan petakan menu berdasarkan popularitas serta margin.
 

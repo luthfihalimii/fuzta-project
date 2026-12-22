@@ -74,6 +74,7 @@ class OperationsFinanceTest extends TestCase
         $this->postJson('/admin/stock/production', ['waste' => 2] + $data)->assertJsonValidationErrors('batch_code');
         $this->assertDatabaseCount('production_runs', 1);
         $this->assertDatabaseHas('production_runs', ['cost' => 1200]);
+        $this->get('/admin')->assertInertia(fn ($page) => $page->where('overview.0.expiring', 1)->where('overview.0.expired', 0));
         $lots = LotLedger::balances($id, $this->flour->id)->get();
         $this->assertCount(1, $lots);
         $this->assertSame('A', $lots[0]->batch_code);
@@ -165,6 +166,7 @@ class OperationsFinanceTest extends TestCase
         $this->get("/admin/purchases/{$purchase->id}")->assertOk();
         $this->get($url.'?branch='.$id)->assertInertia(fn ($page) => $page->where('current.cash', -450)->where('current.profit', -50)
             ->where('current.supplier_paid', 400)->where('bills.0.balance', 300));
+        $this->get('/admin')->assertInertia(fn ($page) => $page->where('overview.0.profit', -50)->where('overview.0.due', 1));
         $download = $this->get('/admin/finance.xlsx?branch='.$id)->assertOk();
         $zip = new ZipArchive;
         $this->assertTrue($zip->open($download->baseResponse->getFile()->getPathname()));

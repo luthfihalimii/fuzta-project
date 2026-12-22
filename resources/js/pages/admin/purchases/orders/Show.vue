@@ -237,22 +237,44 @@ function submitReceipt() {
                                 :class="field"
                             />
                         </label>
-                        <div
+                        <details
                             v-if="item.received_quantity < item.quantity"
-                            class="grid grid-cols-2 gap-2"
+                            :open="
+                                receipt.hasErrors &&
+                                receipt.items[index].quantity > 0
+                            "
                         >
-                            <label
-                                >Nomor batch<input
-                                    v-model="receipt.items[index].batch_code"
-                                    :class="field"
-                            /></label>
-                            <label
-                                >Kedaluwarsa<input
-                                    v-model="receipt.items[index].expires_on"
-                                    type="date"
-                                    :class="field"
-                            /></label>
-                        </div>
+                            <summary
+                                class="min-h-12 cursor-pointer py-3 font-semibold text-brand hover:underline"
+                            >
+                                Nomor batch dan kedaluwarsa
+                                {{
+                                    receipt.items[index].batch_code ||
+                                    receipt.items[index].expires_on
+                                        ? '· ' +
+                                          (receipt.items[index].batch_code ||
+                                              'Belum lengkap')
+                                        : '(opsional)'
+                                }}
+                            </summary>
+                            <div class="grid grid-cols-1 gap-3 xl:grid-cols-2">
+                                <label
+                                    >Nomor batch<input
+                                        v-model="
+                                            receipt.items[index].batch_code
+                                        "
+                                        :class="field"
+                                /></label>
+                                <label
+                                    >Kedaluwarsa<input
+                                        v-model="
+                                            receipt.items[index].expires_on
+                                        "
+                                        type="date"
+                                        :class="field"
+                                /></label>
+                            </div>
+                        </details>
                     </template>
                 </div>
                 <ul

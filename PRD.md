@@ -343,6 +343,7 @@ The owner can inspect per-cashier shifts and summaries by cashier, branch, and W
 
 Implemented in the current release: realtime broadcast to the kitchen display and POS over Laravel Reverb; sound alert when payment completes; late indicator when any menu exceeds its owner-configured target in minutes, falling back to the global threshold (`KITCHEN_LATE_MINUTES`, default 15 minutes from acceptance, falling back to creation time for orders not yet accepted); per-order timers; refetch on reconnect. Detail: `docs/superpowers/specs/2026-10-29-realtime-kitchen-pos-design.md`.
 - Keep active queues together on the kitchen display. Provide independent scrolling on larger screens, queue shortcuts on phones, and full screen where supported. Keep accepted and preparing actions distinct.
+- Provide a sound test, warn when orders cannot refresh, retain visible tickets during connection loss and refresh on reconnect.
 
 ### 7.8 Inventory and Recipes
 
@@ -382,7 +383,11 @@ Owners confirm supplier invoices against received totals and track due dates, pa
 
 ### 7.10 Reporting
 
+The owner overview combines daily profit estimates per active branch with actionable reminders for due supplier bills, stock shortages, expired ingredients, expiry within seven days, approvals, transfers and shift issues. The sales selector only filters sales. Keep optional refund photos private to the owner and tied to the original order. Recording a refund does not send money.
+
 Owners record categorized expenses and compare branch periods of equal length in the finance view or Excel. Estimated operating profit uses net menu revenue less ingredient costs and recorded expenses. Incomplete ingredient costs leave profit unavailable. Use order item recipe snapshots for menu margin. Track payments, refunds, voids, supplier settlements and expenses separately for cash flow. A linked drawer withdrawal may fund only one entry.
+
+The owner sees the selected branch, period, sales, operating expenses, estimated profit or loss and cash change first. Due bills open automatically. A settled purchase shows its paid status and keeps returns and receipt uploads available separately. Production separates ingredients used from the quantity added to stock.
 
 - **P0** Daily sales by branch and consolidated total.
 - **P0** Sales breakdown by payment method and order channel.

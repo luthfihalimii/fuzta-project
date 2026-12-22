@@ -830,11 +830,18 @@ Rute staf memakai sesi dan CSRF. `POST /orders/{order}/pay` menerima `method=spl
 
 Pada `POST /admin/orders/{order}/refunds`, owner mengisi `amount` total dan `qris_amount` khusus pembayaran gabungan, termasuk `0` bila seluruh refund tunai. Setiap bagian dibatasi oleh sisa dana metode tersebut. Refund dicatat di luar laci. Saat pemesanan kurir berlangsung, periksa hasil booking sebelum mencatat refund penuh. Refund penuh mencegah booking baru tanpa membatalkan booking yang sudah ada.
 
+Untuk menyertakan foto, kirim `proof` sebagai multipart (JPEG, PNG atau WebP, maksimal 4 MB) bersama `amount`, `reference`, `reason`, dan bila perlu `qris_amount` serta `refunded_at` dalam WIB. Tanpa foto, JSON tetap berlaku. Percobaan ulang memakai referensi dan data yang sama. Foto berbeda untuk referensi yang sama menghasilkan `409`. Pencatatan tidak mengirim dana.
+
+Daftar pesanan POS menyertakan `refund_proofs` berisi ID dan referensi bukti untuk owner. Hanya owner yang dapat membuka `GET /admin/orders/{order}/refunds/{refund}/proof` untuk pesanan yang sesuai. Cadangkan folder `refunds` pada disk privat bersama bukti keuangan.
+
+Ringkasan owner di `GET /admin` menampilkan estimasi laba per cabang aktif hari ini, tagihan jatuh tempo, peringatan stok dan pengajuan. Filter cabang hanya berlaku untuk penjualan. Di dapur, pilih **Menu dapur** lalu **Uji suara pesanan**. Saat koneksi putus, periksa kembali tiket setelah layar tersambung.
+
 ### Batch, produksi dan keuangan (sesi web)
 
 - Penerimaan langsung dan penerimaan PO menerima pasangan opsional `items.*.batch_code` (maksimal 80 karakter) dan `items.*.expires_on` (YYYY-MM-DD, paling awal tanggal penerimaan). `GET /kitchen/stock` menampilkan urutan batch bertanggal di cabang staf. Masa pakai mencakup tanggal yang tercantum, menurut WIB.
 - Owner membuka `GET /admin/stock/production?branch={id}`. `POST /admin/stock/production` menerima `branch_id`, `ingredient_id` hasil, `batch_code`, `expires_on`, `output_quantity` bersih, `waste` hasil rusak, dan `inputs[]` berisi `ingredient_id` serta `quantity` satuan dasar. Kombinasi cabang, hasil dan batch mengidentifikasi satu produksi. Pengulangan dengan rincian berbeda ditolak.
 - Owner membuka `GET /admin/finance` atau `GET /admin/finance.xlsx` dengan `branch`, `from`, `to` (maksimal 366 hari WIB, default awal bulan sampai hari ini). Perbandingan memakai periode sebelumnya dengan durasi sama. Daftar tagihan menunjukkan posisi terkini lintas periode. Margin menu lama tanpa snapshot resep dapat kosong.
+- Di halaman Keuangan, pilih **Ubah cabang atau tanggal** lalu **Tampilkan laporan** untuk menerapkan filter. **Catat pengeluaran** memakai cabang yang tertera di judul. Buka **Tagihan pemasok** untuk mencatat cicilan. Setelah lunas, pilih **Lampirkan nota atau retur barang** jika diperlukan. Kontrak API tetap sama.
 - `POST /admin/finance` menerima `branch_id`, `kind`, `reference` unik per cabang dan jenis, `posted_on` sampai hari ini, serta `note` dan `photo` opsional. Kirim ulang data identik untuk mencoba kembali. Semua jenis selain `expense` membutuhkan `purchase_id`. Nilai uang dalam rupiah bulat.
   - `invoice` memerlukan `due_on`. Server memakai total dan tanggal penerimaan. `payment` membayar utang dan `credit` mencatat pengembalian dana pemasok sesuai saldo. Keduanya memakai `amount`.
   - `return` memerlukan `purchase_item_id`, `quantity` dalam satuan pembelian dan `note`. Saldo batch asli harus cukup. Retur mengurangi utang. Dana kembali dicatat terpisah.

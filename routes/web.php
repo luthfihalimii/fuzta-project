@@ -122,6 +122,7 @@ Route::middleware(['auth', 'role:owner'])->prefix('admin')->group(function () {
 
     Route::get('/audit', [AuditLogController::class, 'index'])->name('admin.audit.index');
 
+    Route::get('/orders/{order}/refunds/{refund}/proof', [RefundController::class, 'proof'])->whereNumber('refund')->name('admin.orders.refunds.proof');
     Route::post('/orders/{order}/refunds', [RefundController::class, 'store'])
         ->middleware('throttle:payments')
         ->name('admin.orders.refunds.store');

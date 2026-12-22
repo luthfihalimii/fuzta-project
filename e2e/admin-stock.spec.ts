@@ -144,7 +144,13 @@ test.describe('stock and purchasing admin flows', () => {
         await page.goto('/admin/purchases/create');
 
         const reference = unique('NOTA');
-        await page.getByLabel('No. referensi').fill(reference);
+        await expect(page.getByLabel('Nomor batch')).toBeHidden();
+        await page.getByText(/Nomor batch dan kedaluwarsa/).click();
+        await page.getByLabel('Nomor batch').fill(reference);
+        await page
+            .getByLabel('Kedaluwarsa')
+            .fill(await page.getByLabel('Tanggal terima').inputValue());
+        await page.getByLabel('Nomor nota').fill(reference);
         await page.getByLabel('Pemasok').selectOption({ index: 1 });
         await page
             .getByLabel('Bahan')
@@ -164,6 +170,23 @@ test.describe('stock and purchasing admin flows', () => {
         await approveByDetail(page, reference);
         await page.goto('/admin/purchases');
         await expect(page.getByRole('link', { name: reference })).toBeVisible();
+        await page.getByRole('link', { name: reference }).click();
+        await page.getByLabel('Nomor faktur atau nota').fill(reference);
+        await page.getByRole('button', { name: 'Konfirmasi faktur' }).click();
+        await expect(page.getByText(/Sisa utang/)).toContainText('50.000');
+        await page.getByLabel('Nomor bukti unik').fill(unique('Bayar'));
+        await page.getByLabel('Jumlah yang dibayar').fill('20000');
+        await page.getByRole('button', { name: 'Catat pembayaran' }).click();
+        await expect(page.getByText(/Sisa utang/)).toContainText('30.000');
+        await page.getByText(/Riwayat dan bukti/).click();
+        await expect(page.getByText(/Catat pembayaran · Bayar/)).toBeVisible();
+        await page.getByLabel('Nomor bukti unik').fill(unique('Lunas'));
+        await page.getByLabel('Jumlah yang dibayar').fill('30000');
+        await page.getByRole('button', { name: 'Catat pembayaran' }).click();
+        await expect(page.getByText('Lunas', { exact: true })).toBeVisible();
+        await expect(
+            page.getByRole('button', { name: 'Catat pembayaran' }),
+        ).toHaveCount(0);
     });
 
     test('create, dispatch, and receive a stock transfer', async ({ page }) => {

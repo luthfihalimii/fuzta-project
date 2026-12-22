@@ -106,6 +106,7 @@ class OrderController extends Controller
                         ...($this->payload)($order),
                         'qris_remaining' => $ownerPayment?->qris_amount === null ? null : $ownerPayment->qris_amount - $ownerPayment->refunds->sum('qris_amount'),
                         'refund_remaining' => $ownerPayment?->refundableAmount() ?? 0,
+                        'refund_proofs' => $ownerPayment?->refunds->whereNotNull('proof_path')->map(fn ($refund) => ['id' => $refund->id, 'reference' => $refund->reference])->values() ?? [],
                         'refunded_amount' => (int) ($ownerPayment?->refunds->sum('amount') ?? 0),
                         'unreconciled_late_amount' => $ownerPayment?->unreconciledLateAmount() ?? 0,
                         'void_requires_stock_choice' => (bool) ($order->stock_consumptions_exists ?? false),

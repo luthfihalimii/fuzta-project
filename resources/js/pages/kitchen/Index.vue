@@ -121,6 +121,20 @@ const showHistory = ref(false);
 const orders = ref<PosOrder[]>([]);
 const loading = ref(true);
 const error = ref('');
+const offline = ref(!navigator.onLine);
+const lastSync = ref(Date.now());
+const audioMessage = ref('');
+function connectionChanged() {
+    offline.value = !navigator.onLine;
+    if (!offline.value) void loadOrders();
+}
+async function testSound() {
+    const ready = await unlockAudio();
+    if (ready) playBeep();
+    audioMessage.value = ready
+        ? 'Jika tidak terdengar, periksa volume perangkat.'
+        : 'Izinkan suara di pengaturan browser lalu coba lagi.';
+}
 const actionError = ref('');
 const transitioningId = ref<number | null>(null);
 const newOrderIds = ref(new Set<number>());
@@ -136,6 +150,7 @@ const now = ref(Date.now());
 
 let pollTimer: number | undefined;
 let requestId = 0;
+let loadingSince = 0;
 let newOrderTimer: number | undefined;
 let nowTimer: number | undefined;
 let realtimeChannel: string | null = null;
@@ -190,6 +205,7 @@ async function loadOrders(initial = false): Promise<void> {
         return;
     }
 
+    loadingSince = Date.now();
     if (initial) {
         loading.value = true;
     }
@@ -249,6 +265,7 @@ async function loadOrders(initial = false): Promise<void> {
             }
         }
 
+        lastSync.value = Date.now();
         orders.value = data.orders;
         error.value = '';
     } catch (caught) {
@@ -262,6 +279,7 @@ async function loadOrders(initial = false): Promise<void> {
                 : 'Gagal memuat pesanan. Mencoba lagi...';
     } finally {
         if (currentRequest === requestId) {
+            loadingSince = 0;
             loading.value = false;
         }
     }
@@ -339,7 +357,7 @@ function toggleSound(): void {
     sessionStorage.setItem('pf_kitchen_muted', soundOn.value ? '0' : '1');
 
     if (soundOn.value) {
-        unlockAudio();
+        void testSound();
     }
 }
 
@@ -391,18 +409,26 @@ onMounted(() => {
     window.addEventListener('pointerdown', unlockAudio, { once: true });
     void loadOrders(true);
     pollTimer = window.setInterval(() => {
-        if (transitioningId.value === null) {
+        if (
+            !offline.value &&
+            transitioningId.value === null &&
+            Date.now() - loadingSince > 15000
+        ) {
             void loadOrders();
         }
     }, 5000);
     nowTimer = window.setInterval(() => {
         now.value = Date.now();
     }, 10_000);
+    window.addEventListener('offline', connectionChanged);
+    window.addEventListener('online', connectionChanged);
     connectRealtime();
 });
 
 onUnmounted(() => {
     document.removeEventListener('fullscreenchange', syncFullscreen);
+    window.removeEventListener('offline', connectionChanged);
+    window.removeEventListener('online', connectionChanged);
     window.removeEventListener('pointerdown', unlockAudio);
     window.clearInterval(pollTimer);
     window.clearTimeout(newOrderTimer);
@@ -525,7 +551,7 @@ onUnmounted(() => {
                     >
                         <StaffIcon :name="soundOn ? 'sound' : 'muted'" /><span
                             class="hidden lg:inline"
-                            >Suara</span
+                            >{{ soundOn ? 'Suara aktif' : 'Suara mati' }}</span
                         >
                     </button>
                     <button
@@ -561,6 +587,13 @@ onUnmounted(() => {
                         <p class="border-b border-white/15 p-3 text-white/75">
                             {{ user?.name }}
                         </p>
+                        <button type="button" @click="testSound">
+                            Uji suara pesanan
+                        </button>
+                        <p v-if="audioMessage" class="px-3 pb-3" role="status">
+                            {{ audioMessage }}
+                            {{ soundOn ? '' : 'Notifikasi masih dimatikan.' }}
+                        </p>
                         <Link href="/kitchen/stock">Stok</Link>
                         <Link href="/kitchen/purchases">Terima barang</Link>
                         <Link v-if="user?.role === 'owner'" href="/admin"
@@ -580,11 +613,24 @@ onUnmounted(() => {
             class="flex shrink-0 flex-col gap-3 px-3 pb-4 md:min-h-0 md:flex-1 lg:px-5"
         >
             <p
-                v-if="error"
+                v-if="branch && (offline || error || now - lastSync > 15000)"
                 role="alert"
                 class="sticky top-0 z-20 bg-board py-2 font-semibold text-kitchen-danger-text"
             >
-                {{ error }}
+                {{
+                    offline
+                        ? 'Internet terputus.'
+                        : error || 'Pesanan belum diperbarui.'
+                }}
+                Daftar ini mungkin belum lengkap.
+                <button
+                    v-if="!offline"
+                    type="button"
+                    class="ml-2 min-h-12 underline"
+                    @click="loadOrders()"
+                >
+                    Perbarui sekarang
+                </button>
             </p>
             <p
                 v-if="actionError || fullscreenError"
@@ -710,7 +756,7 @@ onUnmounted(() => {
                                 >
                             </p>
                             <div
-                                class="mt-1 flex flex-wrap items-center justify-between gap-x-2 text-xs text-white/70"
+                                class="mt-1 flex flex-wrap items-center justify-between gap-x-2 text-base text-white/85"
                             >
                                 <span>{{ order.order_number }}</span>
                                 <span v-if="showHistory">{{
@@ -740,7 +786,7 @@ onUnmounted(() => {
                                 <li
                                     v-for="item in order.items"
                                     :key="item.id"
-                                    class="flex items-start gap-3 text-lg leading-snug 2xl:text-xl"
+                                    class="flex items-start gap-3 text-xl leading-snug 2xl:text-2xl"
                                 >
                                     <span
                                         class="min-w-7 shrink-0 font-bold text-lime-accent"
@@ -751,7 +797,7 @@ onUnmounted(() => {
                                             {{ item.product_name }}
                                             <span
                                                 v-if="!showHistory"
-                                                class="block text-sm"
+                                                class="block text-base"
                                                 :class="
                                                     itemLate(
                                                         order,
@@ -805,9 +851,11 @@ onUnmounted(() => {
                                 <button
                                     v-if="nextActions[order.status]"
                                     type="button"
-                                    class="min-h-14 w-full rounded-md px-3 text-lg font-bold text-board transition hover:brightness-110 focus-visible:outline-white active:brightness-90 disabled:cursor-not-allowed disabled:opacity-60"
+                                    class="min-h-14 w-full rounded-md px-3 text-xl font-bold text-board transition hover:brightness-110 focus-visible:outline-white active:brightness-90 disabled:cursor-not-allowed disabled:opacity-60"
                                     :class="nextActions[order.status].tone"
-                                    :disabled="transitioningId !== null"
+                                    :disabled="
+                                        offline || transitioningId !== null
+                                    "
                                     @click="advance(order, $event)"
                                 >
                                     {{

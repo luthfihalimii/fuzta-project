@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import { formatJakartaDate } from '@/lib/date';
 import { formatRupiah } from '@/lib/money';
 import Button from '@/components/Button.vue';
 import Input from '@/components/Input.vue';
@@ -44,21 +45,24 @@ const balance = computed(() =>
 );
 const names: Record<string, string> = {
     invoice: 'Konfirmasi faktur',
-    payment: 'Pembayaran',
+    payment: 'Catat pembayaran',
     return: 'Retur barang',
     credit: 'Dana kembali dari pemasok',
     photo: 'Lampirkan nota',
 };
-const form = useForm({
-    branch_id: props.purchase.branch_id,
-    purchase_id: props.purchase.id,
-    kind: !invoice.value
+const nextAction = computed(() =>
+    !invoice.value
         ? 'invoice'
         : balance.value > 0
           ? 'payment'
           : balance.value < 0
             ? 'credit'
             : 'photo',
+);
+const form = useForm({
+    branch_id: props.purchase.branch_id,
+    purchase_id: props.purchase.id,
+    kind: nextAction.value,
     posted_on: props.today,
     due_on: props.purchase.received_at ?? '',
     reference: '',
@@ -70,76 +74,88 @@ const form = useForm({
     photo: null as File | null,
 });
 const file = ref<HTMLInputElement>();
+const showExtras = ref(false);
 function submit() {
     form.post('/admin/finance', {
         preserveScroll: true,
         onSuccess: () => {
             form.reset();
-            form.kind =
-                balance.value > 0
-                    ? 'payment'
-                    : balance.value < 0
-                      ? 'credit'
-                      : 'photo';
+            form.kind = nextAction.value;
+            showExtras.value = false;
             if (file.value) file.value.value = '';
         },
     });
 }
 </script>
 <template>
-    <section class="space-y-4 rounded-2xl border border-line bg-white p-5">
-        <h2 class="font-semibold">Faktur dan pembayaran</h2>
+    <section
+        class="space-y-4 rounded-2xl border border-line bg-white p-4 sm:p-6 [&_button]:text-base [&_label]:min-w-0 [&_label>span]:text-base"
+    >
+        <h2 class="text-xl font-semibold">Pembayaran pemasok</h2>
         <p v-if="!invoice">
-            Status belum dikonfirmasi. Konfirmasi faktur sesuai total
-            penerimaan, lalu catat pembayaran yang sudah dilakukan.
+            Pembayaran belum diketahui. Konfirmasi jumlah pada nota dahulu, lalu
+            catat uang yang sudah dibayarkan.
         </p>
-        <p v-else>
-            {{
-                balance > 0
-                    ? 'Sisa utang'
-                    : balance < 0
-                      ? 'Kredit pemasok'
-                      : 'Lunas'
-            }}
-            · {{ formatRupiah(Math.abs(balance)) }} · Jatuh tempo
-            {{ invoice.due_on }}
-        </p>
-        <div
-            v-for="e in entries"
-            :key="e.id"
-            class="flex flex-wrap gap-2 border-b border-line py-2 text-sm"
-        >
-            <span
-                >{{ e.posted_on }} · {{ names[e.kind] }} · {{ e.reference }} ·
-                {{ formatRupiah(e.amount) }}</span
+        <p v-else-if="balance > 0">
+            <strong>Sisa utang {{ formatRupiah(balance) }}</strong>
+            <span v-if="invoice.due_on"
+                >· Jatuh tempo {{ formatJakartaDate(invoice.due_on) }}</span
             >
-            <span v-if="e.quantity"
-                >{{ e.quantity }} ×
+        </p>
+        <p v-else-if="balance < 0">
+            Pemasok perlu mengembalikan
+            <strong>{{ formatRupiah(-balance) }}</strong
+            >.
+        </p>
+        <div v-else class="flex flex-wrap items-center justify-between gap-3">
+            <p class="text-xl font-bold text-brand">Lunas</p>
+            <Button
+                variant="secondary"
+                :aria-expanded="showExtras"
+                @click="showExtras = !showExtras"
+            >
                 {{
-                    purchase.items.find((i) => i.id === e.purchase_item_id)
-                        ?.ingredient_name
-                }}</span
-            ><span>{{ e.note }}</span>
-            <a
-                v-if="e.has_photo"
-                class="text-brand underline"
-                :href="'/admin/finance/' + e.id + '/photo'"
-                >Unduh bukti</a
-            >
+                    showExtras
+                        ? 'Tutup formulir'
+                        : 'Lampirkan nota atau retur barang'
+                }}
+            </Button>
         </div>
-        <form @submit.prevent="submit" class="grid gap-3 sm:grid-cols-2">
-            <label class="text-sm font-medium"
-                >Transaksi<select
+        <p v-if="form.recentlySuccessful" role="status" class="text-success">
+            Transaksi tercatat.
+        </p>
+        <form
+            v-if="!invoice || balance !== 0 || showExtras"
+            @submit.prevent="submit"
+            class="grid grid-cols-1 gap-4 sm:grid-cols-2"
+        >
+            <label class="text-base font-medium"
+                >Apa yang ingin dicatat?<select
                     class="block min-h-12 w-full rounded-xl border border-field-line bg-white px-3"
                     v-model="form.kind"
+                    @change="
+                        form.reset(
+                            'amount',
+                            'quantity',
+                            'reference',
+                            'note',
+                            'cash_movement_id',
+                            'purchase_item_id',
+                            'posted_on',
+                            'due_on',
+                        );
+                        form.clearErrors();
+                    "
                 >
                     <option v-if="!invoice" value="invoice">
                         Konfirmasi faktur
                     </option>
                     <option v-if="invoice && balance > 0" value="payment">
-                        Bayar pemasok
+                        Catat pembayaran
                     </option>
-                    <option v-if="invoice" value="return">Retur barang</option>
+                    <option v-if="invoice" value="return">
+                        Kembalikan barang
+                    </option>
                     <option v-if="invoice && balance < 0" value="credit">
                         Dana kembali dari pemasok
                     </option>
@@ -147,14 +163,19 @@ function submit() {
                 </select></label
             >
             <Input
-                label="Nomor referensi unik"
+                :label="
+                    form.kind === 'invoice'
+                        ? 'Nomor faktur atau nota'
+                        : 'Nomor bukti unik'
+                "
                 v-model="form.reference"
                 required
             />
             <Input
                 v-if="form.kind === 'invoice'"
                 type="date"
-                label="Jatuh tempo"
+                label="Batas waktu bayar"
+                :min="purchase.received_at ?? undefined"
                 v-model="form.due_on"
                 required
             />
@@ -162,13 +183,19 @@ function submit() {
                 v-else
                 type="date"
                 label="Tanggal transaksi"
+                :min="purchase.received_at ?? undefined"
                 v-model="form.posted_on"
                 :max="today"
                 required
             />
             <Input
                 v-if="['payment', 'credit'].includes(form.kind)"
-                label="Nominal (Rp)"
+                inputmode="numeric"
+                :label="
+                    form.kind === 'payment'
+                        ? 'Jumlah yang dibayar (Rp)'
+                        : 'Uang yang diterima (Rp)'
+                "
                 v-model="form.amount"
                 type="number"
                 min="1"
@@ -177,14 +204,14 @@ function submit() {
             />
             <Input
                 v-if="form.kind === 'payment'"
-                label="ID kas keluar bila dibayar dari laci"
+                label="Nomor kas keluar (jika dari laci)"
                 v-model="form.cash_movement_id"
                 type="number"
                 min="1"
             />
             <template v-if="form.kind === 'return'"
-                ><label class="text-sm font-medium"
-                    >Baris pembelian<select
+                ><label class="text-base font-medium"
+                    >Barang yang dikembalikan<select
                         class="block min-h-12 w-full rounded-xl border border-field-line bg-white px-3"
                         v-model="form.purchase_item_id"
                         required
@@ -202,7 +229,7 @@ function submit() {
                 >
                 <Input
                     v-model="form.quantity"
-                    label="Jumlah dalam satuan pembelian"
+                    label="Jumlah yang dikembalikan"
                     type="number"
                     min="1"
                     required
@@ -212,8 +239,9 @@ function submit() {
                 :label="form.kind === 'return' ? 'Alasan retur' : 'Catatan'"
                 :required="form.kind === 'return'"
             />
-            <label class="min-w-0 text-sm"
-                >Foto bukti · JPG, PNG atau WebP hingga 4 MB<input
+            <label class="min-w-0 text-base"
+                >Foto bukti {{ form.kind === 'photo' ? '' : '(opsional)' }} ·
+                Maksimal 4 MB<input
                     class="mt-2 block w-full"
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
@@ -230,17 +258,57 @@ function submit() {
                 >
                     {{ error }}
                 </p>
+                <p class="mb-3" v-if="form.kind === 'invoice'">
+                    Nilai faktur {{ formatRupiah(purchase.total) }}. Jika
+                    langsung dibayar, gunakan tanggal terima sebagai batas waktu
+                    bayar.
+                </p>
+                <p
+                    v-if="
+                        Number(form.amount) > 0 &&
+                        ['payment', 'credit'].includes(form.kind)
+                    "
+                    class="mb-3 font-semibold"
+                >
+                    Jumlah {{ formatRupiah(Number(form.amount)) }}
+                </p>
                 <Button type="submit" :disabled="form.processing">{{
-                    form.processing ? 'Menyimpan…' : 'Catat transaksi'
+                    form.processing ? 'Menyimpan…' : names[form.kind]
                 }}</Button>
-                <span
-                    v-if="form.recentlySuccessful"
-                    role="status"
-                    class="text-success"
-                >
-                    Transaksi tercatat.</span
-                >
             </div>
         </form>
+        <details v-if="entries.length">
+            <summary
+                class="cursor-pointer py-3 font-semibold text-brand hover:underline"
+            >
+                Riwayat dan bukti ({{ entries.length }})
+            </summary>
+            <div
+                v-for="e in entries"
+                :key="e.id"
+                class="flex flex-wrap gap-2 border-b border-line py-2 text-base"
+            >
+                <span
+                    >{{ formatJakartaDate(e.posted_on) }} ·
+                    {{ names[e.kind] }} · {{ e.reference }}
+                    <span v-if="e.kind !== 'photo'"
+                        >· {{ formatRupiah(e.amount) }}</span
+                    ></span
+                >
+                <span v-if="e.quantity"
+                    >{{ e.quantity }} ×
+                    {{
+                        purchase.items.find((i) => i.id === e.purchase_item_id)
+                            ?.ingredient_name
+                    }}</span
+                ><span>{{ e.note }}</span>
+                <a
+                    v-if="e.has_photo"
+                    class="text-brand underline"
+                    :href="'/admin/finance/' + e.id + '/photo'"
+                    >Unduh bukti</a
+                >
+            </div>
+        </details>
     </section>
 </template>

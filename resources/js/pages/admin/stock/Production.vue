@@ -4,6 +4,7 @@ import { computed, ref } from 'vue';
 import StaffLayout from '@/layouts/StaffLayout.vue';
 import Input from '@/components/Input.vue';
 import Button from '@/components/Button.vue';
+import { formatJakartaDate as date } from '@/lib/date';
 import { formatRupiah } from '@/lib/money';
 import type { BranchOption } from '@/lib/order';
 
@@ -52,6 +53,11 @@ const labels = computed(
 const due = computed(() =>
     props.lots.filter((l) => l.expires_on && l.expires_on <= props.warning),
 );
+const expired = computed(
+    () =>
+        due.value.filter((l) => l.expires_on && l.expires_on < props.today)
+            .length,
+);
 const field =
     'block min-h-12 w-full rounded-xl border border-field-line bg-white px-3 text-base';
 const form = useForm({
@@ -73,17 +79,19 @@ function save() {
 <template>
     <Head title="Batch dan produksi" />
     <StaffLayout>
-        <div class="space-y-5">
+        <div
+            class="mx-auto max-w-5xl space-y-5 wrap-anywhere [&_button]:text-base [&_label]:min-w-0 [&_label>span]:text-base [&_summary]:cursor-pointer [&_summary]:py-4 [&_summary]:text-lg [&_summary]:font-semibold [&_summary]:text-brand [&_summary:hover]:underline"
+        >
             <header class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <Link
                         href="/admin/stock/ingredients"
-                        class="text-sm text-brand"
+                        class="text-base text-brand"
                         >Persediaan</Link
                     >
                     <h1 class="text-2xl font-bold">Batch dan produksi</h1>
                 </div>
-                <label class="text-sm font-semibold"
+                <label class="w-full text-base font-semibold sm:w-auto"
                     >Cabang<select
                         v-model="branchId"
                         :class="field"
@@ -99,159 +107,182 @@ function save() {
                     </select></label
                 >
             </header>
-            <section class="rounded-2xl border border-line bg-white p-5">
-                <h2 class="font-semibold">Urutan pemakaian bahan</h2>
-                <p v-if="due.length" role="status" class="mt-2 text-danger">
-                    {{ due.length }} batch sudah kedaluwarsa atau mencapai batas
-                    pakai dalam 7 hari.
-                </p>
-                <p class="mt-1 text-sm text-muted">
-                    Ambil batch dengan tanggal terdekat lebih dulu. Pisahkan
-                    bahan yang melewati batas pakai dan catat sebagai rusak.
-                    Stok lama tanpa batch tetap ada pada saldo fisik.
-                </p>
-                <p v-if="!lots.length" class="mt-4">Belum ada batch tersisa.</p>
-                <div v-else class="overflow-x-auto">
-                    <table class="mt-3 w-full text-left text-sm">
-                        <thead>
-                            <tr>
-                                <th>Bahan</th>
-                                <th>Batch</th>
-                                <th>Batas pakai</th>
-                                <th>Sisa fisik</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr
-                                v-for="l in lots"
-                                :key="l.origin_id"
-                                class="border-t border-line"
-                            >
-                                <td class="py-3">
-                                    {{ labels.get(l.ingredient_id) }}
-                                </td>
-                                <td>{{ l.batch_code || 'Tanpa kode' }}</td>
-                                <td
-                                    :class="
-                                        l.expires_on && l.expires_on <= warning
-                                            ? 'font-semibold text-danger'
-                                            : ''
-                                    "
-                                >
-                                    {{ l.expires_on || 'Tidak dicatat' }}
-                                    {{
-                                        l.expires_on && l.expires_on < today
-                                            ? ' · Kedaluwarsa'
-                                            : ''
-                                    }}
-                                </td>
-                                <td>{{ l.remaining }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
+            <section
+                class="rounded-2xl border border-line bg-white px-4 sm:px-6"
+            >
+                <div v-if="due.length" role="status" class="pt-4">
+                    <p v-if="expired" class="font-bold text-danger">
+                        Pisahkan {{ expired }} batch yang sudah kedaluwarsa.
+                    </p>
+                    <p v-if="due.length > expired" class="font-semibold">
+                        {{ due.length - expired }} batch mencapai batas pakai
+                        dalam 7 hari.
+                    </p>
                 </div>
+                <details :open="due.length > 0">
+                    <summary>
+                        Urutan pemakaian bahan ({{ lots.length }} batch)
+                    </summary>
+                    <p class="pb-3" v-if="!lots.length">
+                        Belum ada batch tersisa. Isi nomor batch dan tanggal
+                        kedaluwarsa saat menerima bahan.
+                    </p>
+                    <p v-else class="pb-3 text-muted">
+                        Pakai bahan dengan tanggal terdekat lebih dulu. Stok
+                        lama tanpa nomor batch tetap masuk dalam saldo.
+                    </p>
+                    <div
+                        class="max-h-80 overflow-y-auto"
+                        tabindex="0"
+                        v-if="lots.length"
+                        aria-label="Daftar bahan"
+                    >
+                        <div
+                            v-for="l in lots"
+                            :key="l.origin_id"
+                            class="flex flex-wrap justify-between gap-2 border-t border-line py-3"
+                        >
+                            <div>
+                                <strong
+                                    >{{ labels.get(l.ingredient_id) }} · Sisa
+                                    {{ l.remaining }}</strong
+                                >
+                                <p>Batch {{ l.batch_code || 'tanpa kode' }}</p>
+                            </div>
+                            <p
+                                :class="
+                                    l.expires_on && l.expires_on <= warning
+                                        ? 'font-bold text-danger'
+                                        : ''
+                                "
+                            >
+                                {{
+                                    l.expires_on
+                                        ? (l.expires_on < today
+                                              ? 'Kedaluwarsa sejak '
+                                              : 'Batas pakai ') +
+                                          date(l.expires_on)
+                                        : 'Tanggal belum dicatat'
+                                }}
+                            </p>
+                        </div>
+                    </div>
+                </details>
             </section>
             <form
                 class="space-y-4 rounded-2xl border border-line bg-white p-5"
                 @submit.prevent="save"
             >
-                <h2 class="font-semibold">
-                    Produksi adonan atau bahan setengah jadi
+                <h2 class="text-xl font-semibold">
+                    Catat produksi adonan atau bahan lain
                 </h2>
-                <p class="text-sm text-muted">
-                    Gunakan satuan dasar di samping nama bahan. Masukkan hasil
-                    bersih yang masuk stok. Pada resep pizza gunakan hasil
-                    produksi saja agar bahan baku tidak dipotong lagi.
-                </p>
-                <div
-                    v-for="(line, index) in form.inputs"
-                    :key="index"
-                    class="grid items-end gap-3 sm:grid-cols-[2fr_1fr_auto]"
-                >
-                    <label class="text-sm font-medium"
-                        >Bahan baku {{ index + 1
-                        }}<select
-                            required
-                            v-model="line.ingredient_id"
-                            :class="field"
-                        >
-                            <option value="">Pilih bahan</option>
-                            <option
-                                v-for="i in ingredients"
-                                :key="i.id"
-                                :value="i.id"
-                            >
-                                {{ labels.get(i.id) }}
-                            </option>
-                        </select></label
+                <fieldset class="space-y-3">
+                    <legend class="font-semibold">1. Bahan yang dipakai</legend>
+                    <p class="text-muted">
+                        Isi jumlah sesuai satuan di samping nama bahan.
+                    </p>
+                    <div
+                        v-for="(line, index) in form.inputs"
+                        :key="index"
+                        class="grid grid-cols-1 items-end gap-3 sm:grid-cols-[2fr_1fr_auto]"
                     >
-                    <Input
-                        type="number"
-                        min="1"
-                        required
-                        label="Terpakai"
-                        v-model="line.quantity"
-                    />
+                        <label class="text-base font-medium"
+                            >Bahan baku {{ index + 1
+                            }}<select
+                                required
+                                v-model="line.ingredient_id"
+                                :class="field"
+                            >
+                                <option value="">Pilih bahan</option>
+                                <option
+                                    v-for="i in ingredients"
+                                    :key="i.id"
+                                    :value="i.id"
+                                >
+                                    {{ labels.get(i.id) }}
+                                </option>
+                            </select></label
+                        >
+                        <Input
+                            type="number"
+                            min="1"
+                            required
+                            label="Jumlah terpakai"
+                            v-model="line.quantity"
+                        />
+                        <Button
+                            variant="secondary"
+                            type="button"
+                            v-if="form.inputs.length > 1"
+                            @click="form.inputs.splice(index, 1)"
+                            >Hapus bahan</Button
+                        >
+                    </div>
                     <Button
                         variant="secondary"
                         type="button"
-                        :disabled="form.inputs.length === 1"
-                        @click="form.inputs.splice(index, 1)"
-                        >Hapus baris</Button
+                        @click="
+                            form.inputs.push({ ingredient_id: '', quantity: 1 })
+                        "
+                        >Tambah bahan baku</Button
                     >
-                </div>
-                <Button
-                    variant="secondary"
-                    type="button"
-                    @click="
-                        form.inputs.push({ ingredient_id: '', quantity: 1 })
-                    "
-                    >Tambah bahan baku</Button
-                >
-                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    <label class="text-sm font-medium"
-                        >Bahan hasil produksi<select
-                            v-model="form.ingredient_id"
-                            required
-                            :class="field"
-                        >
-                            <option value="">Pilih hasil</option>
-                            <option
-                                v-for="i in ingredients"
-                                :key="i.id"
-                                :value="i.id"
+                </fieldset>
+                <fieldset class="space-y-3 border-t border-line">
+                    <legend class="pr-3 font-semibold">
+                        2. Hasil produksi
+                    </legend>
+                    <p class="text-muted">
+                        Hanya hasil yang bisa dipakai yang masuk stok. Gunakan
+                        hasil ini di resep pizza agar bahan baku tidak dihitung
+                        dua kali.
+                    </p>
+                    <div
+                        class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+                    >
+                        <label class="text-base font-medium"
+                            >Bahan hasil produksi<select
+                                v-model="form.ingredient_id"
+                                required
+                                :class="field"
                             >
-                                {{ labels.get(i.id) }}
-                            </option>
-                        </select></label
-                    >
-                    <Input
-                        label="Hasil bersih"
-                        required
-                        type="number"
-                        min="1"
-                        v-model="form.output_quantity"
-                    />
-                    <Input
-                        label="Hasil rusak (di luar stok)"
-                        required
-                        type="number"
-                        min="0"
-                        v-model="form.waste"
-                    />
-                    <Input
-                        label="Nomor batch baru"
-                        required
-                        v-model="form.batch_code"
-                    />
-                    <Input
-                        label="Kedaluwarsa"
-                        required
-                        type="date"
-                        :min="today"
-                        v-model="form.expires_on"
-                    />
-                </div>
+                                <option value="">Pilih hasil</option>
+                                <option
+                                    v-for="i in ingredients"
+                                    :key="i.id"
+                                    :value="i.id"
+                                >
+                                    {{ labels.get(i.id) }}
+                                </option>
+                            </select></label
+                        >
+                        <Input
+                            label="Jumlah yang masuk stok"
+                            required
+                            type="number"
+                            min="1"
+                            v-model="form.output_quantity"
+                        />
+                        <Input
+                            label="Jumlah rusak"
+                            required
+                            type="number"
+                            min="0"
+                            v-model="form.waste"
+                        />
+                        <Input
+                            label="Nomor batch baru"
+                            required
+                            v-model="form.batch_code"
+                        />
+                        <Input
+                            label="Kedaluwarsa"
+                            required
+                            type="date"
+                            :min="today"
+                            v-model="form.expires_on"
+                        />
+                    </div>
+                </fieldset>
                 <p
                     v-for="error in form.errors"
                     :key="error"
@@ -261,7 +292,7 @@ function save() {
                     {{ error }}
                 </p>
                 <Button type="submit" :disabled="form.processing">{{
-                    form.processing ? 'Menyimpan…' : 'Konfirmasi produksi'
+                    form.processing ? 'Menyimpan…' : 'Simpan produksi'
                 }}</Button>
                 <span
                     v-if="form.recentlySuccessful"
@@ -271,72 +302,59 @@ function save() {
                     Produksi tercatat.</span
                 >
             </form>
-            <section class="rounded-2xl border border-line bg-white p-5">
-                <h2 class="font-semibold">Produksi terakhir</h2>
-                <p v-if="!runs.length" class="mt-2 text-muted">
-                    Belum ada produksi.
-                </p>
-                <p
-                    v-for="r in runs"
-                    :key="r.id"
-                    class="border-b border-line py-3 text-sm"
-                >
-                    {{ r.batch_code }} · {{ labels.get(r.ingredient_id) }} ·
-                    Hasil {{ r.output_quantity }} · Rusak {{ r.waste }} ·
-                    {{
-                        r.cost === null
-                            ? 'Biaya belum lengkap'
-                            : formatRupiah(r.cost)
-                    }}
-                </p>
-            </section>
             <section
-                class="overflow-x-auto rounded-2xl border border-line bg-white p-5"
+                class="divide-y divide-line rounded-2xl border border-line bg-white px-4 sm:px-6"
             >
-                <h2 class="font-semibold">
-                    Pemakaian dan selisih opname · 30 hari
-                </h2>
-                <p class="mt-1 text-sm text-muted">
-                    Saldo fisik saat ini mengikuti buku stok. Selisih adalah
-                    hasil hitung dikurangi saldo sistem saat opname,
-                    dikelompokkan menurut catatan petugas.
-                </p>
-                <table class="mt-4 w-full text-left text-sm">
-                    <thead>
-                        <tr>
-                            <th>Bahan</th>
-                            <th>Saldo</th>
-                            <th>Resep bersih</th>
-                            <th>Produksi dan rusak</th>
-                            <th>Selisih dan alasan</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr
-                            v-for="i in ingredients"
-                            :key="i.id"
-                            class="border-t border-line"
+                <details>
+                    <summary>Riwayat produksi</summary>
+                    <p v-if="!runs.length" class="mt-2 text-muted">
+                        Belum ada produksi.
+                    </p>
+                    <p
+                        v-for="r in runs"
+                        :key="r.id"
+                        class="border-b border-line py-3 text-base"
+                    >
+                        {{ r.batch_code }} · {{ labels.get(r.ingredient_id) }} ·
+                        Hasil {{ r.output_quantity }} · Rusak {{ r.waste }} ·
+                        {{
+                            r.cost === null
+                                ? 'Biaya belum lengkap'
+                                : formatRupiah(r.cost)
+                        }}
+                    </p>
+                </details>
+                <details>
+                    <summary>Pemakaian dan selisih stok selama 30 hari</summary>
+                    <p class="mb-3 text-muted">
+                        Selisih adalah jumlah yang dihitung petugas dikurangi
+                        catatan sistem saat stok diperiksa.
+                    </p>
+                    <div
+                        v-for="i in ingredients"
+                        :key="i.id"
+                        class="border-t border-line py-3"
+                    >
+                        <strong
+                            >{{ labels.get(i.id) }} · Stok sekarang
+                            {{ i.quantity }}</strong
                         >
-                            <td class="py-3">{{ labels.get(i.id) }}</td>
-                            <td>{{ i.quantity }}</td>
-                            <td>{{ i.used }}</td>
-                            <td>{{ i.other_usage }}</td>
-                            <td>
-                                <div
-                                    v-for="c in counts.filter(
-                                        (c) => c.ingredient_id === i.id,
-                                    )"
-                                    :key="c.note ?? ''"
-                                >
-                                    {{ c.difference }} ·
-                                    {{ c.note || 'Tanpa alasan' }} ({{
-                                        c.frequency
-                                    }}×)
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                        <p>
+                            Dipakai untuk pesanan {{ i.used }} · Produksi dan
+                            rusak {{ i.other_usage }}
+                        </p>
+                        <p
+                            v-for="c in counts.filter(
+                                (c) => c.ingredient_id === i.id,
+                            )"
+                            :key="c.note ?? ''"
+                        >
+                            Selisih {{ c.difference }} ·
+                            {{ c.note || 'Tanpa alasan' }} ({{ c.frequency }}
+                            kali)
+                        </p>
+                    </div>
+                </details>
             </section>
         </div></StaffLayout
     >

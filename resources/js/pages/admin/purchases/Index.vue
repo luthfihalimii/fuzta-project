@@ -4,6 +4,7 @@ import { ref } from 'vue';
 import Badge from '@/components/Badge.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import StaffLayout from '@/layouts/StaffLayout.vue';
+import { formatJakartaDate as formatDate } from '@/lib/date';
 import { formatRupiah } from '@/lib/money';
 import type { BranchOption, BranchSummary } from '@/lib/order';
 
@@ -37,19 +38,6 @@ function changeBranch(): void {
         { preserveState: false, preserveScroll: true, replace: true },
     );
 }
-
-function formatDate(value: string | null): string {
-    if (!value) {
-        return '—';
-    }
-
-    return new Intl.DateTimeFormat('id-ID', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-        timeZone: 'UTC',
-    }).format(new Date(`${value}T00:00:00Z`));
-}
 </script>
 
 <template>
@@ -60,19 +48,39 @@ function formatDate(value: string | null): string {
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <h1 class="text-2xl font-bold text-ink">Pembelian</h1>
-                    <p class="mt-1 text-sm text-muted">
+                    <p class="mt-1 text-base text-muted">
                         Riwayat penerimaan barang dari pemasok.
                     </p>
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <Link
-                        href="/admin/purchases/create"
-                        class="inline-flex min-h-12 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-white transition hover:bg-brand/90"
+                        :href="
+                            branchSelect
+                                ? '/admin/purchases/create?branch=' +
+                                  branchSelect
+                                : '/admin/purchases/create'
+                        "
+                        class="inline-flex min-h-12 items-center rounded-xl bg-brand px-4 text-base font-semibold text-white transition hover:bg-brand/90"
                     >
                         Terima barang
                     </Link>
                     <Link
+                        href="/admin/approvals"
+                        class="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 font-semibold hover:bg-canvas"
+                        >Persetujuan</Link
+                    >
+                </div>
+            </div>
+            <details>
+                <summary
+                    class="min-h-12 cursor-pointer py-3 font-semibold text-brand hover:underline"
+                >
+                    Pemasok, harga dan pesanan pembelian
+                </summary>
+                <div class="flex flex-wrap gap-2">
+                    <Link
                         v-for="action in [
+                            { href: '/admin/suppliers', label: 'Pemasok' },
                             {
                                 href: '/admin/purchases/prices',
                                 label: 'Riwayat harga',
@@ -81,32 +89,25 @@ function formatDate(value: string | null): string {
                                 href: '/admin/purchase-orders',
                                 label: 'Pesanan pembelian',
                             },
-                            { href: '/admin/approvals', label: 'Persetujuan' },
                         ]"
                         :key="action.href"
                         :href="action.href"
-                        class="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
+                        class="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-base font-semibold text-ink transition hover:bg-canvas"
                     >
                         {{ action.label }}
                     </Link>
-                    <Link
-                        href="/admin/suppliers"
-                        class="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink transition hover:bg-canvas"
-                    >
-                        Supplier
-                    </Link>
                 </div>
-            </div>
+            </details>
 
             <div
                 v-if="page.props.flash.success"
-                class="rounded-xl border border-success/20 bg-success/10 px-4 py-3 text-sm text-success"
+                class="rounded-xl border border-success/20 bg-success/10 px-4 py-3 text-base text-success"
             >
                 {{ page.props.flash.success }}
             </div>
             <div
                 v-if="page.props.flash.error"
-                class="rounded-xl border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger"
+                class="rounded-xl border border-danger/20 bg-danger/10 px-4 py-3 text-base text-danger"
             >
                 {{ page.props.flash.error }}
             </div>
@@ -117,14 +118,14 @@ function formatDate(value: string | null): string {
             >
                 <label
                     for="purchase-branch"
-                    class="text-sm font-medium text-ink"
+                    class="text-base font-medium text-ink"
                 >
                     Cabang
                 </label>
                 <select
                     id="purchase-branch"
                     v-model="branchSelect"
-                    class="min-h-12 rounded-xl border border-line bg-white px-3 text-sm font-semibold text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+                    class="min-h-12 max-w-full rounded-xl border border-line bg-white px-3 text-base font-semibold text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
                     @change="changeBranch"
                 >
                     <option
@@ -135,9 +136,6 @@ function formatDate(value: string | null): string {
                         {{ option.code }} — {{ option.name }}
                     </option>
                 </select>
-                <span v-if="props.branch" class="text-sm text-muted">
-                    {{ props.branch.name }}
-                </span>
             </div>
 
             <section class="rounded-2xl border border-line bg-white">
@@ -157,61 +155,41 @@ function formatDate(value: string | null): string {
                     />
                 </div>
 
-                <div v-else class="overflow-x-auto">
-                    <table class="w-full min-w-[820px] text-left text-sm">
-                        <thead
-                            class="bg-canvas text-xs tracking-wide text-muted uppercase"
+                <ul v-else class="divide-y divide-line wrap-anywhere">
+                    <li v-for="purchase in purchases" :key="purchase.id">
+                        <Link
+                            :href="'/admin/purchases/' + purchase.id"
+                            class="flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-canvas"
                         >
-                            <tr>
-                                <th class="px-5 py-3">Tanggal</th>
-                                <th class="px-5 py-3">Nota</th>
-                                <th class="px-5 py-3">Supplier</th>
-                                <th class="px-5 py-3">Cabang</th>
-                                <th class="px-5 py-3 text-right">Total</th>
-                                <th class="px-5 py-3">Pencatat</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-line">
-                            <tr
-                                v-for="purchase in props.purchases"
-                                :key="purchase.id"
-                            >
-                                <td
-                                    class="px-5 py-4 whitespace-nowrap text-muted"
+                            <div>
+                                <strong
+                                    >{{ purchase.supplier_name }} ·
+                                    {{
+                                        formatDate(purchase.received_at)
+                                    }}</strong
                                 >
-                                    <Link
-                                        :href="`/admin/purchases/${purchase.id}`"
-                                        class="font-medium text-ink hover:text-brand"
-                                    >
-                                        {{ formatDate(purchase.received_at) }}
-                                    </Link>
-                                </td>
-                                <td class="px-5 py-4 text-muted">
-                                    <Link
-                                        :href="`/admin/purchases/${purchase.id}`"
-                                        class="hover:text-brand"
-                                    >
-                                        {{ purchase.reference ?? '—' }}
-                                    </Link>
-                                </td>
-                                <td class="px-5 py-4 font-medium text-ink">
-                                    {{ purchase.supplier_name ?? '—' }}
-                                </td>
-                                <td class="px-5 py-4 text-muted">
-                                    {{ purchase.branch_name ?? '—' }}
-                                </td>
-                                <td
-                                    class="px-5 py-4 text-right font-semibold text-ink tabular-nums"
-                                >
-                                    {{ formatRupiah(purchase.total) }}
-                                </td>
-                                <td class="px-5 py-4 text-muted">
-                                    {{ purchase.recorded_by ?? '—' }}
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+                                <p>
+                                    {{
+                                        purchase.reference ||
+                                        'Pembelian #' + purchase.id
+                                    }}
+                                </p>
+                                <p class="text-muted">
+                                    {{ purchase.branch_name }} ·
+                                    {{ purchase.recorded_by }}
+                                </p>
+                            </div>
+                            <div>
+                                <strong>{{
+                                    formatRupiah(purchase.total)
+                                }}</strong>
+                                <p class="font-semibold text-brand underline">
+                                    Lihat pembayaran
+                                </p>
+                            </div>
+                        </Link>
+                    </li>
+                </ul>
             </section>
         </div>
     </StaffLayout>
