@@ -46,6 +46,7 @@ class ReceiptPayload
             'payment_status' => $order->payment_status->value,
             'payment_method' => $order->payment?->method->value,
             'cashier' => $order->placedBy?->name,
+            'qris_amount' => $order->payment?->qris_amount,
             'cash_received' => $order->payment?->cash_received,
             'change' => $order->payment?->change_amount,
         ];

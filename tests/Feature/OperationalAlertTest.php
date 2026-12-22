@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Symfony\Component\Process\Exception\ProcessFailedException;
 use Tests\TestCase;
 
 class OperationalAlertTest extends TestCase
@@ -41,6 +42,20 @@ class OperationalAlertTest extends TestCase
         ]);
 
         Cache::flush();
+    }
+
+    public function test_backup_failure_alerts_owner_and_still_fails(): void
+    {
+        User::factory()->owner()->create(['email' => 'owner@example.com']);
+        config(['backup.directory' => __FILE__.'/invalid', 'backup.s3_bucket' => null]);
+        try {
+            $this->artisan('backup:database')->run();
+            $this->fail('Backup must fail for an invalid directory.');
+        } catch (ProcessFailedException) {
+            Http::assertSent(fn (Request $request): bool => $request['recipient'] === 'owner@example.com'
+                && str_contains((string) $request['content'], 'Backup gagal')
+                && ! str_contains((string) $request['content'], __FILE__));
+        }
     }
 
     public function test_low_stock_alert_emails_active_owners_only(): void

@@ -299,7 +299,7 @@ async function submit(): Promise<void> {
         <!-- 1. Item (bisa diubah di sini, tidak ada halaman keranjang lagi) -->
         <section class="card p-4 sm:p-5" aria-label="Item pesanan">
           <ul class="divide-y divide-neutral-100">
-            <li v-for="item in cart.items" :key="item.key" class="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+            <li v-for="item in cart.items" :key="item.key" class="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
               <div class="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-amber-100 to-crust text-xl ring-1 ring-black/5">
                 <img
                   v-if="item.imageUrl && !brokenImages.has(item.key)"
@@ -312,17 +312,17 @@ async function submit(): Promise<void> {
               </div>
 
               <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-extrabold text-emerald-950">{{ item.name }}</p>
-                <p v-if="item.variantName || item.modifiers.length > 0" class="truncate text-xs text-neutral-500">
+                <p class="break-words text-base font-extrabold text-emerald-950">{{ item.name }}</p>
+                <p v-if="item.variantName || item.modifiers.length > 0" class="break-words text-sm text-neutral-700">
                   {{ [item.variantName, ...item.modifiers.map((m) => `+ ${m.name}`)].filter(Boolean).join(' · ') }}
                 </p>
-                <p class="text-xs font-semibold text-neutral-700">{{ formatRupiah(item.price * item.quantity) }}</p>
+                <p class="text-base font-semibold text-neutral-700">{{ formatRupiah(item.price * item.quantity) }}</p>
               </div>
 
-              <div class="flex shrink-0 items-center gap-1 rounded-full bg-neutral-50 p-1 ring-1 ring-neutral-200/70">
+              <div class="ml-auto flex shrink-0 items-center gap-1 rounded-full bg-neutral-50 p-1 ring-1 ring-neutral-200/70">
                 <button
                   type="button"
-                  class="grid h-8 w-8 place-items-center rounded-full bg-white text-lg font-bold leading-none text-neutral-700 shadow-sm transition hover:bg-neutral-100"
+                  class="grid h-11 w-11 place-items-center rounded-full bg-white text-lg font-bold leading-none text-neutral-700 shadow-sm transition hover:bg-neutral-100"
                   :aria-label="item.quantity <= 1 ? `Hapus ${item.name}` : `Kurangi ${item.name}`"
                   @click="cart.updateQuantity(item.key, item.quantity - 1)"
                 >
@@ -331,7 +331,7 @@ async function submit(): Promise<void> {
                 <span class="w-6 text-center text-sm font-extrabold tabular-nums" aria-live="polite">{{ item.quantity }}</span>
                 <button
                   type="button"
-                  class="grid h-8 w-8 place-items-center rounded-full bg-white text-lg font-bold leading-none text-neutral-700 shadow-sm transition hover:bg-neutral-100 disabled:opacity-40"
+                  class="grid h-11 w-11 place-items-center rounded-full bg-white text-lg font-bold leading-none text-neutral-700 shadow-sm transition hover:bg-neutral-100 disabled:opacity-40"
                   :disabled="item.quantity >= 99"
                   :aria-label="`Tambah ${item.name}`"
                   @click="cart.updateQuantity(item.key, item.quantity + 1)"
@@ -341,13 +341,14 @@ async function submit(): Promise<void> {
               </div>
             </li>
           </ul>
-          <RouterLink :to="{ name: 'menu' }" class="mt-3 inline-block text-xs font-bold text-emerald-700 underline underline-offset-2">
+          <RouterLink :to="{ name: 'menu' }" class="mt-3 inline-block py-3 text-base font-bold text-emerald-700 underline underline-offset-2">
             + Tambah menu lain
           </RouterLink>
         </section>
 
         <!-- 2. Ambil / diantar + cabang -->
         <section class="card p-4 sm:p-5" aria-label="Cara pengambilan">
+          <h2 class="mb-3 text-lg font-bold text-emerald-950">Cara menerima pesanan</h2>
           <OrderModeBar compact />
         </section>
 
@@ -549,21 +550,22 @@ async function submit(): Promise<void> {
 
       <!-- Ringkasan (desktop) -->
       <aside class="card hidden h-fit p-5 lg:sticky lg:top-24 lg:block" aria-label="Ringkasan pembayaran">
-        <h2 class="text-base font-bold text-emerald-950">Ringkasan</h2>
+        <h2 class="text-lg font-bold text-emerald-950">Periksa pesanan</h2>
+        <p class="mt-2 font-semibold">{{ isDelivery ? 'Pengiriman' : 'Ambil sendiri' }} · {{ cart.totalQuantity }} item</p>
         <dl class="mt-4 grid gap-2 text-sm">
           <div class="flex justify-between text-neutral-600">
-            <dt>Subtotal</dt>
+            <dt>Harga menu</dt>
             <dd class="font-semibold text-neutral-900">{{ formatRupiah(cart.subtotal) }}</dd>
           </div>
           <div class="flex justify-between text-neutral-600">
-            <dt>Ongkir</dt>
+            <dt>Ongkos kirim</dt>
             <dd class="font-semibold" :class="deliveryFee === 0 ? 'text-emerald-700' : 'text-neutral-900'">
-              {{ isDelivery ? (selectedOption ? formatRupiah(deliveryFee) : '—') : 'Gratis' }}
+              {{ isDelivery ? (selectedOption ? formatRupiah(deliveryFee) : 'Belum dipilih') : 'Ambil sendiri' }}
             </dd>
           </div>
         </dl>
         <div class="mt-4 flex items-baseline justify-between border-t border-neutral-100 pt-4">
-          <span class="text-sm font-bold text-neutral-900">Total</span>
+          <span class="text-base font-bold text-neutral-900">{{ isDelivery && !selectedOption ? 'Belum termasuk ongkir' : 'Total' }}</span>
           <span class="text-2xl font-extrabold text-tomato" aria-live="polite">{{ formatRupiah(total) }}</span>
         </div>
 
@@ -583,8 +585,8 @@ async function submit(): Promise<void> {
     >
       <div class="mx-auto flex max-w-xl items-center justify-between gap-3">
         <div class="min-w-0">
-          <p class="text-[11px] font-bold uppercase tracking-wide text-neutral-400">
-            Total · {{ isDelivery ? (selectedOption ? 'termasuk ongkir' : 'ongkir menyusul') : 'ambil sendiri' }}
+          <p class="text-sm font-semibold text-neutral-700">
+            {{ isDelivery ? (selectedOption ? 'Total termasuk ongkir' : 'Belum termasuk ongkir') : 'Total ambil sendiri' }}
           </p>
           <p class="text-xl font-extrabold leading-tight text-tomato" aria-live="polite">{{ formatRupiah(total) }}</p>
         </div>

@@ -72,6 +72,11 @@ const navGroups = computed<NavGroup[]>(() => {
                         label: 'Penjualan',
                         href: '/admin/reports/sales',
                     },
+                    {
+                        icon: 'sales',
+                        label: 'Keuangan',
+                        href: '/admin/finance',
+                    },
                     { icon: 'shift', label: 'Shift', href: '/admin/shifts' },
                 ],
             },

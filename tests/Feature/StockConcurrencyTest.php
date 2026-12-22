@@ -22,8 +22,9 @@ class StockConcurrencyTest extends TestCase
         $branch = Branch::factory()->create();
         $owner = User::factory()->owner()->create();
         $ingredient = Ingredient::factory()->create();
-        StockBalance::factory()->for($branch)->for($ingredient, 'ingredient')->create(['quantity' => 100]);
+        StockBalance::factory()->for($branch)->for($ingredient, 'ingredient')->create(['quantity' => 50]);
 
+        app(RecordStockMovement::class)($owner, $branch->id, $ingredient->id, 50, StockMovementType::Receipt, 'Batch FEFO', batchCode: 'LOT', expiresOn: now('Asia/Jakarta')->addDay()->toDateString());
         $pids = [];
         $exitCodes = [];
 
@@ -54,6 +55,7 @@ class StockConcurrencyTest extends TestCase
 
         $this->assertSame([0, 0], $exitCodes);
         $this->assertDatabaseHas('stock_balances', ['quantity' => 40]);
+        $this->assertSame(-50, (int) DB::table('stock_lot_entries')->where('quantity', '<', 0)->sum('quantity'));
         $this->assertSame(2, StockMovement::where('type', 'waste')->count());
     }
 }

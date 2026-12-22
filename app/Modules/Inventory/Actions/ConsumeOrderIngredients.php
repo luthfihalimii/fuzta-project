@@ -26,7 +26,7 @@ class ConsumeOrderIngredients
         }
 
         if ($order->stock_reserved_at === null) {
-            ['quantities' => $requirements, 'complete' => $complete] = $this->resolveRequirements->forOrder($order);
+            ['quantities' => $requirements, 'complete' => $complete] = $this->resolveRequirements->forOrder($order, snapshot: true);
             $order->forceFill(['complete_recipe_coverage' => $complete])->save();
         } else {
             $requirements = StockReservation::query()

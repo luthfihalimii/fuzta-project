@@ -13,6 +13,7 @@ use App\Modules\Purchasing\Data\RecordPurchaseData;
 use App\Modules\Purchasing\Models\Purchase;
 use App\Modules\Purchasing\Models\PurchaseItem;
 use App\Modules\Purchasing\Models\Supplier;
+use App\Modules\Reporting\Models\FinanceEntry;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -71,7 +72,12 @@ class PurchaseController extends Controller
         $purchase->load(['supplier', 'branch', 'recordedBy', 'items.ingredient', 'items.unit']);
 
         return Inertia::render('admin/purchases/Show', [
+            'today' => now('Asia/Jakarta')->toDateString(),
+            'entries' => FinanceEntry::query()->where('purchase_id', $purchase->id)
+                ->select(['id', 'kind', 'reference', 'posted_on', 'amount', 'quantity', 'note', 'due_on', 'purchase_item_id'])
+                ->selectRaw('photo IS NOT NULL as has_photo')->orderBy('id')->get(),
             'purchase' => [
+                'branch_id' => $purchase->branch_id,
                 'id' => $purchase->id,
                 'received_at' => $purchase->received_at->format('Y-m-d'),
                 'reference' => $purchase->reference,
@@ -108,6 +114,8 @@ class PurchaseController extends Controller
             items: array_values(array_map(fn (array $item) => [
                 'ingredient_id' => (int) $item['ingredient_id'],
                 'unit_id' => (int) $item['unit_id'],
+                'batch_code' => $item['batch_code'] ?? null,
+                'expires_on' => $item['expires_on'] ?? null,
                 'quantity' => (int) $item['quantity'],
                 'unit_price' => (int) $item['unit_price'],
             ], $data['items'])),

@@ -108,7 +108,7 @@ Auth opsional pada `POST /checkout/quote` / `POST /orders`: tanpa token tetap ja
 
 ## 1. `GET /branches`
 
-Cabang aktif, diurutkan nama. `is_open` dihitung server dari jadwal efektif dalam `Asia/Jakarta`. Jam buka inklusif dan jam tutup eksklusif. `opens_at` dan `closes_at` memuat jam khusus pada tanggalnya. Jika tutup sepanjang hari, `is_closed_all_day` bernilai `true` dan `is_open` bernilai `false`. `supports_delivery` = `true` bila cabang sudah dikonfigurasi area Biteship (`delivery_area_id`); frontend bisa memangkas pilihan delivery berdasarkan field ini.
+Cabang aktif, diurutkan nama. `is_open` dihitung server dari jadwal efektif dalam `Asia/Jakarta`. Jam buka inklusif dan jam tutup eksklusif. `opens_at` dan `closes_at` memuat jam khusus pada tanggalnya. Jika tutup sepanjang hari, `is_closed_all_day` bernilai `true` dan `is_open` bernilai `false`. `supports_delivery` bernilai `true` bila area Biteship cabang, client ID dan secret DOKU sudah diisi. Ketersediaan kurir tetap diperiksa saat meminta ongkir dan membuat pesanan.
 
 Respons `200`:
 
@@ -321,7 +321,9 @@ Catatan penting:
 - Ongkir **tidak perlu dan tidak boleh** dikirim client; server me-quote ulang saat request (fee hasil quote terakhir yang dipakai). `courier_name`/`courier_service` yang tidak cocok dengan opsi server → `422` "Kurir atau layanan tidak tersedia untuk alamat ini."
 - Total = `subtotal + delivery_fee` (integer), dihitung server.
 - Order dibuat dengan `payment_status = unpaid`, `status = queued`; untuk `pickup` channel disimpan `takeaway`, untuk `delivery` `delivery`.
-- Setelah order dibuat, invoice DOKU dibuat otomatis (QRIS). `FAILED`/`EXPIRED` dari DOKU **tidak** menandai order gagal — hanya webhook `SUCCESS` yang melunasi; order unpaid yang lewat jatuh tempo dibatalkan oleh scheduler (`orders:expire-unpaid`, tiap 10 menit).
+- Tanpa kredensial DOKU, permintaan ongkir dan pesanan delivery baru menghasilkan `422` pada `fulfillment` sebelum reservasi stok. Replay diperiksa lebih dahulu. Delivery tidak bisa dilunasi melalui POS.
+- Pickup tanpa DOKU mengembalikan `pay_at_counter: true`, `payment_url: null` dan `payment_status: unpaid`. Pelanggan menyebut nomor pesanan di kasir sebelum batas `DOKU_PAYMENT_DUE_MINUTES` sejak pembuatan.
+- Jika DOKU dikonfigurasi, invoice dibuat otomatis (QRIS). `FAILED`/`EXPIRED` dari DOKU **tidak** menandai order gagal — hanya webhook `SUCCESS` yang melunasi; order unpaid yang lewat jatuh tempo dibatalkan oleh scheduler (`orders:expire-unpaid`, tiap 10 menit).
 
 Respons `201` (baru) / `200` (replay key):
 
@@ -740,7 +742,7 @@ Online order baru selalu masuk `queued`; dapur hanya memproses yang sudah `paid`
 4. Customer pilih pasangan `courier_name` + `courier_service` **persis** dari opsi (fee di layar hanya info; **fee resmi dari server** saat create).
 5. Frontend panggil `/orders` dengan `Idempotency-Key` (UUID baru per checkout) + pilihan kurir + `delivery_address` + `delivery_area_id`.
 6. Server me-quote ulang Biteship; bila pasangan kurir client tak ada di opsi hasil quote terakhir → `422`. Total = subtotal + fee server.
-7. Redirect customer ke `payment_url` (bayar QRIS lewat DOKU). Setelah `payment_status` menjadi `paid`, dapur memproses; saat order `ready`, shipment Biteship dibuat otomatis (asinkron via queue).
+7. Untuk pickup dengan `pay_at_counter: true`, arahkan pelanggan ke kasir. Jika ada invoice, redirect customer ke `payment_url` (bayar QRIS lewat DOKU). Setelah `payment_status` menjadi `paid`, dapur memproses; saat order `ready`, shipment Biteship dibuat otomatis (asinkron via queue).
 8. Status & tracking diketahui customer via polling `GET /orders/{token}` (`delivery_status`, `tracking_url`).
 
 ## Batasan yang perlu diketahui frontend
@@ -821,3 +823,27 @@ Di Laravel, gunakan URL lokal dari `.env.example`, isi `AI_KARAH_CODE` dan `AI_M
 ### Verifikasi
 
 Jalankan `php artisan test --filter DashboardAiTest` dengan database tes Laravel. Job `ai` di `.github/workflows/tests.yml` menyediakan contoh perintah tes Python dan basis data PostgreSQL terpisah `pizza_fruzta_ai_test`. Tes forecasting menggunakan tabel sementara dan data sintetis. Tes tersebut memeriksa alur inferensi, bukan akurasi produksi. Sebelum rilis, ukur galat pada riwayat aktual yang tidak dipakai melatih model dan validasi kompatibilitas Random Forest yang dilatih dengan scikit-learn 1.4.2 terhadap runtime 1.6.1.
+
+## Pembayaran dan refund POS
+
+Rute staf memakai sesi dan CSRF. `POST /orders/{order}/pay` menerima `method=split`, `qris_amount` dan `cash_received` dalam rupiah bulat. Konfirmasi setelah kedua bagian diterima. Bagian QRIS harus positif dan kurang dari total. Kembalian dihitung dari uang tunai dikurangi sisa tagihan. Permintaan yang sama mengembalikan pembayaran semula. Rincian berbeda setelah pelunasan menghasilkan `409`.
+
+Pada `POST /admin/orders/{order}/refunds`, owner mengisi `amount` total dan `qris_amount` khusus pembayaran gabungan, termasuk `0` bila seluruh refund tunai. Setiap bagian dibatasi oleh sisa dana metode tersebut. Refund dicatat di luar laci. Saat pemesanan kurir berlangsung, periksa hasil booking sebelum mencatat refund penuh. Refund penuh mencegah booking baru tanpa membatalkan booking yang sudah ada.
+
+Untuk menyertakan foto, kirim `proof` sebagai multipart (JPEG, PNG atau WebP, maksimal 4 MB) bersama `amount`, `reference`, `reason`, dan bila perlu `qris_amount` serta `refunded_at` dalam WIB. Tanpa foto, JSON tetap berlaku. Percobaan ulang memakai referensi dan data yang sama. Foto berbeda untuk referensi yang sama menghasilkan `409`. Pencatatan tidak mengirim dana.
+
+Daftar pesanan POS menyertakan `refund_proofs` berisi ID dan referensi bukti untuk owner. Hanya owner yang dapat membuka `GET /admin/orders/{order}/refunds/{refund}/proof` untuk pesanan yang sesuai. Cadangkan folder `refunds` pada disk privat bersama bukti keuangan.
+
+Ringkasan owner di `GET /admin` menampilkan estimasi laba per cabang aktif hari ini, tagihan jatuh tempo, peringatan stok dan pengajuan. Filter cabang hanya berlaku untuk penjualan. Di dapur, pilih **Menu dapur** lalu **Uji suara pesanan**. Saat koneksi putus, periksa kembali tiket setelah layar tersambung.
+
+### Batch, produksi dan keuangan (sesi web)
+
+- Penerimaan langsung dan penerimaan PO menerima pasangan opsional `items.*.batch_code` (maksimal 80 karakter) dan `items.*.expires_on` (YYYY-MM-DD, paling awal tanggal penerimaan). `GET /kitchen/stock` menampilkan urutan batch bertanggal di cabang staf. Masa pakai mencakup tanggal yang tercantum, menurut WIB.
+- Owner membuka `GET /admin/stock/production?branch={id}`. `POST /admin/stock/production` menerima `branch_id`, `ingredient_id` hasil, `batch_code`, `expires_on`, `output_quantity` bersih, `waste` hasil rusak, dan `inputs[]` berisi `ingredient_id` serta `quantity` satuan dasar. Kombinasi cabang, hasil dan batch mengidentifikasi satu produksi. Pengulangan dengan rincian berbeda ditolak.
+- Owner membuka `GET /admin/finance` atau `GET /admin/finance.xlsx` dengan `branch`, `from`, `to` (maksimal 366 hari WIB, default awal bulan sampai hari ini). Perbandingan memakai periode sebelumnya dengan durasi sama. Daftar tagihan menunjukkan posisi terkini lintas periode. Margin menu lama tanpa snapshot resep dapat kosong.
+- Di halaman Keuangan, pilih **Ubah cabang atau tanggal** lalu **Tampilkan laporan** untuk menerapkan filter. **Catat pengeluaran** memakai cabang yang tertera di judul. Buka **Tagihan pemasok** untuk mencatat cicilan. Setelah lunas, pilih **Lampirkan nota atau retur barang** jika diperlukan. Kontrak API tetap sama.
+- `POST /admin/finance` menerima `branch_id`, `kind`, `reference` unik per cabang dan jenis, `posted_on` sampai hari ini, serta `note` dan `photo` opsional. Kirim ulang data identik untuk mencoba kembali. Semua jenis selain `expense` membutuhkan `purchase_id`. Nilai uang dalam rupiah bulat.
+  - `invoice` memerlukan `due_on`. Server memakai total dan tanggal penerimaan. `payment` membayar utang dan `credit` mencatat pengembalian dana pemasok sesuai saldo. Keduanya memakai `amount`.
+  - `return` memerlukan `purchase_item_id`, `quantity` dalam satuan pembelian dan `note`. Saldo batch asli harus cukup. Retur mengurangi utang. Dana kembali dicatat terpisah.
+  - `expense` memerlukan `category` dan `amount`. Untuk pengeluaran atau pembayaran dari laci, sertakan `cash_movement_id` kas keluar dengan cabang, tanggal dan nominal sama. Satu mutasi hanya bisa dipakai sekali.
+  - `photo` mewajibkan foto. Unggah JPEG, PNG atau WebP maksimal 4 MB lewat multipart. Hanya owner dapat mengunduh lewat `GET /admin/finance/{entry}/photo`.

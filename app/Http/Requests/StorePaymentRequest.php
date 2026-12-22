@@ -23,10 +23,13 @@ class StorePaymentRequest extends FormRequest
                 'required',
                 Rule::enum(PaymentMethod::class)->only([
                     PaymentMethod::Cash,
+                    PaymentMethod::Split,
                     PaymentMethod::QrisStatic,
                 ]),
             ],
+            'qris_amount' => ['required_if:method,split', 'prohibited_unless:method,split', 'nullable', 'integer', 'min:1'],
             'cash_received' => [
+                'required_if:method,split',
                 'nullable',
                 'integer',
                 'min:0',

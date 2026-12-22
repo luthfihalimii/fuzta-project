@@ -106,6 +106,8 @@ class PurchaseOrderController extends Controller
             $data['reference'] ?? null,
             array_values(array_map(fn (array $line) => [
                 'purchase_order_item_id' => (int) $line['purchase_order_item_id'],
+                'batch_code' => $line['batch_code'] ?? null,
+                'expires_on' => $line['expires_on'] ?? null,
                 'quantity' => (int) $line['quantity'],
             ], $data['items'])),
         );

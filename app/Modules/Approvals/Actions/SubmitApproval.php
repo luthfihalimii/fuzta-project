@@ -58,6 +58,8 @@ class SubmitApproval
             'lines' => array_map(fn (array $line): array => [
                 'ingredient' => $line['ingredient']->name,
                 'unit' => $line['unit_code'],
+                'batch_code' => $line['batch_code'],
+                'expires_on' => $line['expires_on'],
                 'quantity' => $line['quantity'],
                 'unit_price' => $line['unit_price'],
             ], $prepared['lines']),

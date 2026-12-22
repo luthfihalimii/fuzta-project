@@ -106,3 +106,26 @@ test('failed status update leaves ticket available for retry', async ({
     await expect(page.getByRole('alert')).toContainText('Perubahan ditolak');
     await expect(button).toBeEnabled();
 });
+
+test('kitchen warns offline and refreshes after reconnection', async ({
+    page,
+    context,
+}) => {
+    await page.route('**/kitchen/orders?*', (route) =>
+        route.fulfill({ json: { orders: [] } }),
+    );
+    await page.goto('/kitchen');
+    await page.getByRole('button', { name: 'Menu dapur' }).click();
+    await page.getByRole('button', { name: 'Uji suara pesanan' }).click();
+    await expect(
+        page.getByText(/periksa volume perangkat|Izinkan suara/i),
+    ).toBeVisible();
+    await context.setOffline(true);
+    await expect(page.getByText(/Internet terputus/)).toBeVisible();
+    const sync = page.waitForResponse((r) =>
+        r.url().includes('/kitchen/orders?'),
+    );
+    await context.setOffline(false);
+    await sync;
+    await expect(page.getByText(/Internet terputus/)).toBeHidden();
+});

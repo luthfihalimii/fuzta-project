@@ -36,27 +36,20 @@ class PaymentController extends Controller
         Order $order,
         MarkOrderPaid $markOrderPaid,
     ): JsonResponse|RedirectResponse {
-        if ($order->payment_status === PaymentStatus::Paid) {
-            $this->authorize('view', $order);
-
-            return $this->respond($request, $order->refresh(), 'Pesanan sudah dibayar.');
-        }
-
-        $this->authorize('pay', $order);
-
+        $paid = $order->payment_status === PaymentStatus::Paid;
+        $this->authorize($paid ? 'view' : 'pay', $order);
         $validated = $request->validated();
-        $cashReceived = isset($validated['cash_received'])
-            ? (int) $validated['cash_received']
-            : null;
-
-        ($markOrderPaid)(
-            $order,
-            $request->user(),
-            PaymentMethod::from($validated['method']),
-            $cashReceived,
+        $method = PaymentMethod::from($validated['method']);
+        $cashReceived = isset($validated['cash_received']) ? (int) $validated['cash_received'] : null;
+        $qrisAmount = isset($validated['qris_amount']) ? (int) $validated['qris_amount'] : null;
+        $payment = $paid ? $order->payment : $markOrderPaid(
+            $order, $request->user(), $method, $cashReceived, $qrisAmount,
         );
 
-        return $this->respond($request, $order->refresh(), 'Pembayaran berhasil.');
+        abort_if($payment?->method !== $method || $payment->cash_received !== $cashReceived
+            || $payment->qris_amount !== $qrisAmount, 409, 'Pembayaran sudah tercatat dengan rincian berbeda. Periksa struk.');
+
+        return $this->respond($request, $order->refresh(), $paid ? 'Pesanan sudah dibayar.' : 'Pembayaran berhasil.');
     }
 
     private function respond(

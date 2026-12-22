@@ -24,6 +24,8 @@ type Approval = {
               arrival: string;
               reference: string | null;
               lines: {
+                  batch_code?: string;
+                  expires_on?: string;
                   ingredient: string;
                   unit: string;
                   quantity: number;
@@ -172,6 +174,10 @@ function showReject(id: number): void {
                             {{ line.ingredient }}, {{ line.quantity }}
                             {{ line.unit }} ×
                             {{ formatRupiah(line.unit_price) }}
+                            <span v-if="line.batch_code">
+                                · Batch {{ line.batch_code }} · Kedaluwarsa
+                                {{ line.expires_on }}</span
+                            >
                         </li>
                     </ul>
                     <p class="font-semibold">

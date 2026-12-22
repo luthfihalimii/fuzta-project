@@ -7,6 +7,7 @@ use App\Modules\Ordering\Enums\OrderChannel;
 use App\Modules\Ordering\Enums\OrderStatus;
 use App\Modules\Ordering\Models\Order;
 use App\Modules\Payments\Enums\PaymentStatus;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
 use RuntimeException;
@@ -33,23 +34,38 @@ class CreateBiteshipShipment
         return $order->channel === OrderChannel::Delivery
             && $order->status === OrderStatus::Ready
             && $order->payment_status === PaymentStatus::Paid
+            && ! $order->shipment_claim_until?->isFuture()
+            && self::hasFunds($order)
             && ($order->biteship_order_id === null
                 ? in_array($order->delivery_status, ['failed', 'booking_unknown'], true)
                 : $order->delivery_status === 'status_unknown');
+    }
+
+    private static function hasFunds(Order $order): bool
+    {
+        // Tetap periksa status booking yang sudah ada, meski dana sudah dikembalikan.
+        return $order->biteship_order_id !== null || $order->payment?->refundableAmount() > 0;
     }
 
     public function __invoke(Order $order): void
     {
         $now = now()->startOfSecond();
         $claimUntil = $now->copy()->addSeconds(60);
-        $claimed = Order::query()->whereKey($order->id)
-            ->where('channel', OrderChannel::Delivery)
-            ->where('status', OrderStatus::Ready)
-            ->where('payment_status', PaymentStatus::Paid)
-            ->where(fn ($query) => $query->whereNull('biteship_order_id')->orWhere('delivery_status', 'status_unknown'))
-            ->whereNotNull('delivery_area_id')->where('delivery_area_id', '!=', '')
-            ->where(fn ($query) => $query->whereNull('shipment_claim_until')->orWhere('shipment_claim_until', '<=', $now))
-            ->update(['shipment_claim_until' => $claimUntil]);
+        $claimed = DB::transaction(function () use ($order, $now, $claimUntil): int {
+            $locked = Order::query()->lockForUpdate()->find($order->id);
+            if (! $locked || ! self::hasFunds($locked)) {
+                return 0;
+            }
+
+            return Order::query()->whereKey($order->id)
+                ->where('channel', OrderChannel::Delivery)
+                ->where('status', OrderStatus::Ready)
+                ->where('payment_status', PaymentStatus::Paid)
+                ->where(fn ($query) => $query->whereNull('biteship_order_id')->orWhere('delivery_status', 'status_unknown'))
+                ->whereNotNull('delivery_area_id')->where('delivery_area_id', '!=', '')
+                ->where(fn ($query) => $query->whereNull('shipment_claim_until')->orWhere('shipment_claim_until', '<=', $now))
+                ->update(['shipment_claim_until' => $claimUntil]);
+        });
 
         if ($claimed !== 1) {
             return;

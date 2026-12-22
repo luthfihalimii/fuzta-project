@@ -591,6 +591,13 @@ onUnmounted(() => {
                         Dana tambahan belum direkonsiliasi
                         <Money :value="order.unreconciled_late_amount" />
                     </p>
+                    <a
+                        v-for="proof in order.refund_proofs"
+                        :key="proof.id"
+                        class="block py-3 font-semibold break-words text-brand underline"
+                        :href="`/admin/orders/${order.id}/refunds/${proof.id}/proof`"
+                        >Unduh bukti refund {{ proof.reference }}</a
+                    >
                     <RefundForm
                         v-if="
                             refundingOrder === order.id &&
@@ -598,6 +605,7 @@ onUnmounted(() => {
                         "
                         :order-id="order.id"
                         :remaining="order.refund_remaining"
+                        :qris-remaining="order.qris_remaining"
                         @recorded="onRefundRecorded"
                         @cancel="refundingOrder = null"
                     />

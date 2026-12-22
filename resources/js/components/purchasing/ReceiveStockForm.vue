@@ -30,6 +30,8 @@ type FormRow = {
     unit_id: number | null;
     quantity: string | number;
     unit_price: string | number;
+    batch_code: string;
+    expires_on: string;
 };
 
 const props = defineProps<{
@@ -51,6 +53,8 @@ function emptyRow(): FormRow {
         unit_id: null,
         quantity: 1,
         unit_price: 0,
+        batch_code: '',
+        expires_on: '',
     };
 }
 
@@ -173,6 +177,8 @@ function submit(): void {
                 ingredient_id: row.ingredient_id,
                 unit_id: row.unit_id,
                 quantity: Math.trunc(Number(row.quantity)),
+                batch_code: row.batch_code || null,
+                expires_on: row.expires_on || null,
                 unit_price: Math.trunc(Number(row.unit_price)),
             })),
         },
@@ -195,14 +201,17 @@ function submit(): void {
 </script>
 
 <template>
-    <section class="rounded-2xl border border-line bg-white p-5">
-        <h2 class="font-semibold text-ink">Ajukan penerimaan barang</h2>
-        <p class="mt-1 text-sm text-muted">
-            Stok bertambah setelah owner menyetujui pengajuan.
+    <section
+        class="rounded-2xl border border-line bg-white p-4 wrap-anywhere sm:p-6 [&_button]:text-base [&_label]:min-w-0 [&_label>span]:text-base"
+    >
+        <h2 class="text-xl font-semibold text-ink">Barang yang diterima</h2>
+        <p class="mt-1 text-base text-muted">
+            Stok bertambah setelah pemilik menyetujui pembelian. Pembayaran
+            dicatat terpisah.
         </p>
 
         <form class="mt-4 space-y-4" @submit.prevent="submit">
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <Select
                     v-if="props.canChooseBranch && branchOptions.length > 0"
                     v-model="branchId"
@@ -230,7 +239,7 @@ function submit(): void {
                 />
                 <Input
                     v-model="reference"
-                    label="No. referensi (opsional)"
+                    label="Nomor nota (opsional)"
                     placeholder="Contoh: INV-2026-001"
                     :error="errors.reference"
                 />
@@ -240,7 +249,7 @@ function submit(): void {
                 <div
                     v-for="(row, index) in rows"
                     :key="index"
-                    class="grid items-end gap-3 rounded-xl border border-line bg-canvas/50 p-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto_auto]"
+                    class="grid grid-cols-1 items-end gap-3 rounded-xl border border-line bg-canvas/50 p-3 sm:grid-cols-2 lg:grid-cols-4"
                 >
                     <Select
                         :model-value="row.ingredient_id"
@@ -275,10 +284,49 @@ function submit(): void {
                         :min="0"
                         :step="1"
                         inputmode="numeric"
-                        label="Harga satuan"
+                        label="Harga satuan (Rp)"
                         :error="errors[`items.${index}.unit_price`]"
                         required
                     />
+                    <details
+                        class="sm:col-span-2"
+                        :open="
+                            !!(
+                                errors[`items.${index}.batch_code`] ||
+                                errors[`items.${index}.expires_on`]
+                            )
+                        "
+                    >
+                        <summary
+                            class="min-h-12 cursor-pointer py-3 font-semibold text-brand hover:underline"
+                        >
+                            Nomor batch dan kedaluwarsa
+                            {{
+                                row.batch_code || row.expires_on
+                                    ? '· ' + (row.batch_code || 'Belum lengkap')
+                                    : '(opsional)'
+                            }}
+                        </summary>
+                        <p class="mb-3 text-muted">
+                            Jika ada, isi kedua data sesuai kemasan.
+                        </p>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            <Input
+                                v-model="row.batch_code"
+                                label="Nomor batch"
+                                :required="!!row.expires_on"
+                                :error="errors[`items.${index}.batch_code`]"
+                            />
+                            <Input
+                                v-model="row.expires_on"
+                                label="Kedaluwarsa"
+                                :min="receivedAt"
+                                :required="!!row.batch_code"
+                                type="date"
+                                :error="errors[`items.${index}.expires_on`]"
+                            />
+                        </div>
+                    </details>
                     <p
                         class="min-h-12 text-right text-sm leading-[3rem] font-semibold whitespace-nowrap text-ink tabular-nums"
                     >
@@ -286,7 +334,7 @@ function submit(): void {
                     </p>
                     <button
                         type="button"
-                        :disabled="rows.length <= 1"
+                        v-if="rows.length > 1"
                         class="inline-flex min-h-12 items-center justify-center rounded-xl border border-line px-3 text-sm font-semibold text-muted transition hover:bg-white hover:text-danger disabled:cursor-not-allowed disabled:opacity-40"
                         @click="removeRow(index)"
                     >
@@ -302,10 +350,10 @@ function submit(): void {
                     :disabled="props.ingredients.length === 0"
                     @click="addRow"
                 >
-                    Tambah baris
+                    Tambah bahan
                 </Button>
                 <p class="text-sm text-muted">
-                    Total sementara:
+                    Total pembelian
                     <span class="text-base font-bold text-ink tabular-nums">
                         {{ formatRupiah(grandTotal) }}
                     </span>

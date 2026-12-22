@@ -4,6 +4,7 @@ namespace App\Modules\Inventory\Models;
 
 use App\Models\User;
 use App\Modules\Branches\Models\Branch;
+use App\Modules\Inventory\Actions\LotLedger;
 use App\Modules\Inventory\Enums\StockMovementType;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -20,6 +21,8 @@ use LogicException;
     'reference_type',
     'reference_id',
     'actor_id',
+    'batch_code',
+    'expires_on',
 ])]
 class StockMovement extends Model
 {
@@ -39,6 +42,7 @@ class StockMovement extends Model
 
     protected static function booted(): void
     {
+        static::created(LotLedger::record(...));
         static::updating(function (): void {
             throw new LogicException('Stock movements are append-only and cannot be updated.');
         });

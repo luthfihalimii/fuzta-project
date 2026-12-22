@@ -153,6 +153,7 @@ void main() {
       await tap('Keju');
       await tap('Tambah · Rp55.000');
       await tap('Lanjut ke checkout');
+      expect(find.text('Periksa pesanan'), findsOneWidget);
       await tap('Periksa total');
       expect(find.text('Periksa nomor HP.'), findsOneWidget);
       await t.enterText(find.byType(TextFormField).first, 'Pelanggan');

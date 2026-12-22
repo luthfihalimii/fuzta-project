@@ -29,6 +29,8 @@ class StorePurchaseRequest extends FormRequest
             'items' => ['required', 'array', 'min:1'],
             'items.*.ingredient_id' => ['required', 'integer', 'exists:ingredients,id'],
             'items.*.unit_id' => ['required', 'integer', 'exists:units,id'],
+            'items.*.batch_code' => ['nullable', 'string', 'max:80', 'required_with:items.*.expires_on'],
+            'items.*.expires_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:received_at', 'required_with:items.*.batch_code'],
             'items.*.quantity' => ['required', 'integer', 'min:1'],
             'items.*.unit_price' => ['required', 'integer', 'min:0'],
         ];

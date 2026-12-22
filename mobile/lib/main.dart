@@ -733,7 +733,12 @@ class _StoreState extends State<Store> {
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
                                   children: [
-                                    amount('Subtotal menu', total),
+                                    if (branch != null)
+                                      Text(
+                                        "${branch!['name']} · $count item",
+                                        style: bold,
+                                      ),
+                                    amount('Harga menu', total),
                                     if (!open)
                                       Text(
                                         error ??

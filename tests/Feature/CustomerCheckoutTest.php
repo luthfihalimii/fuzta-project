@@ -48,6 +48,27 @@ class CustomerCheckoutTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_missing_doku_blocks_delivery_before_booking_but_allows_cashier_pickup(): void
+    {
+        config(['services.doku.secret_key' => null]);
+        $branch = $this->deliveryBranch();
+        $product = $this->availableProductAt($branch);
+        $this->getJson('/api/v1/branches')->assertJsonFragment(['supports_delivery' => false]);
+        $payload = $this->deliveryPayload($branch, $product);
+        $this->postJson('/api/v1/checkout/quote', [
+            'branch_id' => $branch->id, 'fulfillment' => 'delivery',
+            'items' => $payload['items'], 'destination_area_id' => $payload['delivery_area_id'],
+        ])->assertJsonValidationErrors('fulfillment');
+        $this->withHeader('Idempotency-Key', 'delivery-off')->postJson('/api/v1/orders', $payload)
+            ->assertJsonValidationErrors('fulfillment');
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertDatabaseCount('stock_reservations', 0);
+        $this->withHeader('Idempotency-Key', 'pickup-off')->postJson('/api/v1/orders', $this->pickupPayload($branch, $product))
+            ->assertCreated()->assertJsonPath('pay_at_counter', true)->assertJsonPath('order.payment_status', 'unpaid')->assertJsonPath('payment_url', null);
+        $this->assertDatabaseCount('payments', 0);
+        Http::assertNothingSent();
+    }
+
     public function test_pickup_quote_returns_zero_fee_without_calling_biteship(): void
     {
         $branch = Branch::factory()->create();

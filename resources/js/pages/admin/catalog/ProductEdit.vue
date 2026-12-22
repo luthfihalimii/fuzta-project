@@ -24,6 +24,7 @@ type ProductData = {
     name: string;
     description: string | null;
     base_price: number;
+    kitchen_minutes: number | null;
     weight_grams: number | null;
     is_active: boolean;
     image_url: string | null;
@@ -96,6 +97,7 @@ const form = useForm({
     name: props.product?.name ?? '',
     description: props.product?.description ?? '',
     base_price: props.product?.base_price ?? 0,
+    kitchen_minutes: String(props.product?.kitchen_minutes ?? ''),
     weight_grams: String(props.product?.weight_grams ?? ''),
     is_active: props.product?.is_active ?? true,
     variants: initialVariants,
@@ -383,6 +385,14 @@ function submit(): void {
                                 Dipakai jika produk tidak punya varian.
                             </span>
                         </label>
+                        <Input
+                            v-model="form.kitchen_minutes"
+                            label="Target dapur (menit, kosong mengikuti pengaturan dapur)"
+                            type="number"
+                            min="1"
+                            max="1440"
+                            :error="errorFor('kitchen_minutes')"
+                        />
 
                         <label class="block">
                             <span

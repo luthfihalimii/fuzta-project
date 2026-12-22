@@ -25,6 +25,7 @@ class UpdateProductRequest extends FormRequest
             'category_id' => ['sometimes', 'required', 'integer', 'exists:categories,id'],
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'description' => ['sometimes', 'nullable', 'string', 'max:2000'],
+            'kitchen_minutes' => ['nullable', 'integer', 'min:1', 'max:1440'],
             'base_price' => ['sometimes', 'required', 'integer', 'min:0'],
             'weight_grams' => ['sometimes', 'nullable', 'integer', 'between:1,20000'],
             'is_active' => ['sometimes', 'boolean'],

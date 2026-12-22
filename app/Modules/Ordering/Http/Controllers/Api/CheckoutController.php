@@ -61,6 +61,12 @@ class CheckoutController extends Controller
      */
     private function quoteFor(int $branchId, ?string $destinationAreaId, array $items): array|JsonResponse
     {
+        if ($destinationAreaId !== null && ! CreateDokuPayment::configured()) {
+            throw ValidationException::withMessages([
+                'fulfillment' => 'Pengiriman belum tersedia. Silakan pilih ambil di cabang.',
+            ]);
+        }
+
         try {
             return ($this->quoteDelivery)($branchId, $destinationAreaId, $items);
         } catch (InvalidArgumentException) {
@@ -145,22 +151,17 @@ class CheckoutController extends Controller
             $order = ($this->createCustomerOrder)($data, $deliveryFee);
         }
 
-        // DOKU belum dikonfigurasi (kredensial kosong): pesanan tetap diterima
-        // sebagai unpaid (bayar di kasir), bukan 502 permanen.
-        $dokuConfigured = filled(config('services.doku.client_id')) && filled(config('services.doku.secret_key'));
-        $payment = null;
-
-        if ($dokuConfigured) {
-            try {
-                $payment = ($this->createDokuPayment)($order);
-            } catch (RuntimeException|ConnectionException) {
-                // DOKU down/miskonfigurasi: order tetap aman (unpaid, tanpa payment
-                // row palsu). Client retry dengan Idempotency-Key yang sama.
-                return response()->json([
-                    'message' => 'Pembayaran online sedang tidak tersedia. Coba lagi dengan Idempotency-Key yang sama.',
-                    'token' => $order->public_token,
-                ], 502);
-            }
+        try {
+            $payment = CreateDokuPayment::configured() || $isDelivery || $order->doku_request_id !== null
+                ? ($this->createDokuPayment)($order)
+                : $order->payment;
+        } catch (RuntimeException|ConnectionException) {
+            // DOKU down/miskonfigurasi: order tetap aman (unpaid, tanpa payment
+            // row palsu). Client retry dengan Idempotency-Key yang sama.
+            return response()->json([
+                'message' => 'Pembayaran online sedang tidak tersedia. Coba lagi dengan Idempotency-Key yang sama.',
+                'token' => $order->public_token,
+            ], 502);
         }
 
         $status = $order->wasRecentlyCreated ? 201 : 200;
@@ -168,6 +169,7 @@ class CheckoutController extends Controller
         return response()->json([
             'order' => ($this->payload)($order->refresh()),
             'token' => $order->public_token,
+            'pay_at_counter' => ! $isDelivery && $payment === null && ! CreateDokuPayment::configured(),
             'payment_url' => $payment?->status === PaymentStatus::Pending ? $payment->payment_url : null,
             'payment_expires_at' => $payment?->status === PaymentStatus::Pending ? $payment->expires_at?->toIso8601String() : null,
         ], $status);

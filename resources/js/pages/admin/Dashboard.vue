@@ -5,6 +5,7 @@ import DashboardAi from '@/components/admin/DashboardAi.vue';
 import SalesOverview, {
     type SalesOverviewProps,
 } from '@/components/admin/SalesOverview.vue';
+import { formatRupiah } from '@/lib/money';
 import StaffIcon from '@/components/StaffIcon.vue';
 import StaffLayout from '@/layouts/StaffLayout.vue';
 
@@ -22,6 +23,16 @@ type LowStockRow = {
 const props = defineProps<
     SalesOverviewProps & {
         ai_enabled: boolean;
+        today: string;
+        pending_approvals: number;
+        overview: {
+            id: number;
+            name: string;
+            profit: number | null;
+            expired: number;
+            expiring: number;
+            due: number;
+        }[];
         low_stock: LowStockRow[];
         transfers_awaiting_receipt: number;
         shift_attention: {
@@ -49,6 +60,16 @@ const rows = computed(() => {
 });
 const metrics = computed(() => [
     {
+        label: 'Pengajuan perlu persetujuan',
+        value: props.pending_approvals,
+        href: '/admin/approvals',
+    },
+    {
+        label: 'Bahan habis atau menipis',
+        value: props.low_stock.length,
+        href: '#stock-title',
+    },
+    {
         label: 'Transfer menunggu penerimaan',
         value: props.transfers_awaiting_receipt,
         href: '/admin/stock/transfers?status=dispatched#daftar-transfer',
@@ -59,7 +80,7 @@ const metrics = computed(() => [
         href: '/admin/shifts?status=open',
     },
     {
-        label: 'Shift perlu rekonsiliasi',
+        label: 'Kas shift perlu diperiksa',
         value: props.shift_attention.unreconciled,
         href: '/admin/shifts?status=unreconciled',
     },
@@ -79,6 +100,11 @@ const metrics = computed(() => [
                 <h1 class="text-3xl font-medium tracking-tight sm:text-4xl">
                     Dashboard Pemilik
                 </h1>
+                <a
+                    href="#perhatian"
+                    class="py-3 font-semibold text-brand underline xl:hidden"
+                    >Lihat laba dan peringatan</a
+                >
                 <div
                     class="flex w-full gap-2 text-sm font-medium sm:w-auto sm:gap-3"
                 >
@@ -110,14 +136,71 @@ const metrics = computed(() => [
                 :trend="trend"
                 :top_product="top_product"
             >
-                <section class="border border-line p-4 sm:p-5">
-                    <h2 class="text-lg font-medium">Operasional</h2>
-                    <p class="mt-1 mb-3 text-sm text-muted">Semua cabang</p>
-                    <Link
-                        v-for="metric in metrics"
+                <section
+                    id="perhatian"
+                    class="scroll-mt-24 border border-line p-4 wrap-anywhere sm:p-5"
+                >
+                    <h2 class="text-xl font-bold">Perlu perhatian</h2>
+                    <p class="mt-1 mb-3 text-muted">Semua cabang</p>
+                    <div
+                        v-for="b in overview"
+                        :key="b.id"
+                        class="border-t border-line py-3"
+                    >
+                        <Link
+                            :href="`/admin/finance?branch=${b.id}&from=${today}&to=${today}`"
+                            class="block py-1 hover:underline"
+                        >
+                            <strong>{{ b.name }}</strong>
+                            <p class="font-semibold text-brand">
+                                {{
+                                    b.profit === null
+                                        ? 'Biaya hari ini belum lengkap'
+                                        : b.profit === 0
+                                          ? 'Hari ini impas'
+                                          : (b.profit < 0
+                                                ? 'Perkiraan rugi hari ini '
+                                                : 'Perkiraan laba hari ini ') +
+                                            formatRupiah(Math.abs(b.profit))
+                                }}
+                            </p>
+                            <p v-if="b.due" class="font-semibold text-danger">
+                                {{ b.due }} tagihan jatuh tempo atau terlambat
+                            </p>
+                            <span class="underline">Lihat keuangan</span>
+                        </Link>
+                        <Link
+                            v-if="b.expired || b.expiring"
+                            :href="'/admin/stock/production?branch=' + b.id"
+                            class="block py-2 font-semibold text-danger underline"
+                        >
+                            <span v-if="b.expired" class="block"
+                                >Pisahkan {{ b.expired }} batch
+                                kedaluwarsa</span
+                            >
+                            <span v-if="b.expiring"
+                                >{{ b.expiring }} batch mencapai batas pakai
+                                dalam 7 hari</span
+                            ></Link
+                        >
+                    </div>
+                    <p
+                        v-if="
+                            !metrics.some((m) => m.value) &&
+                            !overview.some(
+                                (b) => b.due || b.expired || b.expiring,
+                            )
+                        "
+                        class="py-2"
+                    >
+                        Tidak ada peringatan saat ini.
+                    </p>
+                    <component
+                        :is="metric.href.startsWith('#') ? 'a' : Link"
+                        v-for="metric in metrics.filter((m) => m.value > 0)"
                         :key="metric.label"
                         :href="metric.href"
-                        class="flex min-h-14 items-center gap-3 border-t border-line py-2 text-sm hover:bg-canvas"
+                        class="flex min-h-14 items-center gap-3 border-t border-line py-2 text-base hover:bg-canvas"
                     >
                         <span
                             class="min-w-8 text-center text-xl font-medium tabular-nums"
@@ -126,7 +209,7 @@ const metrics = computed(() => [
                         >
                         <span class="flex-1">{{ metric.label }}</span>
                         <StaffIcon name="arrow" />
-                    </Link>
+                    </component>
                 </section>
             </SalesOverview>
             <DashboardAi v-if="ai_enabled" :branches="branches" />
@@ -134,7 +217,7 @@ const metrics = computed(() => [
                 <div class="flex flex-wrap items-center justify-between gap-4">
                     <h2
                         id="stock-title"
-                        class="text-2xl font-medium tracking-tight"
+                        class="scroll-mt-24 text-2xl font-medium tracking-tight"
                     >
                         Stok perlu perhatian
                         <span

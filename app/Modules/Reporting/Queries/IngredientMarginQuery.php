@@ -21,12 +21,13 @@ class IngredientMarginQuery
     public function __construct(private readonly SupplierPriceHistory $history) {}
 
     /**
-     * @return array{order_count: int, net_revenue: int, known_ingredient_cost: int, gross_margin: ?int, incomplete_orders: int}
+     * @return array{order_count: int, net_revenue: int, known_ingredient_cost: int, gross_margin: ?int, incomplete_orders: int, menus?: list<array<string,mixed>>}
      */
-    public function __invoke(CarbonImmutable $from, CarbonImmutable $to, ?int $branchId): array
+    public function __invoke(CarbonImmutable $from, CarbonImmutable $to, ?int $branchId, bool $withMenus = false): array
     {
         $revenue = BigRational::zero();
         $cost = BigRational::zero();
+        $menus = [];
         $orderCount = 0;
         $incompleteOrders = 0;
 
@@ -34,18 +35,21 @@ class IngredientMarginQuery
             ->whereBetween('created_at', [$from->utc(), $to->utc()])
             ->when($branchId !== null, fn ($query) => $query->where('branch_id', $branchId))
             ->whereIn('payment_status', [PaymentStatus::Paid, PaymentStatus::Voided])
+            ->when($withMenus, fn ($q) => $q->with('items'))
             ->with(['payment.refunds', 'payment.events' => fn ($events) => $events->where('type', PaymentEventType::LatePaid)])
             ->withExists(['statusEvents as was_prepared' => fn ($events) => $events->where(
                 fn ($status) => $status
                     ->whereIn('to_status', [OrderStatus::Preparing, OrderStatus::Ready, OrderStatus::Completed])
                     ->orWhereIn('from_status', [OrderStatus::Preparing, OrderStatus::Ready, OrderStatus::Completed]),
             )])
-            ->chunkById(200, function (Collection $orders) use (&$revenue, &$cost, &$orderCount, &$incompleteOrders): void {
+            ->chunkById(200, function (Collection $orders) use (&$revenue, &$cost, &$orderCount, &$incompleteOrders, &$menus, $withMenus): void {
                 [$consumptions, $returns] = $this->movements($orders->modelKeys());
 
                 foreach ($orders as $order) {
                     $orderCount++;
-                    $revenue = $revenue->plus($this->merchandiseRevenue($order));
+                    $net = $this->merchandiseRevenue($order);
+                    $revenue = $revenue->plus($net);
+                    $rates = [];
                     $usage = $consumptions->get($order->id, collect());
                     $restored = $returns->get($order->id, collect())->mapWithKeys(
                         fn ($movement) => [$this->ingredientKey($movement) => (int) $movement->quantity],
@@ -64,24 +68,44 @@ class IngredientMarginQuery
                         $restored->put($key, $restored->get($key, 0) - $returned);
                         $retained = $used - $returned;
 
+                        $rates[$movement->ingredient_id] = BigRational::zero();
                         if ($retained === 0) {
                             continue;
                         }
 
-                        if ($movement->base_quantity === null) {
+                        if ($movement->base_quantity === null || $movement->line_total === null) {
                             $incomplete = true;
 
                             continue;
                         }
 
-                        $cost = $cost->plus(BigRational::ofFraction(
-                            (string) $movement->line_total,
-                            (string) $movement->base_quantity,
-                        )->multipliedBy($retained));
+                        $unitRate = BigRational::ofFraction((string) $movement->line_total, (string) $movement->base_quantity);
+                        $cost = $cost->plus($unitRate->multipliedBy($retained));
+                        $rates[$movement->ingredient_id] = $unitRate->multipliedBy($retained)->dividedBy($used);
                     }
 
-                    if ($incomplete || $restored->contains(fn (int $quantity) => $quantity > 0)) {
+                    $incomplete = $incomplete || $restored->contains(fn (int $quantity) => $quantity > 0);
+                    if ($incomplete) {
                         $incompleteOrders++;
+                    }
+                    if ($withMenus && $expectsUsage) {
+                        $total = $order->items->sum('line_total');
+                        foreach ($order->items as $item) {
+                            $key = $item->product_id.':'.$item->product_name;
+                            $menus[$key] ??= ['name' => $item->product_name, 'revenue' => BigRational::zero(), 'cost' => BigRational::zero(), 'missing' => false];
+                            if ($total > 0) {
+                                $menus[$key]['revenue'] = $menus[$key]['revenue']->plus($net->multipliedBy($item->line_total)->dividedBy($total));
+                            }
+                            $recipe = $item->recipe_quantities;
+                            if ($incomplete || ! $recipe || array_diff_key($recipe, $rates)) {
+                                $menus[$key]['missing'] = true;
+
+                                continue;
+                            }
+                            foreach ($recipe as $id => $qty) {
+                                $menus[$key]['cost'] = $menus[$key]['cost']->plus($rates[$id]->multipliedBy($qty));
+                            }
+                        }
                     }
                 }
             });
@@ -97,6 +121,12 @@ class IngredientMarginQuery
                 ? $revenue->minus($cost)->toScale(0, RoundingMode::HalfUp)->toInt()
                 : null,
             'incomplete_orders' => $incompleteOrders,
+            ...($withMenus ? ['menus' => array_map(fn (array $row) => [
+                'name' => $row['name'],
+                'revenue' => $row['revenue']->toScale(0, RoundingMode::HalfUp)->toInt(),
+                'cost' => $row['missing'] ? null : $row['cost']->toScale(0, RoundingMode::HalfUp)->toInt(),
+                'margin' => $row['missing'] ? null : $row['revenue']->minus($row['cost'])->toScale(0, RoundingMode::HalfUp)->toInt(),
+            ], array_values($menus))] : []),
         ];
     }
 
@@ -127,17 +157,15 @@ class IngredientMarginQuery
      */
     private function movements(array $orderIds): array
     {
-        $latest = $this->history->rows()
+        $latest = $this->history->costs()
             ->whereColumn('supplier_prices.branch_id', 'usage.branch_id')
             ->whereColumn('supplier_prices.ingredient_id', 'usage.ingredient_id')
             ->whereColumn('supplier_prices.base_unit_id', 'usage.unit_id')
             ->whereColumn('supplier_prices.receipt_movement_id', '<', 'usage.id')
             ->whereColumn('supplier_prices.recorded_at', '<=', 'usage.created_at')
             ->whereRaw("supplier_prices.received_at <= ((usage.created_at AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Jakarta')::date")
-            ->where('supplier_prices.line_total', '>=', 0)
             ->orderByDesc('supplier_prices.received_at')
             ->orderByDesc('supplier_prices.receipt_movement_id')
-            ->orderByDesc('supplier_prices.purchase_item_id')
             ->limit(1)
             ->select(['supplier_prices.line_total', 'supplier_prices.base_quantity']);
 

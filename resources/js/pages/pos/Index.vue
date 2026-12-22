@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage, usePoll } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, ref, onMounted, onUnmounted, watch } from 'vue';
 import Button from '@/components/Button.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import Input from '@/components/Input.vue';
@@ -77,6 +77,7 @@ const props = defineProps<{
     canChooseBranch: boolean;
     categories: PosCategory[];
     products: PosProduct[];
+    bestSellers: number[];
     ordersUrl: string;
     shift: ShiftSummaryData | null;
     shift_window: ShiftWindow | null;
@@ -164,13 +165,185 @@ function setPendingOrder(order: PendingOrder | null): void {
     }
 }
 
+const online = ref(true);
+const draftKey = pendingStorageKey + '_drafts';
+type Draft = ReturnType<typeof orderPayload>;
+const held = ref<Draft[]>([]);
+const storageError = ref('');
+
+function updateConnection(): void {
+    online.value = navigator.onLine;
+}
+
+function restoreDraft(draft: Draft): boolean {
+    try {
+        if (
+            draft.branch_id !== props.branch?.id ||
+            !['dine_in', 'takeaway'].includes(draft.channel)
+        )
+            throw new Error();
+        const lines = draft.items.map((item) => {
+            const product = props.products.find(
+                (p) => p.id === item.product_id,
+            );
+            if (
+                !product ||
+                !Number.isInteger(item.quantity) ||
+                item.quantity < 1 ||
+                item.quantity > 99
+            )
+                throw new Error();
+            const variant =
+                product.variants.find((v) => v.id === item.variant_id) ?? null;
+            if (
+                (!variant && item.variant_id !== null) ||
+                (!variant && product.variants.length)
+            )
+                throw new Error();
+            const options = product.modifier_groups.flatMap(
+                (group) => group.modifiers,
+            );
+            const modifiers = item.modifier_ids.map((id) => {
+                const modifier = options.find((option) => option.id === id);
+                if (!modifier) throw new Error();
+                return modifier;
+            });
+            return {
+                key: newKey(),
+                product,
+                variant,
+                modifiers,
+                quantity: item.quantity,
+                note: item.note ?? '',
+            };
+        });
+        cart.value = lines;
+        channel.value = draft.channel;
+        tableNumber.value = draft.table_number ?? '';
+        customerName.value = draft.customer_name ?? '';
+        orderNote.value = draft.note ?? '';
+        return true;
+    } catch {
+        storageError.value =
+            'Menu draf berubah atau tidak tersedia. Periksa katalog sebelum melanjutkan.';
+        return false;
+    }
+}
+
+function holdOrder(): void {
+    if (!props.branch || !cart.value.length || pendingOrder.value) return;
+    held.value.push(orderPayload(props.branch.id));
+    cart.value = [];
+    tableNumber.value = customerName.value = orderNote.value = '';
+    channel.value = 'takeaway';
+    cartOpen.value = false;
+    successMessage.value = 'Pesanan ditahan di tab ini.';
+}
+
+function resumeOrder(index: number): void {
+    if (
+        cart.value.length ||
+        pendingOrder.value ||
+        !restoreDraft(held.value[index])
+    )
+        return;
+    held.value.splice(index, 1);
+    successMessage.value =
+        'Pesanan dilanjutkan. Periksa harga dan pilihan menu.';
+}
+
+onMounted(() => {
+    updateConnection();
+    window.addEventListener('online', updateConnection);
+    window.addEventListener('offline', updateConnection);
+    watch(
+        () => props.shift?.id,
+        (shiftId, previous, onCleanup) => {
+            if (previous) {
+                cart.value = [];
+                held.value = [];
+                tableNumber.value = customerName.value = orderNote.value = '';
+                channel.value = 'takeaway';
+                cartOpen.value = false;
+            }
+            if (!props.branch) return;
+            const branchId = props.branch.id;
+            try {
+                const raw = sessionStorage.getItem(draftKey);
+                if (!shiftId) {
+                    sessionStorage.removeItem(draftKey);
+                    return;
+                }
+                if (raw) {
+                    const saved = JSON.parse(raw);
+                    if (saved.shiftId !== shiftId) {
+                        sessionStorage.removeItem(draftKey);
+                    } else {
+                        if (
+                            !Array.isArray(saved.held) ||
+                            saved.held.some(
+                                (draft: Draft) => !Array.isArray(draft?.items),
+                            )
+                        )
+                            throw new Error();
+                        held.value = saved.held;
+                        if (
+                            saved.active &&
+                            !restoreDraft(saved.active) &&
+                            Array.isArray(saved.active.items)
+                        )
+                            held.value.push(saved.active);
+                    }
+                }
+            } catch {
+                storageError.value =
+                    'Draf tidak dapat dibaca. Jangan muat ulang sebelum pesanan selesai.';
+            }
+            if (!shiftId) return;
+            onCleanup(
+                watch(
+                    [cart, held, channel, tableNumber, customerName, orderNote],
+                    () => {
+                        try {
+                            if (!cart.value.length && !held.value.length)
+                                sessionStorage.removeItem(draftKey);
+                            else
+                                sessionStorage.setItem(
+                                    draftKey,
+                                    JSON.stringify({
+                                        shiftId,
+                                        active: cart.value.length
+                                            ? orderPayload(branchId)
+                                            : null,
+                                        held: held.value,
+                                    }),
+                                );
+                        } catch {
+                            storageError.value =
+                                'Draf hanya tersedia di halaman ini. Jangan muat ulang.';
+                        }
+                    },
+                    { deep: true },
+                ),
+            );
+        },
+        { immediate: true },
+    );
+});
+onUnmounted(() => {
+    window.removeEventListener('online', updateConnection);
+    window.removeEventListener('offline', updateConnection);
+});
+
 const filteredProducts = computed(() => {
     const query = search.value.trim().toLowerCase();
 
     return props.products.filter((product) => {
         if (
-            selectedCategoryId.value !== null &&
-            product.category_id !== selectedCategoryId.value
+            selectedCategoryId.value === -1
+                ? !props.bestSellers.includes(product.id)
+                : selectedCategoryId.value !== null &&
+                  product.category_id !== selectedCategoryId.value
         ) {
             return false;
         }
@@ -184,6 +357,16 @@ const filteredProducts = computed(() => {
             (product.description ?? '').toLowerCase().includes(query)
         );
     });
+});
+
+const quantities = computed(() => {
+    const counts = new Map<number, number>();
+    for (const line of cart.value)
+        counts.set(
+            line.product.id,
+            (counts.get(line.product.id) ?? 0) + line.quantity,
+        );
+    return counts;
 });
 
 const cartCount = computed(() =>
@@ -475,7 +658,7 @@ function startNewOrder(): void {
 }
 
 async function submitOrder(): Promise<void> {
-    if (submittingOrder.value || !props.branch) {
+    if (!online.value || submittingOrder.value || !props.branch) {
         return;
     }
 
@@ -540,9 +723,10 @@ async function submitOrder(): Promise<void> {
         if (error instanceof HttpError && [409, 422].includes(error.status)) {
             setPendingOrder(null);
         }
-        if (error instanceof HttpError) {
-            orderError.value = error.firstError();
-        }
+        orderError.value =
+            error instanceof HttpError
+                ? error.firstError()
+                : 'Koneksi terputus. Pulihkan pesanan yang sama sebelum membuat pesanan baru.';
     } finally {
         submittingOrder.value = false;
     }
@@ -756,13 +940,62 @@ usePoll(30_000, { only: ['branch', 'branch_schedule', 'can_create_orders'] });
                 :shift="props.unreconciled_shift"
             />
 
-            <ShiftSummary
-                v-if="props.shift"
-                id="shift"
-                class="scroll-mt-20"
-                :shift="props.shift"
-            />
+            <details v-if="props.shift" id="shift" class="scroll-mt-20">
+                <summary
+                    class="min-h-12 cursor-pointer py-3 text-base font-semibold text-brand hover:underline"
+                >
+                    Rincian shift · Kas seharusnya
+                    <Money
+                        :value="
+                            props.shift.expected_cash ??
+                            props.shift.opening_cash
+                        "
+                    />
+                </summary>
+                <ShiftSummary :shift="props.shift" />
+            </details>
 
+            <div
+                v-if="props.shift"
+                class="flex flex-wrap items-center gap-2 text-sm"
+            >
+                <span
+                    role="status"
+                    :class="online ? 'text-success' : 'text-danger'"
+                    >{{
+                        online
+                            ? 'Online'
+                            : 'Offline · Sambungkan internet untuk mengirim pesanan'
+                    }}</span
+                >
+                <span v-if="storageError" role="alert" class="text-danger">{{
+                    storageError
+                }}</span>
+                <Button
+                    v-if="cart.length"
+                    variant="secondary"
+                    :disabled="!!pendingOrder || submittingOrder"
+                    @click="holdOrder"
+                    >Tahan pesanan</Button
+                >
+                <Button
+                    v-for="(draft, index) in held"
+                    :key="index"
+                    variant="secondary"
+                    :disabled="!!cart.length || !!pendingOrder"
+                    @click="resumeOrder(index)"
+                    >Lanjutkan #{{ index + 1 }} ·
+                    {{
+                        draft.table_number ||
+                        draft.customer_name ||
+                        draft.items.length + ' menu'
+                    }}</Button
+                >
+                <span v-if="held.length" class="text-muted"
+                    >Draf hanya di tab dan shift ini. Tahan keranjang aktif
+                    untuk beralih.</span
+                >
+            </div>
             <div
                 v-if="props.shift && props.products.length > 0"
                 class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between"
@@ -780,6 +1013,20 @@ usePoll(30_000, { only: ['branch', 'branch_schedule', 'can_create_orders'] });
                         @click="selectedCategoryId = null"
                     >
                         Semua
+                    </button>
+                    <button
+                        v-if="bestSellers.length"
+                        type="button"
+                        class="min-h-12 shrink-0 rounded-xl px-4 text-sm font-semibold"
+                        :class="
+                            selectedCategoryId === -1
+                                ? 'bg-brand text-white'
+                                : 'border border-line bg-white text-muted'
+                        "
+                        :aria-pressed="selectedCategoryId === -1"
+                        @click="selectedCategoryId = -1"
+                    >
+                        Terlaris
                     </button>
                     <button
                         v-for="category in props.categories"
@@ -831,7 +1078,15 @@ usePoll(30_000, { only: ['branch', 'branch_schedule', 'can_create_orders'] });
                         v-else-if="filteredProducts.length === 0"
                         title="Menu tidak ditemukan"
                         description="Coba kata kunci atau kategori lain."
-                    />
+                        ><Button
+                            variant="secondary"
+                            @click="
+                                search = '';
+                                selectedCategoryId = null;
+                            "
+                            >Tampilkan semua menu</Button
+                        ></EmptyState
+                    >
 
                     <div
                         v-else
@@ -866,7 +1121,7 @@ usePoll(30_000, { only: ['branch', 'branch_schedule', 'can_create_orders'] });
                                 >
                                     Tanpa foto
                                 </span>
-                                <span class="text-sm font-semibold text-ink">
+                                <span class="text-base font-semibold text-ink">
                                     {{ product.name }}
                                 </span>
                                 <span class="mt-0.5 text-xs text-muted">
@@ -876,7 +1131,13 @@ usePoll(30_000, { only: ['branch', 'branch_schedule', 'can_create_orders'] });
                                     }}
                                 </span>
                                 <span
-                                    class="mt-auto pt-3 text-sm font-bold text-brand"
+                                    v-if="quantities.has(product.id)"
+                                    class="mt-1 text-sm font-semibold text-brand"
+                                    >{{ quantities.get(product.id) }} di
+                                    keranjang</span
+                                >
+                                <span
+                                    class="mt-auto pt-3 text-base font-bold text-brand"
                                 >
                                     <span
                                         v-if="product.variants.length > 0"
@@ -902,7 +1163,7 @@ usePoll(30_000, { only: ['branch', 'branch_schedule', 'can_create_orders'] });
                                     v-for="variant in product.variants"
                                     :key="variant.id"
                                     type="button"
-                                    class="flex min-h-11 flex-wrap items-center justify-between gap-x-1 rounded-lg border border-line px-2 py-1 text-left text-xs font-semibold hover:bg-canvas"
+                                    class="flex min-h-12 flex-wrap items-center justify-between gap-x-1 rounded-lg border border-line px-2 py-1 text-left text-base font-semibold hover:bg-canvas"
                                     :aria-label="`Tambah ${variant.name} untuk ${product.name} · ${formatRupiah(variant.price)}`"
                                     @click="addStandardItem(product, variant)"
                                 >
@@ -1117,8 +1378,7 @@ usePoll(30_000, { only: ['branch', 'branch_schedule', 'can_create_orders'] });
                             </span>
                         </div>
                         <p class="text-xs text-muted">
-                            Total akhir dihitung ulang oleh server saat pesanan
-                            dibuat.
+                            Periksa jumlah dan pilihan menu sebelum membayar.
                         </p>
 
                         <div
@@ -1142,6 +1402,7 @@ usePoll(30_000, { only: ['branch', 'branch_schedule', 'can_create_orders'] });
                         <Button
                             class="w-full enabled:cursor-pointer"
                             :disabled="
+                                !online ||
                                 submittingOrder ||
                                 (!pendingOrder &&
                                     (cart.length === 0 ||

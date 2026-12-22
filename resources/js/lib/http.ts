@@ -43,7 +43,8 @@ async function requestJson<T>(
     };
 
     if (body !== undefined) {
-        headers['Content-Type'] = 'application/json';
+        if (!(body instanceof FormData))
+            headers['Content-Type'] = 'application/json';
         headers['X-CSRF-TOKEN'] = csrfToken();
     }
 
@@ -54,7 +55,7 @@ async function requestJson<T>(
     };
 
     if (body !== undefined) {
-        options.body = JSON.stringify(body);
+        options.body = body instanceof FormData ? body : JSON.stringify(body);
     }
 
     const response = await fetch(url, options);

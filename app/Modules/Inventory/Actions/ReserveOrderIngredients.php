@@ -18,7 +18,7 @@ class ReserveOrderIngredients
             return;
         }
 
-        ['quantities' => $requirements, 'complete' => $complete] = $this->resolveRequirements->forOrder($order);
+        ['quantities' => $requirements, 'complete' => $complete] = $this->resolveRequirements->forOrder($order, snapshot: true);
 
         // Dipanggil dalam transaksi pembuatan pesanan, sebelum order bisa dibayar.
         foreach ($requirements->sortKeys() as $ingredientId => $quantity) {

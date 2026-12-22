@@ -67,10 +67,15 @@ class OrderPayload
      */
     public function forKitchen(Order $order): array
     {
+        $order->loadMissing('items.product:id,kitchen_minutes');
         $payload = $this($order);
+        foreach ($order->items->values() as $index => $item) {
+            $payload['items'][$index]['kitchen_minutes'] = $item->product?->kitchen_minutes;
+        }
 
         if (is_array($payload['payment'] ?? null)) {
             unset(
+                $payload['payment']['qris_amount'],
                 $payload['payment']['cash_received'],
                 $payload['payment']['change_amount'],
             );
@@ -92,6 +97,7 @@ class OrderPayload
             'id' => $payment->id,
             'method' => $payment->method->value,
             'amount' => $payment->amount,
+            'qris_amount' => $payment->qris_amount,
             'cash_received' => $payment->cash_received,
             'change_amount' => $payment->change_amount,
             'status' => $payment->status->value,

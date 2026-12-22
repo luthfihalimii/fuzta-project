@@ -12,6 +12,14 @@ const jakartaTimeFormatter = new Intl.DateTimeFormat('en-GB', {
     hour12: false,
 });
 
+export function formatJakartaDate(value: string | null): string {
+    if (!value) return 'Tanggal belum dicatat';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime())
+        ? value
+        : jakartaDateFormatter.format(date);
+}
+
 export function formatJakartaDateTime(value: string | Date): string {
     const date = value instanceof Date ? value : new Date(value);
 

@@ -77,15 +77,57 @@ test.describe('POS to kitchen order flow', () => {
         await kitchenContext.close();
     });
 
+    test('holds a customized cart across reloads and confirms split tender', async ({
+        page,
+        context,
+    }) => {
+        await openShiftIfNeeded(page);
+        await page
+            .getByRole('button', { name: 'Kustomisasi Pizza Margherita' })
+            .click();
+        await page.getByText('Extra Cheese', { exact: true }).click();
+        await page.getByLabel('Catatan item').fill('Potong empat');
+        await page.getByRole('button', { name: /Tambah ·/ }).click();
+        await page.getByRole('button', { name: 'Tahan pesanan' }).click();
+        await page.reload();
+        await page.getByRole('button', { name: /Lanjutkan #1/ }).click();
+        await page.reload();
+        await expect(page.getByText('Potong empat')).toBeVisible();
+        await expect(page.getByText(/Extra Cheese/)).toBeVisible();
+        const pay = page.getByRole('button', { name: /^Bayar/ });
+        await context.setOffline(true);
+        await expect(pay).toBeDisabled();
+        await context.setOffline(false);
+        await pay.click();
+        const dialog = page.getByRole('dialog', { name: 'Pembayaran' });
+        await dialog.getByRole('button', { name: 'Tunai + QRIS' }).click();
+        await dialog.getByLabel('QRIS yang sudah masuk').fill('10000');
+        await dialog.getByLabel('Uang diterima').fill('100000');
+        await dialog.getByRole('button', { name: 'Konfirmasi' }).click();
+        await page.getByRole('button', { name: /^Lihat struk/ }).click();
+        await expect(page.getByText('Porsi tunai')).toBeVisible();
+    });
+
     test('small-screen cashier can add several items before opening the cart', async ({
         page,
     }) => {
         await page.setViewportSize({ width: 760, height: 900 });
         await openShiftIfNeeded(page);
 
+        const shift = page.getByText(/Rincian shift · Kas seharusnya/);
+        await shift.click();
+        await expect(
+            page.getByRole('heading', { name: /Ringkasan shift/ }),
+        ).toBeVisible();
+        await shift.click();
+        await page.getByLabel('Cari menu').fill('tidakada123');
+        await page
+            .getByRole('button', { name: 'Tampilkan semua menu' })
+            .click();
         const addWater = page.getByRole('button', { name: /Air Mineral/ });
         await addWater.click();
         await addWater.click();
+        await expect(page.getByText('2 di keranjang')).toBeVisible();
 
         const cart = page.getByRole('complementary', {
             name: 'Keranjang pesanan',
@@ -362,8 +404,14 @@ test('owner finds a paid order, records a partial refund, and sees the report', 
     await card.getByLabel('Nominal refund (Rp)').fill('1000');
     await card.getByLabel('Referensi bukti refund').fill(`REF-${orderNumber}`);
     await card.getByLabel('Alasan refund').fill('Refund sebagian untuk uji');
+    await card
+        .getByLabel('Foto bukti')
+        .setInputFiles('docs/operations/screenshots/dapur.png');
     await card.getByRole('button', { name: 'Simpan catatan refund' }).click();
     await expect(card.getByText(/Refund tercatat/)).toBeVisible();
+    await expect(
+        card.getByRole('link', { name: /Unduh bukti refund/ }),
+    ).toBeVisible();
     await expect(card.getByText('Lunas', { exact: true })).toBeVisible();
     await expect(
         card.getByRole('button', { name: 'Void', exact: true }),

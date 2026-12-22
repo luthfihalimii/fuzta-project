@@ -11,7 +11,14 @@ defineProps<{ shift: ShiftSummaryData }>();
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
                 <h2 class="font-semibold text-ink">
-                    Ringkasan shift {{ shift.window_key }}
+                    Ringkasan shift
+                    {{
+                        shift.window_key === 'morning'
+                            ? 'pagi'
+                            : shift.window_key === 'evening'
+                              ? 'sore'
+                              : shift.window_key
+                    }}
                 </h2>
                 <p class="mt-0.5 text-sm text-muted">
                     Buka {{ formatDateTime(shift.opened_at) }}
@@ -25,7 +32,7 @@ defineProps<{ shift: ShiftSummaryData }>();
             </div>
         </div>
 
-        <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+        <dl class="mt-4 grid gap-x-4 gap-y-2 text-base sm:grid-cols-2">
             <div class="flex justify-between gap-2">
                 <dt class="text-muted">Tunai</dt>
                 <dd class="font-semibold text-ink">

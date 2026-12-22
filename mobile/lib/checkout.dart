@@ -139,7 +139,7 @@ class _CheckoutState extends State<Checkout> {
     return PopScope(
       canPop: !busy,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Checkout', style: title)),
+        appBar: AppBar(title: const Text('Periksa pesanan', style: title)),
         body: SafeArea(
           child: AbsorbPointer(
             absorbing: busy,
@@ -151,6 +151,12 @@ class _CheckoutState extends State<Checkout> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(widget.branch['name'], style: title),
+                    Text(
+                      delivery
+                          ? 'Diantar ke alamat Anda'
+                          : 'Ambil sendiri di cabang',
+                      style: bold,
+                    ),
                     if (widget.branch['supports_delivery'] == true)
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
@@ -165,10 +171,7 @@ class _CheckoutState extends State<Checkout> {
                         title: Text(user!['name']),
                         subtitle: Text(user!['phone']),
                       ),
-                    if (!delivery)
-                      Text(
-                        'Ambil di cabang · ${widget.branch['address'] ?? ''}',
-                      ),
+                    if (!delivery) Text("${widget.branch['address'] ?? ''}"),
                     const SizedBox(height: 16),
                     if (user == null) ...[
                       TextFormField(
@@ -270,6 +273,8 @@ class _CheckoutState extends State<Checkout> {
                         ),
                     ],
                     const SizedBox(height: 22),
+                    const Text('Rincian pesanan', style: bold),
+                    const SizedBox(height: 8),
                     for (final l in widget.lines)
                       Text("${l.qty} × ${l.product['name']} ${l.options}"),
                     const Divider(height: 28),
@@ -278,7 +283,11 @@ class _CheckoutState extends State<Checkout> {
                         'Harga menu berubah dari ${rupiah(estimate)}.',
                         style: bold,
                       ),
-                    amount('Subtotal', total),
+                    amount('Harga menu', total),
+                    if (delivery && rate == null)
+                      const Text(
+                        'Ongkos kirim belum termasuk. Pilih area lalu tekan Periksa total.',
+                      ),
                     if (rate != null) ...[
                       if (delivery) amount('Ongkir', rate!['fee']),
                       const Divider(),
@@ -287,14 +296,17 @@ class _CheckoutState extends State<Checkout> {
                         total + (rate!['fee'] as int),
                       ),
                       const Text(
-                        'Periksa total akhir pada pesanan sebelum membayar.',
+                        'Pastikan jumlah dan cabang sudah benar sebelum membuat pesanan.',
                       ),
                     ],
                     if (error != null)
-                      Text(
-                        error!,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          error!,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
                         ),
                       ),
                     const SizedBox(height: 18),
@@ -477,6 +489,10 @@ class _OrderStatusState extends State<OrderStatus> {
               )
             else if (canPay && invoice(saved) != null)
               const Text('Tautan pembayaran tidak dikenali. Hubungi cabang.')
+            else if (canPay && saved['pay_at_counter'] == true)
+              const Text(
+                'Sebutkan nomor pesanan dan bayar di kasir saat mengambil pesanan.',
+              )
             else if (canPay && saved['body'] != null && !refreshing)
               FilledButton(
                 onPressed: () => run(orders.submit),

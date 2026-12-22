@@ -52,6 +52,7 @@ export interface ApiOrder {
 }
 
 export interface ApiCreateOrderResponse {
+  pay_at_counter?: boolean
   order: ApiOrder
   token: string
   payment_url: string | null
@@ -164,6 +165,7 @@ export interface Order {
 }
 
 export interface PlacedOrder {
+  payAtCounter?: boolean
   orderNumber: string
   token: string
   paymentUrl: string | null

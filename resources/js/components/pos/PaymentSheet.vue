@@ -19,6 +19,12 @@ const emit = defineEmits<{
 
 const method = ref('cash');
 const cashReceived = ref('');
+const qris = ref('');
+const cashDue = computed(
+    () =>
+        (props.order?.total ?? 0) -
+        (method.value === 'split' ? Number(qris.value) : 0),
+);
 const processing = ref(false);
 const errorMessage = ref('');
 
@@ -30,6 +36,7 @@ watch(
         }
 
         method.value = 'cash';
+        qris.value = '';
         cashReceived.value = String(props.order.total);
         processing.value = false;
         errorMessage.value = '';
@@ -43,11 +50,15 @@ const cashAmount = computed(() => {
 });
 
 const change = computed(() => {
-    if (!props.order || method.value !== 'cash' || cashReceived.value === '') {
+    if (
+        !props.order ||
+        method.value === 'qris_static' ||
+        cashReceived.value === ''
+    ) {
         return null;
     }
 
-    return cashAmount.value - props.order.total;
+    return cashAmount.value - cashDue.value;
 });
 
 const quickAmounts = computed(() => {
@@ -55,7 +66,8 @@ const quickAmounts = computed(() => {
         return [];
     }
 
-    const total = props.order.total;
+    const total = cashDue.value;
+    if (total < 1) return [];
 
     return [
         ...new Set(
@@ -82,7 +94,11 @@ useDialog(
 );
 
 function selectMethod(value: string): void {
+    if (processing.value || method.value === value) return;
     method.value = value;
+    qris.value = '';
+    cashReceived.value =
+        value === 'cash' ? String(props.order?.total ?? '') : '';
     errorMessage.value = '';
 }
 
@@ -92,9 +108,20 @@ async function pay(): Promise<void> {
     }
 
     if (
-        method.value === 'cash' &&
+        method.value === 'split' &&
+        (!Number.isSafeInteger(Number(qris.value)) ||
+            Number(qris.value) < 1 ||
+            cashDue.value < 1 ||
+            !cashReceived.value)
+    ) {
+        errorMessage.value =
+            'Isi tunai dan QRIS. Nominal QRIS harus kurang dari total.';
+        return;
+    }
+    if (
+        method.value !== 'qris_static' &&
         cashReceived.value !== '' &&
-        cashAmount.value < props.order.total
+        cashAmount.value < cashDue.value
     ) {
         errorMessage.value = 'Uang diterima kurang dari total pesanan.';
 
@@ -109,8 +136,10 @@ async function pay(): Promise<void> {
             `/orders/${props.order.id}/pay`,
             {
                 method: method.value,
+                qris_amount:
+                    method.value === 'split' ? Number(qris.value) : null,
                 cash_received:
-                    method.value === 'cash' && cashReceived.value !== ''
+                    method.value !== 'qris_static' && cashReceived.value !== ''
                         ? cashAmount.value
                         : null,
             },
@@ -121,7 +150,7 @@ async function pay(): Promise<void> {
         errorMessage.value =
             error instanceof HttpError
                 ? error.firstError()
-                : 'Pembayaran gagal. Coba lagi.';
+                : 'Status pembayaran belum diketahui. Periksa struk atau ulangi rincian yang sama tanpa menagih lagi.';
     } finally {
         processing.value = false;
     }
@@ -140,7 +169,7 @@ async function pay(): Promise<void> {
         >
             <div
                 ref="panel"
-                class="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl"
+                class="max-h-[95dvh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-xl"
             >
                 <div class="flex items-start justify-between gap-3">
                     <div>
@@ -172,7 +201,7 @@ async function pay(): Promise<void> {
                     </p>
                 </div>
 
-                <div class="mt-4 grid grid-cols-2 gap-2">
+                <div class="mt-4 grid grid-cols-3 gap-2">
                     <button
                         v-for="option in paymentMethods"
                         :key="option.value"
@@ -190,7 +219,24 @@ async function pay(): Promise<void> {
                     </button>
                 </div>
 
-                <div v-if="method === 'cash'" class="mt-4 space-y-3">
+                <div v-if="method !== 'qris_static'" class="mt-4 space-y-3">
+                    <template v-if="method === 'split'">
+                        <label class="block text-sm font-medium"
+                            >QRIS yang sudah masuk (Rp)
+                            <input
+                                v-model="qris"
+                                type="number"
+                                inputmode="numeric"
+                                min="1"
+                                :max="order.total - 1"
+                                step="1"
+                                class="mt-1 min-h-12 w-full rounded-xl border border-line px-3 text-right text-lg"
+                            />
+                        </label>
+                        <p role="status" class="text-sm">
+                            Sisa tunai <Money :value="Math.max(0, cashDue)" />
+                        </p>
+                    </template>
                     <label class="block">
                         <span class="mb-1.5 block text-sm font-medium text-ink">
                             Uang diterima

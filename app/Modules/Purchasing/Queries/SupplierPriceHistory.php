@@ -3,12 +3,26 @@
 namespace App\Modules\Purchasing\Queries;
 
 use App\Modules\Inventory\Enums\StockMovementType;
+use App\Modules\Inventory\Models\ProductionRun;
 use App\Modules\Purchasing\Models\Purchase;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 class SupplierPriceHistory
 {
+    public function costs(): Builder
+    {
+        $receipts = $this->rows()->whereNotNull('receipt_movement_id')->select([
+            'branch_id', 'ingredient_id', 'base_unit_id', 'base_quantity', 'line_total', 'received_at', 'recorded_at', 'receipt_movement_id',
+        ]);
+        $outputs = DB::table('production_runs as r')->join('stock_movements as m', 'm.reference_id', '=', 'r.id')
+            ->where('m.reference_type', ProductionRun::class)
+            ->where('m.type', StockMovementType::ProductionYield->value)
+            ->selectRaw("m.branch_id,m.ingredient_id,m.unit_id,m.quantity,r.cost,((m.created_at AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Jakarta')::date,m.created_at,m.id");
+
+        return DB::query()->fromSub($receipts->unionAll($outputs), 'supplier_prices');
+    }
+
     public function rows(): Builder
     {
         // The receipt ledger preserves the conversion applied on the day of receipt.
